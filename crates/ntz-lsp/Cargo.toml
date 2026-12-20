@@ -1,0 +1,42 @@
+[package]
+authors.workspace = true
+description = "Ntzshell's integrated LSP server"
+repository = "https://github.com/takebox/ntzshell/tree/main/crates/ntz-lsp"
+name = "ntz-lsp"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+ntz-cli.workspace = true
+ntz-glob.workspace = true
+ntz-parser.workspace = true
+ntz-protocol.workspace = true
+ntz-utils.workspace = true
+ntz-experimental.workspace = true 
+
+crossbeam-channel = { workspace = true }
+fancy-regex = { workspace = true }
+lsp-server = { workspace = true }
+lsp-textdocument = { workspace = true }
+lsp-types = { workspace = true }
+memchr = { workspace = true }
+miette = { workspace = true }
+nucleo-matcher = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+url = { workspace = true }
+
+[dev-dependencies]
+ntz-cmd-lang = { workspace = true, features = ["os"] }
+ntz-command = { workspace = true, features = ["os"] }
+ntz-engine.workspace = true
+ntz-std.workspace = true
+ntz-test-support = { path = "../ntz-test-support" }
+
+assert-json-diff = "2.0"
+rstest = { workspace = true, default-features = false }
+
+[lints]
+workspace = true

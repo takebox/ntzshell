@@ -1,5 +1,5 @@
-use nu_protocol::{Type, record};
-use nu_test_support::prelude::*;
+use ntz_protocol::{Type, record};
+use ntz_test_support::prelude::*;
 use pretty_assertions::assert_eq;
 use rstest::rstest;
 

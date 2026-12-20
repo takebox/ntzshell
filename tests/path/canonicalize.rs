@@ -1,5 +1,5 @@
-use nu_path::canonicalize_with;
-use nu_test_support::prelude::*;
+use ntz_path::canonicalize_with;
+use ntz_test_support::prelude::*;
 use pretty_assertions::assert_eq;
 use std::path::Path;
 
@@ -189,7 +189,7 @@ fn canonicalize_path_with_many_double_dots_relative_to(playground: Playground) -
 
 #[test]
 fn canonicalize_ndots2(playground: Playground) -> Result {
-    // This test will fail if you have the nushell repo on the root partition
+    // This test will fail if you have the ntzshell repo on the root partition
     // So, let's start in a nested folder before trying to canonicalize_with "..."
     let cwd = playground.dir("aaa/bbb/ccc")?;
 
@@ -448,7 +448,7 @@ fn canonicalize_unc() {
     // Ensure that canonicalizing UNC paths does not turn them verbatim.
     // Assumes the C drive exists and that the `localhost` UNC path works.
     let actual =
-        nu_path::canonicalize_with(r"\\localhost\c$", ".").expect("failed to canonicalize");
+        ntz_path::canonicalize_with(r"\\localhost\c$", ".").expect("failed to canonicalize");
     let expected = Path::new(r"\\localhost\c$");
     assert_eq!(actual, expected);
 }

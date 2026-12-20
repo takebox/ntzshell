@@ -1,0 +1,13 @@
+[package]
+authors.workspace = true
+description = "Ntzshell experimental options"
+edition.workspace = true
+license.workspace = true
+name = "ntz-experimental"
+repository = "https://github.com/takebox/ntzshell/tree/main/crates/ntz-experimental"
+rust-version.workspace = true
+version.workspace = true
+
+[dependencies]
+itertools.workspace = true
+thiserror.workspace = true

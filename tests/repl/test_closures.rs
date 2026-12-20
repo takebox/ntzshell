@@ -17,7 +17,7 @@ fn do_one_argument() -> TestResult {
 #[test]
 fn do_missing_argument() -> TestResult {
     let input = "do {|x| $x}";
-    let expected = "nu::shell::missing_parameter";
+    let expected = "ntz::shell::missing_parameter";
     fail_test(input, expected)
 }
 
@@ -31,7 +31,7 @@ fn do_typed_argument() -> TestResult {
 #[test]
 fn do_type_mismatch() -> TestResult {
     let input = "do {|x: int| $x} 4.2";
-    let expected = "nu::shell::cant_convert";
+    let expected = "ntz::shell::cant_convert";
     fail_test(input, expected)
 }
 
@@ -44,7 +44,7 @@ fn do_optional_argument() -> TestResult {
 
 #[test]
 fn do_variable_argument() -> TestResult {
-    let input = "do {|...rest| $rest} 1 2 | to nuon";
+    let input = "do {|...rest| $rest} 1 2 | to ntzson";
     let expected = "[1, 2]";
     run_test(input, expected)
 }
@@ -58,7 +58,7 @@ fn default() -> TestResult {
 
 #[test]
 fn default_optional_argument() -> TestResult {
-    let input = "{} | default {|x?| if $x == null { 'no x' } else { $x } } foo | to nuon";
+    let input = "{} | default {|x?| if $x == null { 'no x' } else { $x } } foo | to ntzson";
     let expected = "{foo: \"no x\"}";
     run_test(input, expected)
 }

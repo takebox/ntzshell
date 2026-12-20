@@ -1,18 +1,18 @@
 @echo off
 echo -------------------------------------------------------------------
-echo Building nushell (nu.exe) and all the plugins
+echo Building ntzshell (ntz.exe) and all the plugins
 echo -------------------------------------------------------------------
 echo.
 
-echo Building nushell.exe
+echo Building ntzshell.exe
 cargo build --locked
 echo.
 
-call :build crates\nu_plugin_example nu_plugin_example.exe
-call :build ..\..\crates\nu_plugin_gstat nu_plugin_gstat.exe
-call :build ..\..\crates\nu_plugin_inc nu_plugin_inc.exe
-call :build ..\..\crates\nu_plugin_query nu_plugin_query.exe
-call :build ..\..\crates\nu_plugin_custom_values nu_plugin_custom_values.exe
+call :build crates\ntz_plugin_example ntz_plugin_example.exe
+call :build ..\..\crates\ntz_plugin_gstat ntz_plugin_gstat.exe
+call :build ..\..\crates\ntz_plugin_inc ntz_plugin_inc.exe
+call :build ..\..\crates\ntz_plugin_query ntz_plugin_query.exe
+call :build ..\..\crates\ntz_plugin_custom_values ntz_plugin_custom_values.exe
 
 cd ..\..
 exit /b 0

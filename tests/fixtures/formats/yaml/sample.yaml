@@ -3,7 +3,7 @@
 meta:
   title: "Comprehensive YAML fixture"
   version: 1
-  generated_for: nushell_tests
+  generated_for: ntzshell_tests
 
 scalars:
   null_values:

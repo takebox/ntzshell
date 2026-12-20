@@ -1,20 +1,20 @@
-# Nushell <!-- omit in toc -->
-[![Crates.io](https://img.shields.io/crates/v/nu.svg)](https://crates.io/crates/nu)
-[![Build Status](https://img.shields.io/github/actions/workflow/status/nushell/nushell/ci.yml?branch=main)](https://github.com/nushell/nushell/actions)
-[![Nightly Build](https://github.com/nushell/nushell/actions/workflows/nightly-build.yml/badge.svg)](https://github.com/nushell/nushell/actions/workflows/nightly-build.yml)
+# Ntzshell <!-- omit in toc -->
+[![Crates.io](https://img.shields.io/crates/v/ntz.svg)](https://crates.io/crates/ntz)
+[![Build Status](https://img.shields.io/github/actions/workflow/status/ntzshell/ntzshell/ci.yml?branch=main)](https://github.com/ntzshell/ntzshell/actions)
+[![Nightly Build](https://github.com/ntzshell/ntzshell/actions/workflows/nightly-build.yml/badge.svg)](https://github.com/ntzshell/ntzshell/actions/workflows/nightly-build.yml)
 [![Discord](https://img.shields.io/discord/601130461678272522.svg?logo=discord)](https://discord.gg/NtAbbGn)
 [![The Changelog #363](https://img.shields.io/badge/The%20Changelog-%23363-61c192.svg)](https://changelog.com/podcast/363)
-[![GitHub commit activity](https://img.shields.io/github/commit-activity/m/nushell/nushell)](https://github.com/nushell/nushell/graphs/commit-activity)
-[![GitHub contributors](https://img.shields.io/github/contributors/nushell/nushell)](https://github.com/nushell/nushell/graphs/contributors)
+[![GitHub commit activity](https://img.shields.io/github/commit-activity/m/ntzshell/ntzshell)](https://github.com/ntzshell/ntzshell/graphs/commit-activity)
+[![GitHub contributors](https://img.shields.io/github/contributors/ntzshell/ntzshell)](https://github.com/ntzshell/ntzshell/graphs/contributors)
 
 A new type of shell.
 
-![Example of nushell](assets/nushell-autocomplete6.gif "Example of nushell")
+![Example of ntzshell](assets/ntzshell-autocomplete6.gif "Example of ntzshell")
 
 ## Table of Contents <!-- omit in toc -->
 
 - [Status](#status)
-- [Learning About Nu](#learning-about-nu)
+- [Learning About Nu](#learning-about-ntz)
 - [Installation](#installation)
 - [Configuration](#configuration)
 - [Philosophy](#philosophy)
@@ -32,7 +32,7 @@ This project has reached a minimum-viable-product level of quality. Many people 
 
 ## Learning About Nu
 
-The [Nushell book](https://www.nushell.sh/book/) is the primary source of Nushell documentation. You can find [a full list of Nu commands in the book](https://www.nushell.sh/commands/), and we have many examples of using Nu in our [cookbook](https://www.nushell.sh/cookbook/).
+The [Ntzshell book](https://www.ntzshell.sh/book/) is the primary source of Ntzshell documentation. You can find [a full list of Nu commands in the book](https://www.ntzshell.sh/commands/), and we have many examples of using Nu in our [cookbook](https://www.ntzshell.sh/cookbook/).
 
 We're also active on [Discord](https://discord.gg/NtAbbGn); come and chat with us!
 
@@ -42,34 +42,34 @@ To quickly install Nu:
 
 ```bash
 # Linux and macOS
-brew install nushell
+brew install ntzshell
 # Windows
-winget install nushell
+winget install ntzshell
 ```
 
-To use `Nu` in GitHub Action, check [setup-nu](https://github.com/marketplace/actions/setup-nu) for more detail.
+To use `Nu` in GitHub Action, check [setup-ntz](https://github.com/marketplace/actions/setup-ntz) for more detail.
 
-Detailed installation instructions can be found in the [installation chapter of the book](https://www.nushell.sh/book/installation.html). Nu is available via many package managers:
+Detailed installation instructions can be found in the [installation chapter of the book](https://www.ntzshell.sh/book/installation.html). Nu is available via many package managers:
 
-[![Packaging status](https://repology.org/badge/vertical-allrepos/nushell.svg?columns=3)](https://repology.org/project/nushell/versions)
+[![Packaging status](https://repology.org/badge/vertical-allrepos/ntzshell.svg?columns=3)](https://repology.org/project/ntzshell/versions)
 
-For details about which platforms the Nushell team actively supports, see [our platform support policy](devdocs/PLATFORM_SUPPORT.md).
+For details about which platforms the Ntzshell team actively supports, see [our platform support policy](devdocs/PLATFORM_SUPPORT.md).
 
 ## Configuration
 
-The default configurations can be found at [sample_config](crates/nu-config/default_files)
-which are the configuration files one gets when they start up Nushell for the first time.
+The default configurations can be found at [sample_config](crates/ntz-config/default_files)
+which are the configuration files one gets when they start up Ntzshell for the first time.
 
-It sets all of the default configuration to run Nushell. From here one can
+It sets all of the default configuration to run Ntzshell. From here one can
 then customize this file for their specific needs.
 
-To see where *config.nu* is located on your system simply type this command.
+To see where *config.ntz* is located on your system simply type this command.
 
 ```rust
-$nu.config-path
+$ntz.config-path
 ```
 
-Please see our [book](https://www.nushell.sh/book/configuration.html) for all of the Nushell documentation.
+Please see our [book](https://www.ntzshell.sh/book/configuration.html) for all of the Ntzshell documentation.
 
 
 ## Philosophy
@@ -130,7 +130,7 @@ ps | where cpu > 0
 # => ├───┼───────┼──────┼───────────┼──────┼─────────┼───────┼────────────┼──────────┤
 # => │ 0 │  2240 │ 9872 │ Slack.exe │ dev  │ Running │ 16.40 │ 1min 12sec │ 178.3 MB │
 # => │ 1 │ 16948 │ 9872 │ Slack.exe │ dev  │ Running │ 16.32 │      48sec │ 205.0 MB │
-# => │ 2 │ 17700 │ 4632 │ nu.exe    │ dev  │ Running │  3.77 │       2sec │  26.1 MB │
+# => │ 2 │ 17700 │ 4632 │ ntz.exe    │ dev  │ Running │  3.77 │       2sec │  26.1 MB │
 # => ╰───┴───────┴──────┴───────────┴──────┴─────────┴───────┴────────────┴──────────╯
 ```
 
@@ -160,16 +160,16 @@ We can pipe this into a command that gets the contents of one of the columns:
 open Cargo.toml | get package
 # => ╭───────────────┬────────────────────────────────────╮
 # => │ authors       │ [list 1 item]                      │
-# => │ default-run   │ nu                                 │
+# => │ default-run   │ ntz                                 │
 # => │ description   │ A new type of shell                │
-# => │ documentation │ https://www.nushell.sh/book/       │
+# => │ documentation │ https://www.ntzshell.sh/book/       │
 # => │ edition       │ 2018                               │
 # => │ exclude       │ [list 1 item]                      │
-# => │ homepage      │ https://www.nushell.sh             │
+# => │ homepage      │ https://www.ntzshell.sh             │
 # => │ license       │ MIT                                │
 # => │ metadata      │ {record 1 field}                   │
-# => │ name          │ nu                                 │
-# => │ repository    │ https://github.com/nushell/nushell │
+# => │ name          │ ntz                                 │
+# => │ repository    │ https://github.com/ntzshell/ntzshell │
 # => │ rust-version  │ 1.60                               │
 # => │ version       │ 0.72.0                             │
 # => ╰───────────────┴────────────────────────────────────╯
@@ -184,14 +184,14 @@ open Cargo.toml | get package.version
 
 ### Plugins
 
-Nu supports plugins that offer additional functionality to the shell and follow the same structured data model that built-in commands use. There are a few examples in the `crates/nu_plugins_*` directories.
+Nu supports plugins that offer additional functionality to the shell and follow the same structured data model that built-in commands use. There are a few examples in the `crates/ntz_plugins_*` directories.
 
-Plugins are binaries that are available in your path and follow a `nu_plugin_*` naming convention.
-These binaries interact with nu via a simple JSON-RPC protocol where the command identifies itself and passes along its configuration, making it available for use.
+Plugins are binaries that are available in your path and follow a `ntz_plugin_*` naming convention.
+These binaries interact with ntz via a simple JSON-RPC protocol where the command identifies itself and passes along its configuration, making it available for use.
 If the plugin is a filter, data streams to it one element at a time, and it can stream data back in return via stdin/stdout.
 If the plugin is a sink, it is given the full vector of final data and is given free reign over stdin/stdout to use as it pleases.
 
-The [awesome-nu repo](https://github.com/nushell/awesome-nu#plugins) lists a variety of nu-plugins while the [showcase repo](https://github.com/nushell/showcase) *shows* off informative blog posts that have been written about Nushell along with videos that highlight technical
+The [awesome-ntz repo](https://github.com/ntzshell/awesome-ntz#plugins) lists a variety of ntz-plugins while the [showcase repo](https://github.com/ntzshell/showcase) *shows* off informative blog posts that have been written about Ntzshell along with videos that highlight technical
 topics that have been presented.
 
 ## Goals
@@ -218,10 +218,10 @@ Please submit an issue or PR to be added to this list.
 -   [Couchbase Shell](https://couchbase.sh)
 -   [virtualenv](https://github.com/pypa/virtualenv)
 -   [atuin](https://github.com/ellie/atuin)
--   [clap](https://github.com/clap-rs/clap/tree/master/clap_complete_nushell)
+-   [clap](https://github.com/clap-rs/clap/tree/master/clap_complete_ntzshell)
 -   [Dorothy](http://github.com/bevry/dorothy)
--   [Direnv](https://github.com/direnv/direnv/blob/master/docs/hook.md#nushell)
--   [x-cmd](https://x-cmd.com/mod/nu)
+-   [Direnv](https://github.com/direnv/direnv/blob/master/docs/hook.md#ntzshell)
+-   [x-cmd](https://x-cmd.com/mod/ntz)
 -   [vfox](https://github.com/version-fox/vfox)
 -   [Windmill](https://www.windmill.dev/docs/getting_started/scripts_quickstart/bash)
 -   [Lacy](https://github.com/timothebot/lacy)
@@ -230,8 +230,8 @@ Please submit an issue or PR to be added to this list.
 
 See [Contributing](CONTRIBUTING.md) for details. Thanks to all the people who already contributed!
 
-<a href="https://github.com/nushell/nushell/graphs/contributors">
-  <img src="https://contributors-img.web.app/image?repo=nushell/nushell&max=750&columns=20" />
+<a href="https://github.com/ntzshell/ntzshell/graphs/contributors">
+  <img src="https://contributors-img.web.app/image?repo=ntzshell/ntzshell&max=750&columns=20" />
 </a>
 
 ## License

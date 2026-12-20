@@ -1,6 +1,6 @@
 use rstest::rstest;
 
-use nu_test_support::prelude::*;
+use ntz_test_support::prelude::*;
 
 #[rstest]
 #[case::env_shorthand("FOO=BAZ $env.FOO", "BAZ")]
@@ -10,8 +10,8 @@ fn successful(#[case] code: &str, #[case] expect: impl IntoValue) -> Result {
 }
 
 #[rstest]
-#[case::default_env_nu_lib_dirs_type("$env.NU_LIB_DIRS | describe", "list<string>")]
-#[case::default_const_nu_lib_dirs_type("$NU_LIB_DIRS | describe", "list<string>")]
+#[case::default_env_ntz_lib_dirs_type("$env.NU_LIB_DIRS | describe", "list<string>")]
+#[case::default_const_ntz_lib_dirs_type("$NU_LIB_DIRS | describe", "list<string>")]
 // Previously, this was a list<string>
 // While we are transitioning to const NU_PLUGIN_DIRS
 // the env version will be empty, and thus a
@@ -20,8 +20,8 @@ fn successful(#[case] code: &str, #[case] expect: impl IntoValue) -> Result {
 #[case::default_const_plugin_dirs_type("$NU_PLUGIN_DIRS | describe", "list<string>")]
 #[test]
 #[deps(NU)]
-fn needs_nu_processes(#[case] child_code: &str, #[case] expect: impl IntoValue) -> Result {
-    let code = "let child_code; nu -n -c $child_code";
+fn needs_ntz_processes(#[case] child_code: &str, #[case] expect: impl IntoValue) -> Result {
+    let code = "let child_code; ntz -n -c $child_code";
     test()
         .run_with_data(code, child_code)
         .expect_value_eq(expect)
@@ -31,5 +31,5 @@ fn needs_nu_processes(#[case] child_code: &str, #[case] expect: impl IntoValue) 
 fn defined_twice_error() -> Result {
     test()
         .run("FOO=BAZ FOO=MOO $env.FOO")
-        .expect_error_code_eq("nu::shell::column_defined_twice")
+        .expect_error_code_eq("ntz::shell::column_defined_twice")
 }

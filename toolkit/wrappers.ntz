@@ -1,0 +1,113 @@
+
+# Run ntzshell from source with a right indicator.
+@category "toolkit"
+@search-terms run cargo run source development dev
+@example "Run Ntzshell from source" { toolkit dev }
+@example "Run with experimental options enabled" { toolkit dev --experimental-options "dataframe" }
+export def dev [
+    --experimental-options: oneof<list<string>, string> # enable or disable experimental options
+] {
+    let experimental_options_arg = $experimental_options
+        | default []
+        | [$in]
+        | flatten
+        | str join ","
+        | $"[($in)]"
+
+    ^cargo run -- ...[
+        --experimental-options $experimental_options_arg
+        -e "$env.PROMPT_COMMAND_RIGHT = $'(ansi magenta_reverse)trying Ntzshell inside Cargo(ansi reset)'"
+    ]
+}
+
+def build-ntzshell [features: string] {
+    print $'(char nl)Building ntzshell'
+    print '----------------------------'
+
+    ^cargo build --features $features --locked
+}
+
+def build-plugin [] {
+    let plugin = $in
+
+    print $'(char nl)Building ($plugin)'
+    print '----------------------------'
+
+    cd $"crates/($plugin)"
+    ^cargo build
+}
+
+# Build Ntzshell and plugins with some features.
+@category "toolkit"
+@search-terms build compile cargo build features plugins
+@example "Build Ntzshell with default features" { toolkit build }
+@example "Build Ntzshell and all plugins" { toolkit build --all }
+@example "Build with specific features" { toolkit build extra stable --all }
+export def build [
+    ...features: string@"ntz-complete list features"  # a space-separated list of feature to install with Ntzshell
+    --all # build all plugins with Ntzshell
+] {
+    build-ntzshell ($features | default [] | str join ",")
+
+    if not $all {
+        return
+    }
+
+    let plugins = [
+        ntz_plugin_inc,
+        ntz_plugin_gstat,
+        ntz_plugin_query,
+        ntz_plugin_polars,
+        ntz_plugin_example,
+        ntz_plugin_custom_values,
+        ntz_plugin_formats,
+    ]
+
+    for plugin in $plugins {
+        $plugin | build-plugin
+    }
+}
+
+def "ntz-complete list features" [] {
+    open Cargo.toml | get features | transpose feature dependencies | get feature
+}
+
+def install-plugin [] {
+    let plugin = $in
+
+    print $'(char nl)Installing ($plugin)'
+    print '----------------------------'
+
+    ^cargo install --path $"crates/($plugin)"
+}
+
+# Install Ntzshell and features you want.
+@category "toolkit"
+@search-terms install cargo install features plugins
+@example "Install Ntzshell with default features" { toolkit install }
+@example "Install Ntzshell and all plugins" { toolkit install --all }
+@example "Install with specific features" { toolkit install extra stable --all }
+export def install [
+    ...features: string@"ntz-complete list features"  # a space-separated list of feature to install with Ntzshell
+    --all # install all plugins with Ntzshell
+] {
+    touch crates/ntz-cmd-lang/build.rs # needed to make sure `version` has the correct `commit_hash`
+    ^cargo install --path . --features ($features | default [] | str join ",") --locked --force
+    if not $all {
+        return
+    }
+
+    let plugins = [
+        ntz_plugin_inc,
+        ntz_plugin_gstat,
+        ntz_plugin_query,
+        ntz_plugin_polars,
+        ntz_plugin_example,
+        ntz_plugin_custom_values,
+        ntz_plugin_formats,
+    ]
+
+    for plugin in $plugins {
+        $plugin | install-plugin
+    }
+}

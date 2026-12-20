@@ -1,0 +1,23 @@
+[package]
+authors.workspace = true
+description = "A version incrementer plugin for Ntzshell"
+repository = "https://github.com/takebox/ntzshell/tree/main/crates/ntz_plugin_inc"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+name = "ntz_plugin_inc"
+version.workspace = true
+
+[lib]
+doctest = false
+bench = false
+
+[[bin]]
+name = "ntz_plugin_inc"
+bench = false
+
+[dependencies]
+ntz-plugin.workspace = true
+ntz-protocol = { workspace = true, features = ["plugin"] }
+
+semver = { workspace = true }

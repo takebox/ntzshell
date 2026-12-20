@@ -1,0 +1,8 @@
+export module eggs.ntz; export use eggs
+export module foo.ntz; export use foo
+export module bar.ntz; export use bar
+export module bacon; export use bacon  
+
+export def main [] { 'spam' }
+
+export def baz [] { 'spambaz' }

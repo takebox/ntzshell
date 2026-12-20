@@ -2,12 +2,12 @@
 
 ## Adding a dependency
 
-- Check the existing dependencies of Nushell if they already provide the needed functionality
-- Choosing the crate: Align the choice of crate with Nushell's goals and be ready to explain why.
+- Check the existing dependencies of Ntzshell if they already provide the needed functionality
+- Choosing the crate: Align the choice of crate with Ntzshell's goals and be ready to explain why.
     - Trust/Reliability/Existing support: Crates should have an existing userbase to establish trust, repository can't be archived
-    - License compatibility: Nushell is MIT-licensed. Any crate you pick needs to be compatible with that. This excludes strong copyleft licenses (e.g. GPL) or use-restricting licenses (e.g. Business Source License)
+    - License compatibility: Ntzshell is MIT-licensed. Any crate you pick needs to be compatible with that. This excludes strong copyleft licenses (e.g. GPL) or use-restricting licenses (e.g. Business Source License)
     - Match to the requirements: Relevant technical considerations if it provides the necessary function in the best possible way and in doing so has no significant negative externalities.
-    - Stability: can the crate provide the necessary stability promises that the behavior of Nushell is not affected by version updates.
+    - Stability: can the crate provide the necessary stability promises that the behavior of Ntzshell is not affected by version updates.
 - (**If existing dependency on this crate exists**:) check if the version you add causes a duplication as two versions have to be compiled to satisfy another version requirement
     - if possible upgrade older dependency specification (if an outside upstream change is easily possible, may be worth contributing to the crate ecosystem)
     - if not check if it would be responsible to use the older version for your requirements
@@ -17,29 +17,29 @@
 - Specify the full semver string of the version you added and tested ("major.minor.patch") this ensures if cargo would downgrade the version, no features or critical bug fixes are missing.
 - try to specify the minimal required set of [features](https://doc.rust-lang.org/cargo/reference/features.html)
 - **If** the dependencies is used in more than one crate in the workspace add the version specification to the [`workspace.dependencies`](https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#inheriting-a-dependency-from-a-workspace) in the root `Cargo.toml` and simply inherit it with `cratename = { workspace = true }`
-- (**If adding a dependency referring to a crate inside the nushell workspace**) make sure the addition does not cause a circular dependency structure. Otherwise it cannot be published to crates.io. (We also consider the `dev-dependencies` with our [script to check the crate release order](https://github.com/nushell/nu_scripts/blame/main/make_release/nu_deps.nu) )
+- (**If adding a dependency referring to a crate inside the ntzshell workspace**) make sure the addition does not cause a circular dependency structure. Otherwise it cannot be published to crates.io. (We also consider the `dev-dependencies` with our [script to check the crate release order](https://github.com/ntzshell/ntz_scripts/blame/main/make_release/ntz_deps.ntz) )
 
 
 ## Creating a new crate
 
-- Generally new crates should be part of `crates/` in the nushell monorepo, unless:
-    - both Nushell and a crate that gets published outside the monorepo (like `reedline`) depend on a common interface, so it needs to be released before the nushell workspace AND an existing outside crate -> new independent crate in the `nushell` organization
-    - it is a fork of a full existing crate that does not require deep integration into the nushell monorepo, maintaining the fork in the `nushell` organization has the benefit of maintaining the commit history and being more accessible to other interested users (e.g. `nu-ansi-term`)
+- Generally new crates should be part of `crates/` in the ntzshell monorepo, unless:
+    - both Ntzshell and a crate that gets published outside the monorepo (like `reedline`) depend on a common interface, so it needs to be released before the ntzshell workspace AND an existing outside crate -> new independent crate in the `ntzshell` organization
+    - it is a fork of a full existing crate that does not require deep integration into the ntzshell monorepo, maintaining the fork in the `ntzshell` organization has the benefit of maintaining the commit history and being more accessible to other interested users (e.g. `nu-ansi-term`)
 - If you redistribute code that is part of another project, make sure proper attribution is given and license compatibility is given (we are MIT, if your crate use something compatible but different we may need to dual license the new crate)
 - Ensure that no circles in the crate graph are created.
 - **Currently** use the same version as the other workspace crates
 - Use workspace dependencies in the `Cargo.toml` if necessary/possible
 - Ensure all necessary `package` fields are specified: https://doc.rust-lang.org/cargo/reference/publishing.html#before-publishing-a-new-crate
-- For author attribution: `The Nushell Project authors`
+- For author attribution: `The Ntzshell Project authors`
 - Include a proper MIT license file with necessary attribution (releasing via several distribution paths requires this)
 - (If crate in the monorepo) add the crate to the `workspace.members` table in the root `Cargo.toml` (currently dependabot only finds the crates specified there)
-- Let an experienced `nushell/publishing` member review the PR
+- Let an experienced `ntzshell/publishing` member review the PR
 
 ## Publishing a release
 
-This is handled by members of the `nushell/publishing` team
+This is handled by members of the `ntzshell/publishing` team
 
-The current procedure is specified [adjacent to the helper scripts](https://github.com/nushell/nu_scripts/tree/main/make_release)
+The current procedure is specified [adjacent to the helper scripts](https://github.com/ntzshell/ntz_scripts/tree/main/make_release)
 
 ## How to prepare PRs for release notes
 
@@ -117,10 +117,10 @@ Here are the steps to make sure the PR is properly formatted for the release not
 
 Here are some guidelines on how to write release note summaries. **These aren't firm rules**, but they can help guide us towards easily understandable and cohesive release notes.
 
-* Describe how changes affect *Nushell itself*
+* Describe how changes affect *Ntzshell itself*
     * **Avoid using the term "users"**
       Our PR template says the release notes summary should contain "what our users need to know". This explains what the *scope* of the summary should be, but this shouldn't affect how we *describe* the changes.
-      The subject of the summary should be the feature, command, or whatever is being changed. Describing the change in how "users" interact with Nushell unnecessarily complicates the explanation.
+      The subject of the summary should be the feature, command, or whatever is being changed. Describing the change in how "users" interact with Ntzshell unnecessarily complicates the explanation.
          ✅ Good: The summary describes how the `my-command` command has changed in a straight-forward manner.
          > The `my-command` command now has a `--foobar` flag which enables the foobar functionality.
          

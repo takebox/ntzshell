@@ -1,5 +1,5 @@
-use nu_path::expand_path_with;
-use nu_test_support::prelude::*;
+use ntz_path::expand_path_with;
+use ntz_test_support::prelude::*;
 use pretty_assertions::assert_eq;
 use std::path::PathBuf;
 

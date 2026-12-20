@@ -9,16 +9,16 @@
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"
      xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
 
-  <?define ProductName = "Nushell" ?>
-  <?define ApplicationFolderName = "nu" ?>
+  <?define ProductName = "Ntzshell" ?>
+  <?define ApplicationFolderName = "ntz" ?>
   <?define ProductVersion = "$(env.NU_RELEASE_VERSION)" ?>
-  <?define Manufacturer = "The Nushell Project Developers" ?>
+  <?define Manufacturer = "The Ntzshell Project Developers" ?>
   <?define UpgradeCode = "82D756D2-19FA-4F09-B10F-64942E89F364" ?>
 
   <!-- https://docs.firegiant.com/wix/schema/wxs/package/ -->
   <Package
     Compressed="yes"
-    Id="Nushell.Nushell"
+    Id="Ntzshell.Ntzshell"
     InstallerVersion="500"
     Scope="perUserOrMachine"
     Name="$(var.ProductName)"
@@ -42,7 +42,7 @@
     <Property Id="WixAppFolder" Value="WixLocalAppDataFolder" />
 
     <!-- Workaround Wix Bug: https://github.com/wixtoolset/issues/issues/2165 -->
-    <!-- The suggested folder in the dest folder dialog should be C:\Program Files\nu -->
+    <!-- The suggested folder in the dest folder dialog should be C:\Program Files\ntz -->
     <!-- The UI starts per-user, so ProgramFiles64Folder initially points into LocalAppData. -->
     <Property Id="MACHINEPROGRAMFILES">
       <RegistrySearch Id="FindMachineProgramFiles"
@@ -71,9 +71,9 @@
     <!-- Enable UAC prompt when installing for all users -->
     <!-- <Property Id="MSIUSEREALADMINDETECTION" Value="1" /> -->
 
-    <Icon Id="ProductIconId" SourceFile="$(var.ProjectDir)/nu.ico"/>
+    <Icon Id="ProductIconId" SourceFile="$(var.ProjectDir)/ntz.ico"/>
     <Property Id="ARPPRODUCTICON" Value="ProductIconId" />
-    <Property Id='ARPHELPLINK' Value='https://www.nushell.sh/book/' />
+    <Property Id='ARPHELPLINK' Value='https://www.ntzshell.sh/book/' />
     <Property Id="ApplicationFolderName" Value="$(var.ApplicationFolderName)" />
 
     <!-- INSTALLDIR is the logical target directory whose path will be set by the INSTALLDIR property. -->
@@ -97,7 +97,7 @@
                          Action="set"
                          System="yes" />
             <RegistryValue Root="HKLM"
-                           Key="Software\nu"
+                           Key="Software\ntz"
                            Name="installed"
                            Type="integer"
                            Value="1"
@@ -122,7 +122,7 @@
                            Action="set"
                            System="no" />
               <RegistryValue Root="HKCU"
-                             Key="Software\nu"
+                             Key="Software\ntz"
                              Name="installed"
                              Type="integer"
                              Value="1"
@@ -139,11 +139,11 @@
             <Directory Id="WindowsTerminalProfileAppFolder" Name="$(var.ApplicationFolderName)">
               <Component Id="WindowsTerminalProfile" Guid="*">
                 <File Id="WindowsTerminalProfileFile"
-                      Name="nu.json"
+                      Name="ntz.json"
                       KeyPath="yes"
                       Source="$(var.ProjectDir)\windows-terminal-profile.json" />
                 <RegistryValue Root="HKCU"
-                               Key="Software\nu"
+                               Key="Software\ntz"
                                Name="WindowsTerminalProfile"
                                Value="1"
                                Type="integer" />
@@ -158,27 +158,27 @@
       </Directory>
     </StandardDirectory>
 
-    <ComponentGroup Id="NushellBinaries" Directory="LOGICAL_BINDIR">
+    <ComponentGroup Id="NtzshellBinaries" Directory="LOGICAL_BINDIR">
       <Component Id="Nu_Main" Guid="*">
-        <File Id="nu.exe" Source="$(var.SourceDir)\nu.exe" KeyPath="yes" />
+        <File Id="ntz.exe" Source="$(var.SourceDir)\ntz.exe" KeyPath="yes" />
       </Component>
       <Component Id="Less" Guid="*">
         <File Id="less.exe" Source="$(var.SourceDir)\less.exe" KeyPath="yes" />
       </Component>
       <Component Id="Nu_Plugin_Inc" Guid="*">
-        <File Id="nu_plugin_inc.exe" Source="$(var.SourceDir)\nu_plugin_inc.exe" KeyPath="yes" />
+        <File Id="ntz_plugin_inc.exe" Source="$(var.SourceDir)\ntz_plugin_inc.exe" KeyPath="yes" />
       </Component>
       <Component Id="Nu_Plugin_Gstat" Guid="*">
-        <File Id="nu_plugin_gstat.exe" Source="$(var.SourceDir)\nu_plugin_gstat.exe" KeyPath="yes" />
+        <File Id="ntz_plugin_gstat.exe" Source="$(var.SourceDir)\ntz_plugin_gstat.exe" KeyPath="yes" />
       </Component>
       <Component Id="Nu_Plugin_Query" Guid="*">
-        <File Id="nu_plugin_query.exe" Source="$(var.SourceDir)\nu_plugin_query.exe" KeyPath="yes" />
+        <File Id="ntz_plugin_query.exe" Source="$(var.SourceDir)\ntz_plugin_query.exe" KeyPath="yes" />
       </Component>
       <Component Id="Nu_Plugin_Polars" Guid="*">
-        <File Id="nu_plugin_polars.exe" Source="$(var.SourceDir)\nu_plugin_polars.exe" KeyPath="yes" />
+        <File Id="ntz_plugin_polars.exe" Source="$(var.SourceDir)\ntz_plugin_polars.exe" KeyPath="yes" />
       </Component>
       <Component Id="Nu_Plugin_Formats" Guid="*">
-        <File Id="nu_plugin_formats.exe" Source="$(var.SourceDir)\nu_plugin_formats.exe" KeyPath="yes" />
+        <File Id="ntz_plugin_formats.exe" Source="$(var.SourceDir)\ntz_plugin_formats.exe" KeyPath="yes" />
       </Component>
       <Component Id="Less_License" Guid="*">
         <File Id="LICENSE_for_less.txt" Source="$(var.SourceDir)\LICENSE-for-less.txt" KeyPath="yes" />
@@ -186,9 +186,9 @@
     </ComponentGroup>
 
     <!-- License and Icon in main installation directory -->
-    <ComponentGroup Id="NushellResources" Directory="INSTALLDIR">
+    <ComponentGroup Id="NtzshellResources" Directory="INSTALLDIR">
       <Component Id="Nu_Icon" Guid="*">
-        <File Id="nu.ico" Source="$(var.ProjectDir)\nu.ico" KeyPath="yes" />
+        <File Id="ntz.ico" Source="$(var.ProjectDir)\ntz.ico" KeyPath="yes" />
       </Component>
       <Component Id="Nu_Readme" Guid="*">
         <File Id="README.txt" Source="$(var.ProjectDir)\README.txt" KeyPath="yes" />
@@ -201,10 +201,10 @@
     <!-- Main feature set -->
     <Feature Id="ProductFeature"
              Level="1"
-             Title="Nushell"
+             Title="Ntzshell"
              Description="Install $(var.ProductName) and plugins.">
-      <ComponentGroupRef Id="NushellBinaries" />
-      <ComponentGroupRef Id="NushellResources" />
+      <ComponentGroupRef Id="NtzshellBinaries" />
+      <ComponentGroupRef Id="NtzshellResources" />
       <ComponentRef Id="EnvironmentPathUser" />
       <ComponentRef Id="EnvironmentPathMachine" />
     </Feature>
@@ -280,7 +280,7 @@
     <SetProperty Id="ReplacePathsInWindowsTerminalProfile"
                  Sequence="execute"
                  After="CostFinalize"
-                 Value="&quot;[#nu.exe]&quot; -c &quot;let doc = (open `[#WindowsTerminalProfileFile]` | update profiles.commandline `\&quot;[#nu.exe]\&quot;` | update profiles.icon `[#nu.ico]`); $doc | save -f `[#WindowsTerminalProfileFile]`&quot;"
+                 Value="&quot;[#ntz.exe]&quot; -c &quot;let doc = (open `[#WindowsTerminalProfileFile]` | update profiles.commandline `\&quot;[#ntz.exe]\&quot;` | update profiles.icon `[#ntz.ico]`); $doc | save -f `[#WindowsTerminalProfileFile]`&quot;"
                  Condition="&amp;WindowsTerminalProfileFeature=3" />
 
     <!-- Defines the custom action that updates paths in the Windows Terminal profile JSON file -->

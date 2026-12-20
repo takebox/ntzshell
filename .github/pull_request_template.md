@@ -1,8 +1,8 @@
 <!--
-Thanks for contributing to Nushell!
+Thanks for contributing to Ntzshell!
 
 Before submitting, please read the contributing guide:
-https://github.com/nushell/nushell/blob/main/CONTRIBUTING.md
+https://github.com/ntzshell/ntzshell/blob/main/CONTRIBUTING.md
 
 This template helps reviewers understand your changes and allows us to generate high-quality release notes.
 -->
@@ -26,15 +26,15 @@ Write as much or as little as needed for reviewers to understand your changes.
 
 ## User-facing changes (Release notes)
 <!--
-This section is used (mostly as-is) for https://www.nushell.sh/blog/
+This section is used (mostly as-is) for https://www.ntzshell.sh/blog/
 
-Describe how Nushell behavior changes from a user's perspective.
+Describe how Ntzshell behavior changes from a user's perspective.
 Do NOT describe internal Rust changes here.
 
 Write in a release note style, for example:
 - "Added support for..."
 - "Fixed an issue where..."
-- "Nushell now supports..."
+- "Ntzshell now supports..."
 - "Improved performance of..."
 
 If your changes do NOT affect users (internal refactors, cleanup, etc.),

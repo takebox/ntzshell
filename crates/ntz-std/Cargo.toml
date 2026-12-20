@@ -1,0 +1,23 @@
+[package]
+authors.workspace = true
+description = "The standard library of Ntzshell"
+repository = "https://github.com/takebox/ntzshell/tree/main/crates/ntz-std"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+name = "ntz-std"
+version.workspace = true
+
+[dependencies]
+ntz-parser.workspace = true
+ntz-protocol.workspace = true
+miette = { workspace = true, features = ["fancy-no-backtrace"] }
+
+log = "0.4"
+
+[lints]
+workspace = true
+
+[features]
+sqlite = []
+

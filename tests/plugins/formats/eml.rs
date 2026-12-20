@@ -1,5 +1,5 @@
-use nu_protocol::ast::CellPath;
-use nu_test_support::prelude::*;
+use ntz_protocol::ast::CellPath;
+use ntz_test_support::prelude::*;
 use rstest::rstest;
 
 #[rstest]

@@ -28,8 +28,8 @@ jobs:
   prepare:
     name: Prepare
     runs-on: ubuntu-latest
-    # This job is required by the release job, so we should make it run both from Nushell repo and nightly repo
-    # if: github.repository == 'nushell/nightly'
+    # This job is required by the release job, so we should make it run both from Ntzshell repo and nightly repo
+    # if: github.repository == 'ntzshell/nightly'
     # Map a step output to a job output
     outputs:
       skip: ${{ steps.vars.outputs.skip }}
@@ -38,23 +38,23 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: github.repository == 'nushell/nightly'
+        if: github.repository == 'ntzshell/nightly'
         with:
           ref: main
           fetch-depth: 0
           # Configure PAT here: https://github.com/settings/tokens for the push operation in the following steps
           token: ${{ secrets.WORKFLOW_TOKEN }}
 
-      - name: Setup Nushell
-        uses: hustcer/setup-nu@1b8faed9a8ff673c8ce0beae243e0b72d0787241 # v3.30
-        if: github.repository == 'nushell/nightly'
+      - name: Setup Ntzshell
+        uses: hustcer/setup-ntz@1b8faed9a8ff673c8ce0beae243e0b72d0787241 # v3.30
+        if: github.repository == 'ntzshell/nightly'
         with:
           version: 0.112.2
 
-      # Synchronize the main branch of nightly repo with the main branch of Nushell official repo
+      # Synchronize the main branch of nightly repo with the main branch of Ntzshell official repo
       - name: Prepare for Nightly Release
-        shell: nu {0}
-        if: github.repository == 'nushell/nightly'
+        shell: ntz {0}
+        if: github.repository == 'ntzshell/nightly'
         run: |
           cd $env.GITHUB_WORKSPACE
           git checkout main
@@ -62,21 +62,21 @@ jobs:
           git config user.name 'hustcer'
           git config user.email 'hustcer@outlook.com'
           git pull origin main
-          git remote add src https://github.com/nushell/nushell.git
+          git remote add src https://github.com/ntzshell/ntzshell.git
           git fetch src main
           # All the changes will be overwritten by the upstream main branch
           git reset --hard src/main
           git push origin main -f
 
       - name: Create Tag and Output Tag Name
-        if: github.repository == 'nushell/nightly'
+        if: github.repository == 'ntzshell/nightly'
         id: vars
-        shell: nu {0}
+        shell: ntz {0}
         run: |
           let date = date now | format date %m%d
           let version = open Cargo.toml | get workspace.package.version
           let sha_short = (git rev-parse --short origin/main | str trim | str substring 0..6)
-          let latest_meta = http get https://api.github.com/repos/nushell/nightly/releases
+          let latest_meta = http get https://api.github.com/repos/ntzshell/nightly/releases
                             | sort-by -r created_at
                             | where tag_name =~ nightly
                             | get tag_name?.0? | default ''
@@ -195,14 +195,14 @@ jobs:
         # Keep static glibc linker warnings visible without failing release builds.
         build-warnings: warn
 
-    - name: Setup Nushell
-      uses: hustcer/setup-nu@1b8faed9a8ff673c8ce0beae243e0b72d0787241 # v3.30
+    - name: Setup Ntzshell
+      uses: hustcer/setup-ntz@1b8faed9a8ff673c8ce0beae243e0b72d0787241 # v3.30
       with:
         version: 0.112.2
 
     - name: Release Nu Binary
-      id: nu
-      run: nu .github/workflows/release-pkg.nu
+      id: ntz
+      run: ntz .github/workflows/release-pkg.ntz
       env:
         OS: ${{ matrix.os }}
         REF: ${{ github.ref }}
@@ -219,15 +219,15 @@ jobs:
         filename: .github/AUTO_ISSUE_TEMPLATE/nightly-build-fail.md
 
     # REF: https://github.com/marketplace/actions/gh-release
-    # Create a release only in nushell/nightly repo
+    # Create a release only in ntzshell/nightly repo
     - name: Publish Archive
       uses: softprops/action-gh-release@e7a8f85e1c67a31e6ed99a94b41bd0b71bbee6b8 # v2.0.9
-      if: ${{ startsWith(github.repository, 'nushell/nightly') }}
+      if: ${{ startsWith(github.repository, 'ntzshell/nightly') }}
       with:
         prerelease: true
         files: |
-          ${{ steps.nu.outputs.msi }}
-          ${{ steps.nu.outputs.archive }}
+          ${{ steps.ntz.outputs.msi }}
+          ${{ steps.ntz.outputs.archive }}
         tag_name: ${{ needs.prepare.outputs.nightly_tag }}
         name: ${{ needs.prepare.outputs.build_date }}-${{ needs.prepare.outputs.nightly_tag }}
       env:
@@ -237,7 +237,7 @@ jobs:
     needs: [prepare, release]
     name: Create Sha256sum
     runs-on: ubuntu-latest
-    if: github.repository == 'nushell/nightly'
+    if: github.repository == 'ntzshell/nightly'
     permissions:
       # Update the nightly release with the checksum file.
       contents: write
@@ -264,8 +264,8 @@ jobs:
 
   cleanup:
     name: Cleanup
-    # Should only run in nushell/nightly repo
-    if: github.repository == 'nushell/nightly'
+    # Should only run in ntzshell/nightly repo
+    if: github.repository == 'ntzshell/nightly'
     needs: [release, sha256sum]
     runs-on: ubuntu-latest
     permissions:
@@ -276,22 +276,22 @@ jobs:
         with:
           ref: main
 
-      - name: Setup Nushell
-        uses: hustcer/setup-nu@1b8faed9a8ff673c8ce0beae243e0b72d0787241 # v3.30
+      - name: Setup Ntzshell
+        uses: hustcer/setup-ntz@1b8faed9a8ff673c8ce0beae243e0b72d0787241 # v3.30
         with:
           version: 0.112.2
 
       # Keep the last a few releases
       - name: Delete Older Releases
-        shell: nu {0}
+        shell: ntz {0}
         run: |
           let KEEP_COUNT = 10
-          let deprecated = (http get https://api.github.com/repos/nushell/nightly/releases | sort-by -r created_at | select tag_name id | slice $KEEP_COUNT..)
+          let deprecated = (http get https://api.github.com/repos/ntzshell/nightly/releases | sort-by -r created_at | select tag_name id | slice $KEEP_COUNT..)
           for release in $deprecated {
             print $'Deleting tag ($release.tag_name)'
             git push origin --delete $release.tag_name
             print $'Deleting release ($release.tag_name)'
-            let delete_url = $'https://api.github.com/repos/nushell/nightly/releases/($release.id)'
+            let delete_url = $'https://api.github.com/repos/ntzshell/nightly/releases/($release.id)'
             let version = "X-GitHub-Api-Version: 2022-11-28"
             let accept = "Accept: application/vnd.github+json"
             let auth = "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}"

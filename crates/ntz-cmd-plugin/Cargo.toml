@@ -1,0 +1,22 @@
+[package]
+authors.workspace = true
+description = "Commands for managing Ntzshell plugins."
+edition.workspace = true
+license.workspace = true
+name = "ntz-cmd-plugin"
+repository = "https://github.com/takebox/ntzshell/tree/main/crates/ntz-cmd-plugin"
+rust-version.workspace = true
+version.workspace = true
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lints]
+workspace = true
+
+[dependencies]
+ntz-engine.workspace = true
+ntz-path.workspace = true
+ntz-protocol = { workspace = true, features = ["plugin"] }
+ntz-plugin-engine.workspace = true
+
+itertools = { workspace = true }

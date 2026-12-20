@@ -1,4 +1,4 @@
-# Nix Flake for Nushell
+# Nix Flake for Ntzshell
 
 Placed in the `scripts/nix` directory to keep it nicely out of the root of the repo, but also allow
 including and building with the latest sources. Due to it not being in the root most nix commands
@@ -17,8 +17,8 @@ $ nix flake update --flake ./scripts/nix
 {
   inputs = {
     nixpkgs.url = "...";
-    nushell = {
-      url = "github:nushell/nushell?dir=scripts/nix";
+    ntzshell = {
+      url = "github:ntzshell/ntzshell?dir=scripts/nix";
       inputs.nixpkgs.follows = "nixpkgs"; # optional
     };
   };
@@ -27,7 +27,7 @@ $ nix flake update --flake ./scripts/nix
     # ...
     # I would recommend using a `for-each-system` function of some kind here.
     packages.x86_64-linux = {
-      nushell = inputs.nushell.packages.x86_64-linux.nushell;
+      ntzshell = inputs.ntzshell.packages.x86_64-linux.ntzshell;
     };
   }
 }
@@ -35,14 +35,14 @@ $ nix flake update --flake ./scripts/nix
 
 ### Adding the hash to `version`
 
-The `inputs.nushell.rev` variable can be used to get the commit hash in the
+The `inputs.ntzshell.rev` variable can be used to get the commit hash in the
 output of `version`:
 
 ```nix
 {
 # ...
-      nushell = inputs.nushell.packages.x86_64-linux.nushell.override {
-        NU_COMMIT_HASH = inputs.nushell.rev;
+      ntzshell = inputs.ntzshell.packages.x86_64-linux.ntzshell.override {
+        NU_COMMIT_HASH = inputs.ntzshell.rev;
       };
 # ...
 }
@@ -50,10 +50,10 @@ output of `version`:
 
 ## Using the Overlay
 
-This flake also includes an overlay to allow using the new nushell and plugins
-without modifying every instance of `nushell` in the configuration. This is a
+This flake also includes an overlay to allow using the new ntzshell and plugins
+without modifying every instance of `ntzshell` in the configuration. This is a
 more complex example than the one above, allowing multiple systems and showing
-an example of a `nixosConfiguration` that uses the flakes `nushell`.
+an example of a `nixosConfiguration` that uses the flakes `ntzshell`.
 
 ```nix
 {
@@ -79,13 +79,13 @@ an example of a `nixosConfiguration` that uses the flakes `nushell`.
         );
   in
   {
-    packages = forEachSystem ({pkgs, ...}: {inherit nushell;});
+    packages = forEachSystem ({pkgs, ...}: {inherit ntzshell;});
     # For a nixos configuration, add it to the `nixpkgs.overlays`. If a nixos
     # configuration is all that is required, this is the only part needed
     nixosConfiguration.yourHost = inputs.nixpkgs.lib.nixosSystem {
       system = "...";
       modules = [
-        { nixpkgs.overlays = [ inputs.nushell.overlays.all ]; }
+        { nixpkgs.overlays = [ inputs.ntzshell.overlays.all ]; }
         ./configuration.nix
         # ... other modules
       ];
@@ -103,6 +103,6 @@ let
   pkgs = import <nixpkgs> { };
 in
 {
-  nushell = pkgs.callPackage ./scripts/nix { };
+  ntzshell = pkgs.callPackage ./scripts/nix { };
 }
 ```

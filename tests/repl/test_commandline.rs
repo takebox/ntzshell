@@ -156,7 +156,7 @@ fn commandline_test_complete_input() -> TestResult {
     run_test(
         "def test-bar [] {}\n\
         def test-baz [] {}\n\
-        'test-' | commandline complete | to nuon",
+        'test-' | commandline complete | to ntzson",
         "[test-bar, test-baz]",
     )
 }
@@ -167,7 +167,7 @@ fn commandline_test_complete_no_input() -> TestResult {
         "def test-bar [] {}\n\
         def test-baz [] {}\n\
         commandline edit --replace 'test-'\n\
-        commandline complete | to nuon",
+        commandline complete | to ntzson",
         "[test-bar, test-baz]",
     )
 }
@@ -176,7 +176,7 @@ fn commandline_test_complete_no_input() -> TestResult {
 fn commandline_test_complete_flags() -> TestResult {
     run_test(
         "def cmd [ --flag: string, --switch(-s) ] {}\n\
-        'cmd -' | commandline complete | to nuon",
+        'cmd -' | commandline complete | to ntzson",
         "[--flag, --help, --switch, -h, -s]",
     )
 }
@@ -189,7 +189,7 @@ fn commandline_test_complete_reentrant() -> TestResult {
         }\n\
         def wrapped [arg:string@recurse] {}\n\
         \n\
-        'wrapped ' | commandline complete | to nuon",
+        'wrapped ' | commandline complete | to ntzson",
         "[a, b, c]",
     )
 }
@@ -218,7 +218,7 @@ fn commandline_test_complete_detailed(#[case] cmd: &str, #[case] expected: &str)
                 --string: string@[a],
             ] {{}}\n\
             \n\
-            '{cmd}' | commandline complete --detailed | first | to nuon"
+            '{cmd}' | commandline complete --detailed | first | to ntzson"
         ),
         expected,
     )
@@ -270,7 +270,7 @@ fn commandline_test_complete_input_cursor(#[case] cmd: &str, #[case] expected: &
             ] {{}}\n\
             \n\
             '{cmd}' | commandline complete --input \
-            | get place | reject cursor target command | to nuon"
+            | get place | reject cursor target command | to ntzson"
         ),
         expected,
     )
@@ -282,7 +282,7 @@ fn commandline_test_complete_input_cursor(#[case] cmd: &str, #[case] expected: &
 fn commandline_test_complete_input_record() -> TestResult {
     run_test(
         "def test-cmd [first?: string] {}\n\
-        'test-cmd ab' | commandline complete --input | to nuon",
+        'test-cmd ab' | commandline complete --input | to ntzson",
         "{token: {text: ab, kind: value, span: {start: 9, end: 11}}, \
 place: {cursor: 11, target: {start: 9, end: 11}, kind: positional, index: 0, shape: string, \
 command: [test-cmd, ab]}, buffer: \"test-cmd ab\"}",
@@ -293,7 +293,7 @@ command: [test-cmd, ab]}, buffer: \"test-cmd ab\"}",
 #[test]
 fn commandline_test_complete_input_place_command() -> TestResult {
     run_test(
-        "'ls | cargo bld' | commandline complete --input | get place.command | to nuon",
+        "'ls | cargo bld' | commandline complete --input | get place.command | to ntzson",
         "[cargo, bld]",
     )
 }
@@ -319,7 +319,7 @@ fn commandline_test_complete_input_place_command_words(
         &format!(
             "def test-cmd [--flag (-f): string, --on, ...rest] {{}}\n\
             let args = [a]\n\
-            '{line}' | commandline complete --input | get place.command | to nuon"
+            '{line}' | commandline complete --input | get place.command | to ntzson"
         ),
         expected,
     )
@@ -345,7 +345,7 @@ fn commandline_test_complete_input_place_command_expands_aliases(
             alias ll = ls -l\n\
             alias gcm = gco main\n\
             alias lla = ll -a\n\
-            '{line}' | commandline complete --input | get place.command | to nuon"
+            '{line}' | commandline complete --input | get place.command | to ntzson"
         ),
         expected,
     )
@@ -362,7 +362,7 @@ fn commandline_test_complete_input_place_command_alias_declared_in_line(
     #[case] expected: &str,
 ) -> TestResult {
     run_test(
-        &format!("'{line}' | commandline complete --input | get place.command | to nuon"),
+        &format!("'{line}' | commandline complete --input | get place.command | to ntzson"),
         expected,
     )
 }
@@ -373,7 +373,7 @@ fn commandline_test_complete_input_place_command_alias_declared_in_line(
 fn commandline_test_complete_input_place_command_self_shadowing_alias() -> TestResult {
     run_test(
         "alias ls = ls -l\n\
-        'ls x' | commandline complete --input | get place.command | to nuon",
+        'ls x' | commandline complete --input | get place.command | to ntzson",
         "[ls, -l, x]",
     )
 }
@@ -385,7 +385,7 @@ fn commandline_test_complete_input_place_command_self_shadowing_alias() -> TestR
 fn commandline_test_complete_input_buffer() -> TestResult {
     run_test(
         "def test-cmd [first?: string] {}\n\
-        'ignored | each { test-cmd ab' | commandline complete --input | reject token place.command | to nuon",
+        'ignored | each { test-cmd ab' | commandline complete --input | reject token place.command | to ntzson",
         "{place: {cursor: 28, target: {start: 26, end: 28}, kind: positional, index: 0, shape: string}, \
 buffer: \"ignored | each { test-cmd ab\"}",
     )
@@ -398,7 +398,7 @@ buffer: \"ignored | each { test-cmd ab\"}",
 fn commandline_test_complete_input_buffer_survives_a_semicolon() -> TestResult {
     run_test(
         "'foo; ' | commandline complete --input\n\
-        | {buffer: $in.buffer, kind: $in.place.kind} | to nuon",
+        | {buffer: $in.buffer, kind: $in.place.kind} | to ntzson",
         "{buffer: \"foo; \", kind: command}",
     )
 }
@@ -410,11 +410,11 @@ fn commandline_test_complete_input_buffer_survives_a_semicolon() -> TestResult {
 fn commandline_test_complete_alias_as_completer(#[case] completer: &str) -> TestResult {
     run_test(
         &format!(
-            "def \"nu-complete a\" [input] {{ [alpha beta] }}\n\
-            alias comp-alias = nu-complete a\n\
+            "def \"ntz-complete a\" [input] {{ [alpha beta] }}\n\
+            alias comp-alias = ntz-complete a\n\
             alias comp-nested = comp-alias\n\
             def foo [x: string@\"{completer}\"] {{}}\n\
-            'foo a' | commandline complete | to nuon"
+            'foo a' | commandline complete | to ntzson"
         ),
         "[alpha]",
     )
@@ -441,8 +441,8 @@ fn commandline_test_complete_input_tokens_never_empty(#[case] line: &str) -> Tes
 #[test]
 fn commandline_test_complete_failing_completer_is_empty() -> TestResult {
     run_test(
-        "def \"nu-complete boom\" [input] { error make {msg: boom} }\n\
-        def foo [x: string@\"nu-complete boom\"] {}\n\
+        "def \"ntz-complete boom\" [input] { error make {msg: boom} }\n\
+        def foo [x: string@\"ntz-complete boom\"] {}\n\
         'foo a' | commandline complete | length",
         "0",
     )
@@ -462,7 +462,7 @@ fn commandline_test_complete_input_last_token(
         &format!(
             "def cmd [--alpha, --beta] {{}}\n\
             '{line}' | commandline complete --input \
-            | get token | select text kind | to nuon"
+            | get token | select text kind | to ntzson"
         ),
         expected,
     )
@@ -477,7 +477,7 @@ fn commandline_test_complete_input_last_token(
 #[case::past_a_pipe("ls | each { ls ")]
 fn commandline_test_complete_input_skips_whitespace_tokens(#[case] line: &str) -> TestResult {
     run_test(
-        &format!("'{line}' | commandline complete --input | to nuon"),
+        &format!("'{line}' | commandline complete --input | to ntzson"),
         &format!(
             "{{token: {{text: \"\", kind: value, span: {{start: {cursor}, end: {cursor}}}}}, \
 place: {{cursor: {cursor}, target: {{start: {cursor}, end: {cursor}}}, \
@@ -495,7 +495,7 @@ buffer: \"{line}\"}}",
 fn commandline_test_complete_input_gap_resolves_inside_the_closure() -> TestResult {
     run_test(
         "'each { ls ' | commandline complete --input\n\
-        | {buffer: $in.buffer, kind: $in.place.kind, shape: $in.place.shape} | to nuon",
+        | {buffer: $in.buffer, kind: $in.place.kind, shape: $in.place.shape} | to ntzson",
         "{buffer: \"each { ls \", kind: positional, shape: \"oneof<glob, string>\"}",
     )
 }
@@ -507,7 +507,7 @@ fn commandline_test_complete_input_gap_resolves_inside_the_closure() -> TestResu
 fn commandline_test_complete_input_resolves_deep_in_subexpressions() -> TestResult {
     run_test(
         "'ls | where a == (^ext ' | commandline complete --input\n\
-        | {buffer: $in.buffer, place: ($in.place | reject cursor target command)} | to nuon",
+        | {buffer: $in.buffer, place: ($in.place | reject cursor target command)} | to ntzson",
         "{buffer: \"ls | where a == (^ext \", place: {kind: external-arg, index: 0}}",
     )
 }
@@ -518,7 +518,7 @@ fn commandline_test_complete_input_resolves_deep_in_subexpressions() -> TestResu
 fn commandline_test_complete_input_offsets_are_bytes() -> TestResult {
     run_test(
         "'str replace héllo' | commandline complete --input\n\
-        | {token: $in.token.text, width: ($in.place.target.end - $in.place.target.start)} | to nuon",
+        | {token: $in.token.text, width: ($in.place.target.end - $in.place.target.start)} | to ntzson",
         "{token: héllo, width: 6}",
     )
 }
@@ -528,7 +528,7 @@ fn commandline_test_complete_input_offsets_are_bytes() -> TestResult {
 #[test]
 fn commandline_test_complete_input_empty_line() -> TestResult {
     run_test(
-        "'' | commandline complete --input | to nuon",
+        "'' | commandline complete --input | to ntzson",
         "{token: {text: \"\", kind: head, span: {start: 0, end: 0}}, \
 place: {cursor: 0, target: {start: 0, end: 0}, kind: command, command: [\"\"]}, buffer: \"\"}",
     )
@@ -542,7 +542,7 @@ place: {cursor: 0, target: {start: 0, end: 0}, kind: command, command: [\"\"]}, 
 fn commandline_test_complete_input_target_spans_tokens() -> TestResult {
     run_test(
         "'ls | get na.fo' | commandline complete --input\n\
-        | {token: $in.token.text, target: $in.place.target} | to nuon",
+        | {token: $in.token.text, target: $in.place.target} | to ntzson",
         "{token: \"na.fo\", target: {start: 9, end: 14}}",
     )
 }
@@ -556,8 +556,8 @@ fn commandline_test_complete_input_target_spans_tokens() -> TestResult {
 )]
 #[case::variable(
     "",
-    "'$n' | commandline complete --type variable | where $it == '$nu'",
-    r#"["$nu"]"#
+    "'$n' | commandline complete --type variable | where $it == '$ntz'",
+    r#"["$ntz"]"#
 )]
 #[case::env_var(
     "$env.MY_UNIQUE_EV = 1",
@@ -569,7 +569,7 @@ fn commandline_test_complete_type_sources(
     #[case] complete: &str,
     #[case] expected: &str,
 ) -> TestResult {
-    run_test(&format!("{setup}\n{complete} | to nuon"), expected)
+    run_test(&format!("{setup}\n{complete} | to ntzson"), expected)
 }
 
 /// `fallback: true` merges custom and command-wide completions.
@@ -580,7 +580,7 @@ fn commandline_test_complete_fallthrough_stacks_completers() -> TestResult {
         def cmd-wide [token] { [wide-x] }\n\
         @complete cmd-wide\n\
         def --wrapped my-cmd [x: string@per-arg, ...rest] {}\n\
-        'my-cmd ' | commandline complete | to nuon",
+        'my-cmd ' | commandline complete | to ntzson",
         "[static-a, wide-x]",
     )
 }
@@ -593,7 +593,7 @@ fn commandline_test_complete_without_fallthrough_claims_the_slot() -> TestResult
         def cmd-wide [token] { [wide-x] }\n\
         @complete cmd-wide\n\
         def --wrapped my-cmd [x: string@per-arg, ...rest] {}\n\
-        'my-cmd ' | commandline complete | to nuon",
+        'my-cmd ' | commandline complete | to ntzson",
         "[static-a]",
     )
 }

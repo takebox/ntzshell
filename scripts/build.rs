@@ -8,9 +8,9 @@ fn main() {
     );
 
     if target_os == "windows" {
-        println!("cargo:rerun-if-changed=assets/nu_logo.ico");
+        println!("cargo:rerun-if-changed=assets/ntz_logo.ico");
         let mut res = winresource::WindowsResource::new();
-        res.set_icon("assets/nu_logo.ico");
+        res.set_icon("assets/ntz_logo.ico");
         res.compile()
             .expect("Failed to run the Windows resource compiler (rc.exe)");
     } else {

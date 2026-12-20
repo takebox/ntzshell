@@ -1,10 +1,10 @@
-use nu_test_support::prelude::*;
+use ntz_test_support::prelude::*;
 use rstest::rstest;
 
 #[rstest]
 #[case::major_minor("--major --minor")]
 #[case::minor_major("--minor --major")] // regardless of order of arguments
-#[nu_test_support::test]
+#[ntz_test_support::test]
 #[deps(NU_PLUGIN_INC)]
 fn chooses_highest_increment_if_given_more_than_one(#[case] args: &str) -> Result {
     let code = format!(
@@ -59,7 +59,7 @@ fn by_one_with_no_field_passed(playground: Playground) -> Result {
 #[case::major("-M", "1.0.0")]
 #[case::minor("--minor", "0.2.0")]
 #[case::patch("--patch", "0.1.4")]
-#[nu_test_support::test]
+#[ntz_test_support::test]
 #[deps(NU_PLUGIN_INC)]
 fn semantic_version_inc(
     #[ignore] playground: Playground,

@@ -1,23 +1,23 @@
 use std::borrow::Borrow;
 
-use nu_protocol::{
+use ntz_protocol::{
     engine::{EngineState, StateWorkingSet},
     report_error::report_experimental_option_warning,
 };
 
-use crate::command::NushellCliArgs;
+use crate::command::NtzshellCliArgs;
 
 // 1. Parse experimental options from env
 // 2. See if we should have any and disable all of them if not
 // 3. Parse CLI arguments, if explicitly mentioned, let's enable them
-pub fn load(engine_state: &EngineState, cli_args: &NushellCliArgs, has_script: bool) {
+pub fn load(engine_state: &EngineState, cli_args: &NtzshellCliArgs, has_script: bool) {
     let working_set = StateWorkingSet::new(engine_state);
 
     if !should_disable_experimental_options(has_script, cli_args) {
-        let env_content = std::env::var(nu_experimental::ENV).unwrap_or_default();
-        let env_offset = format!("{}=", nu_experimental::ENV).len();
+        let env_content = std::env::var(ntz_experimental::ENV).unwrap_or_default();
+        let env_offset = format!("{}=", ntz_experimental::ENV).len();
 
-        for (env_warning, span) in nu_experimental::parse_env() {
+        for (env_warning, span) in ntz_experimental::parse_env() {
             let span_offset = (span.start + env_offset)..(span.end + env_offset);
             let mut diagnostic = miette::diagnostic!(
                 severity = miette::Severity::Warning,
@@ -32,7 +32,7 @@ pub fn load(engine_state: &EngineState, cli_args: &NushellCliArgs, has_script: b
 
             let error = miette::Error::from(diagnostic).with_source_code(format!(
                 "{}={}",
-                nu_experimental::ENV,
+                ntz_experimental::ENV,
                 env_content
             ));
             report_experimental_option_warning(None, &working_set, error.borrow());
@@ -40,7 +40,7 @@ pub fn load(engine_state: &EngineState, cli_args: &NushellCliArgs, has_script: b
     }
 
     for (cli_arg_warning, ctx) in
-        nu_experimental::parse_iter(cli_args.experimental_options.iter().flatten().map(|entry| {
+        ntz_experimental::parse_iter(cli_args.experimental_options.iter().flatten().map(|entry| {
             let cleaned = entry
                 .item
                 .trim()
@@ -53,7 +53,7 @@ pub fn load(engine_state: &EngineState, cli_args: &NushellCliArgs, has_script: b
         }))
     {
         // Skip labels when span is unknown (CLI args parsed before engine setup)
-        let labels = if ctx.span == nu_protocol::Span::unknown() {
+        let labels = if ctx.span == ntz_protocol::Span::unknown() {
             Vec::new()
         } else {
             vec![miette::LabeledSpan::new_with_span(None, ctx.span)]
@@ -75,7 +75,7 @@ pub fn load(engine_state: &EngineState, cli_args: &NushellCliArgs, has_script: b
 }
 
 // Disable experimental options when not loading config files (for NU_EXPERIMENTAL_OPTIONS env).
-fn should_disable_experimental_options(has_script: bool, cli_args: &NushellCliArgs) -> bool {
+fn should_disable_experimental_options(has_script: bool, cli_args: &NtzshellCliArgs) -> bool {
     let no_config_flag = cli_args.no_config_file.is_some();
     let running_script_without_config =
         has_script && cli_args.config_file.is_none() && cli_args.env_file.is_none();

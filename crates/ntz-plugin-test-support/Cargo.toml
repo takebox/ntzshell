@@ -1,0 +1,36 @@
+[package]
+name = "ntz-plugin-test-support"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Testing support for Ntzshell plugins"
+repository = "https://github.com/takebox/ntzshell/tree/main/crates/ntz-plugin-test-support"
+
+[lib]
+bench = false
+
+[lints]
+workspace = true
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[features]
+default = ["local-socket"]
+local-socket = ["ntz-plugin/local-socket", "ntz-plugin-engine/local-socket"]
+
+[dependencies]
+ntz-engine = { workspace = true, features = ["plugin"] }
+ntz-protocol = { workspace = true, features = ["plugin"] }
+ntz-parser = { workspace = true, features = ["plugin"] }
+ntz-plugin.workspace = true
+ntz-plugin-core.workspace = true
+ntz-plugin-engine.workspace = true
+ntz-plugin-protocol.workspace = true
+ntz-cmd-lang = { workspace = true, features = ["plugin"] }
+nu-ansi-term.workspace = true
+similar = "3.1"
+
+[dev-dependencies]
+typetag = "0.2"
+serde = "1.0"

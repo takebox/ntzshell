@@ -53,20 +53,20 @@
             cargo = final.rustToolchain-latest-devshell;
             rustc = final.rustToolchain-latest-devshell;
           };
-          nushell = previous.callPackage ./. {
+          ntzshell = previous.callPackage ./. {
             rustPlatform = final.rustPlatform';
           };
-          nushellPlugins =
-            previous.nushellPlugins
+          ntzshellPlugins =
+            previous.ntzshellPlugins
             // (builtins.mapAttrs
               (
                 pname: d:
                 previous.callPackage ./. (
                   {
-                    pname = "nu_plugin_${pname}";
+                    pname = "ntz_plugin_${pname}";
                     rustPlatform = final.rustPlatform';
-                    extraCargo = ../../crates + "/nu_plugin_${pname}/Cargo.toml";
-                    buildAndTestSubdir = "crates/nu_plugin_${pname}";
+                    extraCargo = ../../crates + "/ntz_plugin_${pname}/Cargo.toml";
+                    buildAndTestSubdir = "crates/ntz_plugin_${pname}";
                     nativeBuildInputs = [
                       previous.pkg-config
                     ]
@@ -90,7 +90,7 @@
                     previous.openssl
                     previous.aws-lc
                   ]
-                  ++ final.nushell.buildInputs;
+                  ++ final.ntzshell.buildInputs;
                   checkFlags = [
                     "--skip=dataframe::command::core::to_repr::test::test_examples"
                   ];
@@ -131,36 +131,36 @@
       packages = forEachSupportedSystem (
         { pkgs, ... }:
         {
-          inherit (pkgs) nushell;
-          dev = pkgs.nushell.override {
+          inherit (pkgs) ntzshell;
+          dev = pkgs.ntzshell.override {
             buildType = "debug";
           };
-          default = pkgs.nushell;
+          default = pkgs.ntzshell;
           all-dev = pkgs.symlinkJoin {
-            inherit (pkgs.nushell) version meta;
-            pname = "nushellAll";
+            inherit (pkgs.ntzshell) version meta;
+            pname = "ntzshellAll";
             paths = [
               self.packages.${pkgs.stdenv.hostPlatform.system}.dev
             ]
-            ++ (builtins.attrValues self.legacyPackages.${pkgs.stdenv.hostPlatform.system}.nushellPluginsDev);
+            ++ (builtins.attrValues self.legacyPackages.${pkgs.stdenv.hostPlatform.system}.ntzshellPluginsDev);
           };
           all = pkgs.symlinkJoin {
-            inherit (pkgs.nushell) version meta;
-            pname = "nushellAll";
+            inherit (pkgs.ntzshell) version meta;
+            pname = "ntzshellAll";
             paths = [
-              pkgs.nushell
+              pkgs.ntzshell
             ]
-            ++ (builtins.attrValues self.legacyPackages.${pkgs.stdenv.hostPlatform.system}.nushellPlugins);
+            ++ (builtins.attrValues self.legacyPackages.${pkgs.stdenv.hostPlatform.system}.ntzshellPlugins);
           };
         }
       );
       legacyPackages = forEachSupportedSystem (
         { pkgs, ... }:
         {
-          nushellPlugins = {
+          ntzshellPlugins = {
             # Only getting a subset of these so we don't have _all_ of the
             # plugins that are in `nixpkgs`
-            inherit (pkgs.nushellPlugins)
+            inherit (pkgs.ntzshellPlugins)
               formats
               gstat
               inc
@@ -168,10 +168,10 @@
               query
               ;
           };
-          nushellPluginsDev = (
+          ntzshellPluginsDev = (
             lib.mapAttrs (
               _: plugin: plugin.override { buildType = "debug"; }
-            ) self.legacyPackages.${pkgs.stdenv.hostPlatform.system}.nushellPlugins
+            ) self.legacyPackages.${pkgs.stdenv.hostPlatform.system}.ntzshellPlugins
           );
         }
       );
@@ -199,7 +199,7 @@
             );
         in
         {
-          # devshell with build/check deps from nushell and plugins, with some
+          # devshell with build/check deps from ntzshell and plugins, with some
           # separation for linux/darwin.
           default = pkgs.mkShell {
             packages =

@@ -1,6 +1,6 @@
 # Contributing
 
-Welcome to Nushell and thank you for considering contributing!
+Welcome to Ntzshell and thank you for considering contributing!
 
 ## Table of contents
 - [Tips for submitting PRs](#tips-for-submitting-prs)
@@ -24,13 +24,13 @@ More resources can be found in the nascent [developer documentation](devdocs/REA
 
 ## Tips for submitting PRs
 
-Thank you for improving Nushell! We love to see other folks enthusiastic about Nushell, and we can help you work through the design or implementation of your PR. Come talk with us in [Discord](https://discordapp.com/invite/NtAbbGn), or create a GitHub discussion or draft PR and we can help you work out the details from there.
+Thank you for improving Ntzshell! We love to see other folks enthusiastic about Ntzshell, and we can help you work through the design or implementation of your PR. Come talk with us in [Discord](https://discordapp.com/invite/NtAbbGn), or create a GitHub discussion or draft PR and we can help you work out the details from there.
 
 **Please talk to the core team before making major changes!** See the [proposing design changes](#proposing-design-changes) for more details.
 
 ### Release notes section
 
-In our PR template, we have a "Release notes summary" section which will be included in our release notes for our blog. This section should include all information about your change which is relevant to a user of Nushell.
+In our PR template, we have a "Release notes summary" section which will be included in our release notes for our blog. This section should include all information about your change which is relevant to a user of Ntzshell.
 
 You should try to keep it **brief and simple to understand**, and focus on the ways your change directly impacts the user experience. Motivation, technical details, and any other **information which isn't directly relevant to users should be put somewhere else** -- either above or below the release notes section is fine.
 
@@ -57,7 +57,7 @@ Summaries which are multiple lines will appear under their own heading in the re
 
 This change adds a cool new feature. Here's how you use it:
 
-```nushell
+```ntzshell
 my-cool-command
 ```
 ````
@@ -70,8 +70,8 @@ This section might not be relevant for all PRs. If your PR is a work in progress
 
 Our CI system automatically checks formatting and runs our tests. If you're running into an issue, or just want to make sure everything is ready to go before creating your PR, you can run the checks yourself:
 
-```nushell
-use toolkit.nu # or use an `env_change` hook to activate it automatically
+```ntzshell
+use toolkit.ntz # or use an `env_change` hook to activate it automatically
 toolkit check pr
 ```
 
@@ -80,7 +80,7 @@ Furthermore, you can also runs these checks individually with the subcommands of
 - `cargo fmt --all -- --check` to check standard code formatting (`cargo fmt --all` applies these changes)
 - `cargo clippy --workspace -- -D warnings -D clippy::unwrap_used` to check that you're using the standard code style
 - `cargo test --workspace` to check that all tests pass (on Windows make sure to enable [developer mode](https://learn.microsoft.com/en-us/windows/apps/get-started/developer-mode-features-and-debugging))
-- `cargo run -- -c "use toolkit.nu; toolkit test stdlib"` to run the tests for the standard library
+- `cargo run -- -c "use toolkit.ntz; toolkit test stdlib"` to run the tests for the standard library
 
 If the checks are passing on your local system, but CI just won't pass, feel free to ask for help from the core team.
 
@@ -101,24 +101,24 @@ So, please, reach out and tell us what you want to do.
 This will significantly increase the chance of your PR being accepted.
 
 The review process can be summarized as follows:
-1. You want to make some change to Nushell that is more involved than simple bug-fixing.
-2. Go to [Discord](https://discordapp.com/invite/NtAbbGn) or a [GitHub issue](https://github.com/nushell/nushell/issues/new/choose) and chat with some core team members and/or other contributors about it.
+1. You want to make some change to Ntzshell that is more involved than simple bug-fixing.
+2. Go to [Discord](https://discordapp.com/invite/NtAbbGn) or a [GitHub issue](https://github.com/ntzshell/ntzshell/issues/new/choose) and chat with some core team members and/or other contributors about it.
 3. After getting a green light from the core team, implement the feature, open a pull request (PR) and write a concise but comprehensive description of the change.
 4. If your PR includes any user-facing features (such as adding a flag to a command), clearly list them in the PR description.
 5. Then, core team members and other regular contributors will review the PR and suggest changes.
 6. When we all agree, the PR will be merged.
-7. If your PR includes any user-facing features, make sure the changes are also reflected in [the documentation](https://github.com/nushell/nushell.github.io) after the PR is merged.
-8. Congratulate yourself, you just improved Nushell! :-)
+7. If your PR includes any user-facing features, make sure the changes are also reflected in [the documentation](https://github.com/ntzshell/ntzshell.github.io) after the PR is merged.
+8. Congratulate yourself, you just improved Ntzshell! :-)
 
 ## Developing
 
 ### Setup
 
-Nushell requires a recent Rust toolchain and some dependencies; [refer to the Nu Book for up-to-date requirements](https://www.nushell.sh/book/installation.html#build-from-source). After installing dependencies, you should be able to clone+build Nu like any other Rust project:
+Ntzshell requires a recent Rust toolchain and some dependencies; [refer to the Nu Book for up-to-date requirements](https://www.ntzshell.sh/book/installation.html#build-from-source). After installing dependencies, you should be able to clone+build Nu like any other Rust project:
 
 ```bash
-git clone https://github.com/nushell/nushell
-cd nushell
+git clone https://github.com/ntzshell/ntzshell
+cd ntzshell
 cargo build
 ```
 
@@ -131,74 +131,74 @@ Tests can be found in different places:
 * command examples
 * crate-specific tests
 
-Most of the tests are built upon the `nu-test-support` crate. For testing specific features, such as running Nushell in a REPL mode, we have so called "testbins". For simple tests, you can find `run_test()` and `fail_test()` functions.
+Most of the tests are built upon the `ntz-test-support` crate. For testing specific features, such as running Ntzshell in a REPL mode, we have so called "testbins". For simple tests, you can find `run_test()` and `fail_test()` functions.
 
 ### Useful Commands
 
-As Nushell is built using a cargo workspace consisting of multiple crates keep in mind that you may need to pass additional flags compared to how you may be used to it from a single crate project.
+As Ntzshell is built using a cargo workspace consisting of multiple crates keep in mind that you may need to pass additional flags compared to how you may be used to it from a single crate project.
 Read cargo's documentation for more details: https://doc.rust-lang.org/cargo/reference/workspaces.html
 
-- Build and run Nushell:
+- Build and run Ntzshell:
 
-  ```nushell
+  ```ntzshell
   cargo run
   ```
 
-- Run Clippy on Nushell:
+- Run Clippy on Ntzshell:
 
-  ```nushell
+  ```ntzshell
   cargo clippy --workspace -- -D warnings -D clippy::unwrap_used
   ```
-  or via the `toolkit.nu` command:
-  ```nushell
-  use toolkit.nu clippy
+  or via the `toolkit.ntz` command:
+  ```ntzshell
+  use toolkit.ntz clippy
   clippy
   ```
 
 - Run all tests:
 
-  ```nushell
+  ```ntzshell
   cargo test --workspace
   ```
 
-  or via the `toolkit.nu` command:
-  ```nushell
-  use toolkit.nu test
+  or via the `toolkit.ntz` command:
+  ```ntzshell
+  use toolkit.ntz test
   test
   ```
 
 - Run all tests for a specific command
 
-  ```nushell
-  cargo test --package nu-command --test tests -- commands::<command_name_here>
+  ```ntzshell
+  cargo test --package ntz-command --test tests -- commands::<command_name_here>
   ```
 
 - Check to see if there are code formatting issues
 
-  ```nushell
+  ```ntzshell
   cargo fmt --all -- --check
   ```
-  or via the `toolkit.nu` command:
-  ```nushell
-  use toolkit.nu fmt
+  or via the `toolkit.ntz` command:
+  ```ntzshell
+  use toolkit.ntz fmt
   fmt --check
   ```
 
 - Format the code in the project
 
-  ```nushell
+  ```ntzshell
   cargo fmt --all
   ```
-  or via the `toolkit.nu` command:
-  ```nushell
-  use toolkit.nu fmt
+  or via the `toolkit.ntz` command:
+  ```ntzshell
+  use toolkit.ntz fmt
   fmt
   ```
 
 - Set up `git` hooks to check formatting and run `clippy` before committing and pushing:
 
-  ```nushell
-  use toolkit.nu setup-git-hooks
+  ```ntzshell
+  use toolkit.ntz setup-git-hooks
   setup-git-hooks
   ```
   _Unfortunately, this hook isn't available on Windows._
@@ -207,25 +207,25 @@ Read cargo's documentation for more details: https://doc.rust-lang.org/cargo/ref
 
 - To view verbose logs when developing, enable the `trace` log level.
 
-  ```nushell
+  ```ntzshell
   cargo run --release -- --log-level trace
   ```
 
 - To redirect trace logs to a file, enable the `--log-target file` switch.
-  ```nushell
+  ```ntzshell
   cargo run --release -- --log-level trace --log-target file
-  open $"($nu.temp-dir)/nu-($nu.pid).log"
+  open $"($ntz.temp-dir)/ntz-($ntz.pid).log"
   ```
 
 ### Experimental options
 
-We sometimes add new behavior behind [**experimental options**](https://www.nushell.sh/blog/2025-07-23-nushell_0_106_0.html#experimental-options-toc). 
+We sometimes add new behavior behind [**experimental options**](https://www.ntzshell.sh/blog/2025-07-23-ntzshell_0_106_0.html#experimental-options-toc). 
 These are opt-in (or opt-out) flags that let us try out changes without affecting everyone by default.
 Before introducing a new option, make sure the core team agrees roughly with that experimental option.
 
 If you introduce a new experimental option, you must also:
 
-1. **Open a tracking issue** using the [Experimental Option Tracking template](https://github.com/nushell/nushell/issues/new/choose).  
+1. **Open a tracking issue** using the [Experimental Option Tracking template](https://github.com/ntzshell/ntzshell/issues/new/choose).  
   - Link the issue in your implementation using `ExperimentalOptionMarker::ISSUE`.
 
 2. **Document the behavior** in the tracking issue with a short description and before/after examples.
@@ -237,10 +237,10 @@ This ensures experimental options are discoverable, tracked properly, and easy t
 
 ## Git etiquette
 
-As nushell thrives on its broad base of volunteer contributors and maintainers with different backgrounds we have a few guidelines for how we best utilize git and GitHub for our contributions. We strive to balance three goals with those recommendations:
+As ntzshell thrives on its broad base of volunteer contributors and maintainers with different backgrounds we have a few guidelines for how we best utilize git and GitHub for our contributions. We strive to balance three goals with those recommendations:
 
 1. The **volunteer maintainers and contributors** can easily follow the changes you propose, gauge the impact, and come to help you or make a decision.
-2. **You as a contributor** can focus most of your time on improving the quality of the nushell project and contributing your expertise to the code or documentation.
+2. **You as a contributor** can focus most of your time on improving the quality of the ntzshell project and contributing your expertise to the code or documentation.
 3. Making sure we can trace back *why* decisions were made in the past.
 This includes discarded approaches. Also we want to quickly identify regressions and fix when something broke.
 
@@ -258,7 +258,7 @@ This keeps a clean enough linear history, while not forcing you to conform to a 
 As a result of this PR-centric strategy and the general goal that the reviewers should easily understand your change, the **PR title and description matters** a great deal!
 
 Make sure your description is **concise** but contains all relevant information and context.
-This means demonstrating what changes, ideally through nushell code or output **examples**.
+This means demonstrating what changes, ideally through ntzshell code or output **examples**.
 Furthermore links to technical documentation or instructions for folks that want to play with your change make the review process much easier.
 
 > **Note**
@@ -284,12 +284,12 @@ The PR title should be concise but contain everything for a contributor to know 
   - Hard to follow when not online on GitHub.
 - ``Ignore `~` expansion``
   - In what context should this change take effect?
-- `[feature] refactor the whole parser and also make nushell indentation-sensitive, upgrade to using Cpython. Let me know what you think!`
+- `[feature] refactor the whole parser and also make ntzshell indentation-sensitive, upgrade to using Cpython. Let me know what you think!`
   - Be concise
   - Maybe break up into smaller commits or PRs if the title already appears too long?
 
 **DO**
-- Mention the nushell feature or command that is affected.
+- Mention the ntzshell feature or command that is affected.
   - ``Fix URL parsing in `http get` (issue #1234)``
 - You can mention the issue number if other context is there.
   - In general, mention all related issues in the description to crosslink (e.g. `Fixes #1234`, `Closes #6789`)
@@ -324,4 +324,4 @@ You can help us to make the review process a smooth experience:
 
 ## License
 
-We use the [MIT License](https://github.com/nushell/nushell/blob/main/LICENSE) in all of our Nushell projects. If you are including or referencing a crate that uses the [GPL License](https://www.gnu.org/licenses/gpl-3.0.en.html#license-text) unfortunately we will not be able to accept your PR.
+We use the [MIT License](https://github.com/ntzshell/ntzshell/blob/main/LICENSE) in all of our Ntzshell projects. If you are including or referencing a crate that uses the [GPL License](https://www.gnu.org/licenses/gpl-3.0.en.html#license-text) unfortunately we will not be able to accept your PR.

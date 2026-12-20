@@ -1,0 +1,54 @@
+[package]
+authors = ["The Ntzshell Project Developers"]
+description = "Debug Adapter Protocol server for Ntzshell scripts"
+repository = "https://github.com/takebox/ntzshell/tree/main/crates/ntz-dap"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+name = "ntz-dap"
+version.workspace = true
+autotests = false
+
+[lib]
+name = "ntz_dap"
+harness = false
+
+[[test]]
+name = "dap"
+path = "tests/dap.rs"
+harness = false
+
+[lints]
+workspace = true
+
+[dependencies]
+ntz-protocol = { workspace = true, features = ["os"] }
+ntz-parser = { workspace = true }
+ntz-engine = { workspace = true, features = ["os"] }
+ntz-path = { workspace = true }
+ntz-utils = { workspace = true }
+
+derive_more = { workspace = true, features = ["debug"] }
+miette = { workspace = true }
+parking_lot = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_System_Console", "Win32_Foundation"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = { workspace = true }
+
+[dev-dependencies]
+# Only the unit tests build a command context to render values against; the
+# adapter itself is handed the host's fully built engine.
+ntz-cmd-lang = { workspace = true, features = ["os"] }
+ntz-command = { workspace = true, features = ["os"] }
+ntz-test-support = { path = "../ntz-test-support" }
+
+rstest = { workspace = true, default-features = false }
+pretty_assertions = { workspace = true }
+# Only for the rendering matrix in `src/variables.rs`: a `Value::Custom` case needs a local
+# `CustomValue` stub, whose trait carries `#[typetag::serde]`.
+typetag = "0.2"

@@ -1,5 +1,5 @@
 [workspace.package]
-authors = ["The Nushell Project Developers"]
+authors = ["The Ntzshell Project Developers"]
 edition = "2024"
 rust-version = "1.98.1"
 license = "MIT"
@@ -12,13 +12,13 @@ rust-version.workspace = true
 license.workspace = true
 version.workspace = true
 build = "scripts/build.rs"
-default-run = "nu"
+default-run = "ntz"
 description = "A new type of shell"
-documentation = "https://www.nushell.sh/book/"
+documentation = "https://github.com/takebox/ntzshell/book/"
 exclude = ["images"]
-homepage = "https://www.nushell.sh"
-name = "nu"
-repository = "https://github.com/nushell/nushell"
+homepage = "https://github.com/takebox/ntzshell"
+name = "ntz"
+repository = "https://github.com/takebox/ntzshell"
 autotests = false
 
 [[test]]
@@ -36,105 +36,105 @@ pkg-fmt = "tgz"
 pkg-fmt = "zip"
 
 [package.metadata.winresource]
-LegalCopyright = "Copyright © 2019-2026 The Nushell Project Developers"
+LegalCopyright = "Copyright © 2019-2026 The Ntzshell Project Developers"
 FileDescription = "A new type of shell"
 FileVersion = "0.117.1"
 ProductVersion = "0.117.1"
-ProductName = "Nushell"
+ProductName = "Ntzshell"
 
 [workspace]
 members = [
-  "crates/nu_plugin_custom_values",
-  "crates/nu_plugin_example",
-  "crates/nu_plugin_formats",
-  "crates/nu_plugin_gstat",
-  "crates/nu_plugin_inc",
-  "crates/nu_plugin_polars",
-  "crates/nu_plugin_query",
-  "crates/nu_plugin_stress_internals",
-  "crates/nu-cli",
-  "crates/nu-cmd-base",
-  "crates/nu-cmd-extra",
-  "crates/nu-cmd-lang",
-  "crates/nu-cmd-plugin",
-  "crates/nu-color-config",
-  "crates/nu-config",
-  "crates/nu-command",
-  "crates/nu-dap",
-  "crates/nu-derive-value",
-  "crates/nu-engine",
-  "crates/nu-experimental",
-  "crates/nu-explore",
-  "crates/nu-tui",
-  "crates/nu-json",
-  "crates/nu-lsp",
-  "crates/nu-parser",
-  "crates/nu-plugin-core",
-  "crates/nu-plugin-engine",
-  "crates/nu-plugin-protocol",
-  "crates/nu-plugin-test-support",
-  "crates/nu-plugin",
-  "crates/nu-pretty-hex",
-  "crates/nu-protocol",
-  "crates/nu-std",
-  "crates/nu-system",
-  "crates/nu-table",
-  "crates/nu-term-grid",
-  "crates/nu-test-support",
-  "crates/nu-test-support-macros",
-  "crates/nu-utils",
-  "crates/nu-heavy-utils",
-  "crates/nuon",
-  "crates/nu-mcp",
+  "crates/ntz_plugin_custom_values",
+  "crates/ntz_plugin_example",
+  "crates/ntz_plugin_formats",
+  "crates/ntz_plugin_gstat",
+  "crates/ntz_plugin_inc",
+  "crates/ntz_plugin_polars",
+  "crates/ntz_plugin_query",
+  "crates/ntz_plugin_stress_internals",
+  "crates/ntz-cli",
+  "crates/ntz-cmd-base",
+  "crates/ntz-cmd-extra",
+  "crates/ntz-cmd-lang",
+  "crates/ntz-cmd-plugin",
+  "crates/ntz-color-config",
+  "crates/ntz-config",
+  "crates/ntz-command",
+  "crates/ntz-dap",
+  "crates/ntz-derive-value",
+  "crates/ntz-engine",
+  "crates/ntz-experimental",
+  "crates/ntz-explore",
+  "crates/ntz-tui",
+  "crates/ntz-json",
+  "crates/ntz-lsp",
+  "crates/ntz-parser",
+  "crates/ntz-plugin-core",
+  "crates/ntz-plugin-engine",
+  "crates/ntz-plugin-protocol",
+  "crates/ntz-plugin-test-support",
+  "crates/ntz-plugin",
+  "crates/ntz-pretty-hex",
+  "crates/ntz-protocol",
+  "crates/ntz-std",
+  "crates/ntz-system",
+  "crates/ntz-table",
+  "crates/ntz-term-grid",
+  "crates/ntz-test-support",
+  "crates/ntz-test-support-macros",
+  "crates/ntz-utils",
+  "crates/ntz-heavy-utils",
+  "crates/ntzson",
+  "crates/ntz-mcp",
   "crates/testbins",
 ]
 
 [workspace.dependencies]
 
-nu-cli = { path = "crates/nu-cli", version = "0.117.1", default-features = false }
-nu-cmd-base = { path = "crates/nu-cmd-base", version = "0.117.1", default-features = false }
-nu-cmd-extra = { path = "crates/nu-cmd-extra", version = "0.117.1", default-features = false }
-nu-cmd-lang = { path = "crates/nu-cmd-lang", version = "0.117.1", default-features = false }
-nu-cmd-plugin = { path = "crates/nu-cmd-plugin", version = "0.117.1", default-features = false }
-nu-color-config = { path = "crates/nu-color-config", version = "0.117.1", default-features = false }
-nu-command = { path = "crates/nu-command", version = "0.117.1", default-features = false }
-nu-config = { path = "crates/nu-config", version = "0.117.1", default-features = false }
-nu-dap = { path = "crates/nu-dap", version = "0.117.1", default-features = false }
-nu-derive-value = { path = "crates/nu-derive-value", version = "0.117.1", default-features = false }
-nu-engine = { path = "crates/nu-engine", version = "0.117.1", default-features = false }
-nu-experimental = { path = "crates/nu-experimental", version = "0.117.1", default-features = false }
-nu-explore = { path = "crates/nu-explore", version = "0.117.1", default-features = false }
-nu-glob = { path = "crates/nu-glob", version = "0.117.1", default-features = false }
-nu-heavy-utils = { path = "crates/nu-heavy-utils", version = "0.117.1", default-features = false }
-nu-json = { path = "crates/nu-json", version = "0.117.1", default-features = false }
-nu-lsp = { path = "crates/nu-lsp", version = "0.117.1", default-features = false }
-nu-mcp = { path = "crates/nu-mcp", version = "0.117.1", default-features = false }
-nu-parser = { path = "crates/nu-parser", version = "0.117.1", default-features = false }
-nu-path = { path = "crates/nu-path", version = "0.117.1", default-features = false }
-nu-plugin = { path = "crates/nu-plugin", version = "0.117.1", default-features = false, features = ["local-socket"] }
-nu-plugin-core = { path = "crates/nu-plugin-core", version = "0.117.1", default-features = false }
-nu-plugin-engine = { path = "crates/nu-plugin-engine", version = "0.117.1", default-features = false }
-nu-plugin-protocol = { path = "crates/nu-plugin-protocol", version = "0.117.1", default-features = false }
-nu-plugin-test-support = { path = "crates/nu-plugin-test-support", version = "0.117.1", default-features = false }
-nu-pretty-hex = { path = "crates/nu-pretty-hex", version = "0.117.1", default-features = false }
-nu-protocol = { path = "crates/nu-protocol", version = "0.117.1", default-features = false }
-nu-std = { path = "crates/nu-std", version = "0.117.1", default-features = false }
-nu-system = { path = "crates/nu-system", version = "0.117.1", default-features = false }
-nu-table = { path = "crates/nu-table", version = "0.117.1", default-features = false }
-nu-term-grid = { path = "crates/nu-term-grid", version = "0.117.1", default-features = false }
-nu-tui = { path = "crates/nu-tui", version = "0.117.1", default-features = false }
-nu-test-support = { path = "crates/nu-test-support", version = "0.117.1", default-features = false }
-nu-test-support-macros = { path = "crates/nu-test-support-macros", version = "0.117.1", default-features = false }
-nu-utils = { path = "crates/nu-utils", version = "0.117.1", default-features = false }
-nu_plugin_custom_values = { path = "crates/nu_plugin_custom_values", version = "0.117.1", default-features = false }
-nu_plugin_example = { path = "crates/nu_plugin_example", version = "0.117.1", default-features = false }
-nu_plugin_formats = { path = "crates/nu_plugin_formats", version = "0.117.1", default-features = false }
-nu_plugin_gstat = { path = "crates/nu_plugin_gstat", version = "0.117.1", default-features = false }
-nu_plugin_inc = { path = "crates/nu_plugin_inc", version = "0.117.1", default-features = false }
-nu_plugin_polars = { path = "crates/nu_plugin_polars", version = "0.117.1", default-features = false }
-nu_plugin_query = { path = "crates/nu_plugin_query", version = "0.117.1", default-features = false }
-nu_plugin_stress_internals = { path = "crates/nu_plugin_stress_internals", version = "0.117.1", default-features = false }
-nuon = { path = "crates/nuon", version = "0.117.1", default-features = false }
+ntz-cli = { path = "crates/ntz-cli", version = "0.117.1", default-features = false }
+ntz-cmd-base = { path = "crates/ntz-cmd-base", version = "0.117.1", default-features = false }
+ntz-cmd-extra = { path = "crates/ntz-cmd-extra", version = "0.117.1", default-features = false }
+ntz-cmd-lang = { path = "crates/ntz-cmd-lang", version = "0.117.1", default-features = false }
+ntz-cmd-plugin = { path = "crates/ntz-cmd-plugin", version = "0.117.1", default-features = false }
+ntz-color-config = { path = "crates/ntz-color-config", version = "0.117.1", default-features = false }
+ntz-command = { path = "crates/ntz-command", version = "0.117.1", default-features = false }
+ntz-config = { path = "crates/ntz-config", version = "0.117.1", default-features = false }
+ntz-dap = { path = "crates/ntz-dap", version = "0.117.1", default-features = false }
+ntz-derive-value = { path = "crates/ntz-derive-value", version = "0.117.1", default-features = false }
+ntz-engine = { path = "crates/ntz-engine", version = "0.117.1", default-features = false }
+ntz-experimental = { path = "crates/ntz-experimental", version = "0.117.1", default-features = false }
+ntz-explore = { path = "crates/ntz-explore", version = "0.117.1", default-features = false }
+ntz-glob = { path = "crates/ntz-glob", version = "0.117.1", default-features = false }
+ntz-heavy-utils = { path = "crates/ntz-heavy-utils", version = "0.117.1", default-features = false }
+ntz-json = { path = "crates/ntz-json", version = "0.117.1", default-features = false }
+ntz-lsp = { path = "crates/ntz-lsp", version = "0.117.1", default-features = false }
+ntz-mcp = { path = "crates/ntz-mcp", version = "0.117.1", default-features = false }
+ntz-parser = { path = "crates/ntz-parser", version = "0.117.1", default-features = false }
+ntz-path = { path = "crates/ntz-path", version = "0.117.1", default-features = false }
+ntz-plugin = { path = "crates/ntz-plugin", version = "0.117.1", default-features = false, features = ["local-socket"] }
+ntz-plugin-core = { path = "crates/ntz-plugin-core", version = "0.117.1", default-features = false }
+ntz-plugin-engine = { path = "crates/ntz-plugin-engine", version = "0.117.1", default-features = false }
+ntz-plugin-protocol = { path = "crates/ntz-plugin-protocol", version = "0.117.1", default-features = false }
+ntz-plugin-test-support = { path = "crates/ntz-plugin-test-support", version = "0.117.1", default-features = false }
+ntz-pretty-hex = { path = "crates/ntz-pretty-hex", version = "0.117.1", default-features = false }
+ntz-protocol = { path = "crates/ntz-protocol", version = "0.117.1", default-features = false }
+ntz-std = { path = "crates/ntz-std", version = "0.117.1", default-features = false }
+ntz-system = { path = "crates/ntz-system", version = "0.117.1", default-features = false }
+ntz-table = { path = "crates/ntz-table", version = "0.117.1", default-features = false }
+ntz-term-grid = { path = "crates/ntz-term-grid", version = "0.117.1", default-features = false }
+ntz-tui = { path = "crates/ntz-tui", version = "0.117.1", default-features = false }
+ntz-test-support = { path = "crates/ntz-test-support", version = "0.117.1", default-features = false }
+ntz-test-support-macros = { path = "crates/ntz-test-support-macros", version = "0.117.1", default-features = false }
+ntz-utils = { path = "crates/ntz-utils", version = "0.117.1", default-features = false }
+ntz_plugin_custom_values = { path = "crates/ntz_plugin_custom_values", version = "0.117.1", default-features = false }
+ntz_plugin_example = { path = "crates/ntz_plugin_example", version = "0.117.1", default-features = false }
+ntz_plugin_formats = { path = "crates/ntz_plugin_formats", version = "0.117.1", default-features = false }
+ntz_plugin_gstat = { path = "crates/ntz_plugin_gstat", version = "0.117.1", default-features = false }
+ntz_plugin_inc = { path = "crates/ntz_plugin_inc", version = "0.117.1", default-features = false }
+ntz_plugin_polars = { path = "crates/ntz_plugin_polars", version = "0.117.1", default-features = false }
+ntz_plugin_query = { path = "crates/ntz_plugin_query", version = "0.117.1", default-features = false }
+ntz_plugin_stress_internals = { path = "crates/ntz_plugin_stress_internals", version = "0.117.1", default-features = false }
+ntzson = { path = "crates/ntzson", version = "0.117.1", default-features = false }
 
 alphanumeric-sort = "1.5.8"
 ansi-str = "0.9"
@@ -150,8 +150,8 @@ bytes = "1.12.1"
 bytesize = "2.3.1"
 calamine = "0.40.0"
 chardetng = "1.0.0"
-# Only for nu-protocol's optional `chrono` feature and its comparison tests, and for
-# nu_plugin_polars, whose polars API uses chrono.
+# Only for ntz-protocol's optional `chrono` feature and its comparison tests, and for
+# ntz_plugin_polars, whose polars API uses chrono.
 chrono = { default-features = false, version = "0.4.45" }
 chrono-humanize = "0.2.3"
 crossbeam-channel = "0.5.15"
@@ -347,27 +347,27 @@ filter_map_identity = "allow"
 workspace = true
 
 [dependencies]
-nu-cli = { workspace = true }
-nu-cmd-base = { workspace = true }
-nu-cmd-extra = { workspace = true }
-nu-cmd-lang = { workspace = true, features = ["os"] }
-nu-cmd-plugin = { workspace = true, optional = true }
-nu-command = { workspace = true, features = ["os"] }
-nu-config = { workspace = true }
-nu-engine = { workspace = true, features = ["os"] }
-nu-dap = { workspace = true, optional = true }
-nu-experimental = { workspace = true }
-nu-explore = { workspace = true }
-nu-tui = { workspace = true }
-nu-lsp = { workspace = true, optional = true }
-nu-mcp = { workspace = true, optional = true }
-nu-parser = { workspace = true }
-nu-path = { workspace = true }
-nu-plugin-engine = { workspace = true, features = ["local-socket"], optional = true }
-nu-protocol = { workspace = true, features = ["os"] }
-nu-std = { workspace = true }
-nu-system = { workspace = true }
-nu-utils = { workspace = true, features = ["os"] }
+ntz-cli = { workspace = true }
+ntz-cmd-base = { workspace = true }
+ntz-cmd-extra = { workspace = true }
+ntz-cmd-lang = { workspace = true, features = ["os"] }
+ntz-cmd-plugin = { workspace = true, optional = true }
+ntz-command = { workspace = true, features = ["os"] }
+ntz-config = { workspace = true }
+ntz-engine = { workspace = true, features = ["os"] }
+ntz-dap = { workspace = true, optional = true }
+ntz-experimental = { workspace = true }
+ntz-explore = { workspace = true }
+ntz-tui = { workspace = true }
+ntz-lsp = { workspace = true, optional = true }
+ntz-mcp = { workspace = true, optional = true }
+ntz-parser = { workspace = true }
+ntz-path = { workspace = true }
+ntz-plugin-engine = { workspace = true, features = ["local-socket"], optional = true }
+ntz-protocol = { workspace = true, features = ["os"] }
+ntz-std = { workspace = true }
+ntz-system = { workspace = true }
+ntz-utils = { workspace = true, features = ["os"] }
 reedline = { workspace = true, features = ["bashisms"] }
 
 crossterm = { workspace = true }
@@ -405,11 +405,11 @@ windows-sys = { workspace = true, features = ["Win32_System_Environment"] }
 windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_System_Threading"] }
 
 [dev-dependencies]
-nu-glob = { path = "./crates/nu-glob", version   = "0.117.1" }
-nu-plugin-core = { path = "./crates/nu-plugin-core", version = "0.117.1" }
-nu-plugin-protocol = { path = "./crates/nu-plugin-protocol", version = "0.117.1" }
-nu-table = { path = "./crates/nu-table", version = "0.117.1" }
-nu-test-support = { path = "./crates/nu-test-support", features = ["os", "plugin"] }
+ntz-glob = { path = "./crates/ntz-glob", version   = "0.117.1" }
+ntz-plugin-core = { path = "./crates/ntz-plugin-core", version = "0.117.1" }
+ntz-plugin-protocol = { path = "./crates/ntz-plugin-protocol", version = "0.117.1" }
+ntz-table = { path = "./crates/ntz-table", version = "0.117.1" }
+ntz-test-support = { path = "./crates/ntz-test-support", features = ["os", "plugin"] }
 
 assert_cmd = "2.2.2"
 dirs = { workspace = true }
@@ -438,31 +438,31 @@ full = [
 
 plugin = [
   # crates
-  "dep:nu-cmd-plugin",
-  "dep:nu-plugin-engine",
+  "dep:ntz-cmd-plugin",
+  "dep:ntz-plugin-engine",
 
   # features
-  "nu-cli/plugin",
-  "nu-cmd-lang/plugin",
-  "nu-command/plugin",
-  "nu-config/plugin",
-  "nu-engine/plugin",
-  "nu-parser/plugin",
-  "nu-protocol/plugin",
+  "ntz-cli/plugin",
+  "ntz-cmd-lang/plugin",
+  "ntz-command/plugin",
+  "ntz-config/plugin",
+  "ntz-engine/plugin",
+  "ntz-parser/plugin",
+  "ntz-protocol/plugin",
 ]
 
-dap = ["dep:nu-dap"]
+dap = ["dep:ntz-dap"]
 
-lsp = ["dep:nu-lsp"]
+lsp = ["dep:ntz-lsp"]
 
 mcp = [
-  "dep:nu-mcp",
-  "nu-mcp/mcp",
+  "dep:ntz-mcp",
+  "ntz-mcp/mcp",
 ]
 
-network = ["nu-command/network"]
-native-tls = ["nu-command/native-tls"]
-rustls-tls = ["nu-command/rustls-tls"]
+network = ["ntz-command/network"]
+native-tls = ["ntz-command/native-tls"]
+rustls-tls = ["ntz-command/rustls-tls"]
 
 default = [
   "dap",
@@ -475,7 +475,7 @@ default = [
   "trash-support",
 ]
 stable = ["default"]
-# NOTE: individual features are also passed to `nu-cmd-lang` that uses them to generate the feature matrix in the `version` command
+# NOTE: individual features are also passed to `ntz-cmd-lang` that uses them to generate the feature matrix in the `version` command
 
 # Enable to statically link OpenSSL (perl is required, to build OpenSSL https://docs.rs/openssl/latest/openssl/);
 # otherwise the system version will be used. Not enabled by default because it takes a while to build
@@ -485,18 +485,18 @@ static-link-openssl = ["dep:openssl"]
 # Missing X server/ Wayland can cause issues
 system-clipboard = [
   "reedline/system_clipboard",
-  "nu-cli/system-clipboard",
+  "ntz-cli/system-clipboard",
 ]
 
 # Stable (Default)
-trash-support = ["nu-command/trash-support"]
+trash-support = ["ntz-command/trash-support"]
 
-# SQLite commands for nushell
+# SQLite commands for ntzshell
 sqlite = [
-  "nu-cli/sqlite",
-  "nu-command/sqlite",
-  "nu-std/sqlite",
-  "nu-protocol/sqlite",
+  "ntz-cli/sqlite",
+  "ntz-command/sqlite",
+  "ntz-std/sqlite",
+  "ntz-protocol/sqlite",
   "reedline/sqlite",
 ]
 
@@ -519,9 +519,9 @@ inherits = "dev"
 strip = false
 debug = false
 
-# Main nu binary
+# Main ntz binary
 [[bin]]
-name = "nu"
+name = "ntz"
 path = "src/main.rs"
 bench = false
 

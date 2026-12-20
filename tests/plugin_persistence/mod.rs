@@ -6,7 +6,7 @@
 // tests that assert stopping and starting or verify PIDs should run in serial to not clash with
 // other test threads
 
-use nu_test_support::prelude::*;
+use ntz_test_support::prelude::*;
 use rstest::rstest;
 
 #[test]
@@ -90,10 +90,10 @@ fn plugin_stop_can_find_by_filename() -> Result {
 #[test]
 #[serial]
 #[deps(NU, NU_PLUGIN_INC)]
-fn plugin_process_exits_when_nushell_exits() -> Result {
-    // we have to run the nu binary to actually have a process exit
+fn plugin_process_exits_when_ntzshell_exits() -> Result {
+    // we have to run the ntz binary to actually have a process exit
     let pid: u32 = test().run_with_data(
-        r#"nu -n --plugins $in -c "'2.0.0' | inc -m; (plugin list).0.pid" | into int"#,
+        r#"ntz -n --plugins $in -c "'2.0.0' | inc -m; (plugin list).0.pid" | into int"#,
         NU_PLUGIN_INC.path(),
     )?;
 
@@ -112,7 +112,7 @@ fn plugin_process_exits_when_nushell_exits() -> Result {
 #[case::example("example seq 1 10 | ignore")]
 #[deps(NU_PLUGIN_CUSTOM_VALUES)]
 #[case::custom_values("custom-value generate | ignore")]
-#[nu_test_support::test]
+#[ntz_test_support::test]
 fn plugin_commands_run_without_error(#[case] commands: &str) -> Result {
     test().run(commands).expect_value_eq(())
 }
@@ -124,7 +124,7 @@ fn plugin_commands_run_without_error(#[case] commands: &str) -> Result {
 #[case::example_multiple_times(["example seq 1 10", "example seq 1 20"])]
 #[deps(NU_PLUGIN_CUSTOM_VALUES)]
 #[case::custom_values_multiple_times(["custom-value generate", "custom-value generate2"])]
-#[nu_test_support::test]
+#[ntz_test_support::test]
 fn plugin_commands_run_multiple_times_without_error(
     #[case] commands: impl IntoIterator<IntoIter = impl Iterator<Item = &'static str>>,
 ) -> Result {

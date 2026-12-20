@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 env:
-  NUSHELL_CARGO_PROFILE: ci
+  NTZSHELL_CARGO_PROFILE: ci
   NU_LOG_LEVEL: DEBUG
 
 concurrency:
@@ -42,7 +42,7 @@ jobs:
       - run: rustup update beta
 
       - name: Tests
-        run: cargo +beta test --workspace --profile ci --exclude nu_plugin_*
+        run: cargo +beta test --workspace --profile ci --exclude ntz_plugin_*
       - name: Check for clean repo
         shell: bash
         run: |

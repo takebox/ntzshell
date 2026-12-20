@@ -17,27 +17,27 @@ use crate::{
 };
 use log::{Level, trace};
 use miette::Result;
-use nu_cli::gather_parent_env_vars;
-use nu_cmd_base::prompt::FORMERLY_SEEDED_PROMPT_VARIABLES;
-use nu_config::{CliOverrides, ConfigError, ConfigWarning, SystemEnv, resolve_paths};
-use nu_engine::{
+use ntz_cli::gather_parent_env_vars;
+use ntz_cmd_base::prompt::FORMERLY_SEEDED_PROMPT_VARIABLES;
+use ntz_config::{CliOverrides, ConfigError, ConfigWarning, SystemEnv, resolve_paths};
+use ntz_engine::{
     convert_env_values,
     exit::{kill_all_jobs, kill_jobs_and_exit},
 };
 #[cfg(feature = "plugin")]
-use nu_path::absolute_with;
-use nu_protocol::{
+use ntz_path::absolute_with;
+use ntz_protocol::{
     ByteStream, Config, IntoValue, PipelineData, ShellError, Span, Spanned, Type, Value,
     engine::{EngineState, Stack},
     record, report_shell_error,
 };
-use nu_std::load_standard_library;
-use nu_utils::perf;
+use ntz_std::load_standard_library;
+use ntz_utils::perf;
 use run::{run_commands, run_file, run_repl};
 use signals::ctrlc_protection;
 use std::{borrow::Cow, io::Write, path::PathBuf, str::FromStr, sync::Arc};
 
-/// Get the directory where the Nushell executable is located.
+/// Get the directory where the Ntzshell executable is located.
 fn current_exe_directory() -> PathBuf {
     let mut path = std::env::current_exe().expect("current_exe() should succeed");
     path.pop();
@@ -64,14 +64,14 @@ fn resolve_current_dir(
         (Ok(cwd), _) => cwd,
         (_, Ok(pwd)) => pwd.into(),
         _ => {
-            if let Some(home) = nu_path::home_dir() {
+            if let Some(home) = ntz_path::home_dir() {
                 home.into_std_path_buf()
             } else {
                 current_exe_directory()
             }
         }
     };
-    nu_path::strip_trailing_slash(&dir).into_owned()
+    ntz_path::strip_trailing_slash(&dir).into_owned()
 }
 
 /// Get the current working directory from the environment.
@@ -106,12 +106,12 @@ impl miette::Diagnostic for Panic {
 }
 
 fn main() -> Result<()> {
-    // `$nu.startup-time` runs from here to the moment the shell is ready: the first prompt in the
+    // `$ntz.startup-time` runs from here to the moment the shell is ready: the first prompt in the
     // REPL, the start of evaluation for `-c` and script runs, or the start of serving for the
     // `--lsp`, `--mcp` and `--dap` servers. It starts inside the shell, as bash's and zsh's timers
     // do, rather than at process creation: the process keeps its creation time and CPU time across
-    // `exec`, so after `exec nu` those would also count the program that ran before.
-    let entire_start_time = nu_utils::time::Instant::now();
+    // `exec`, so after `exec ntz` those would also count the program that ran before.
+    let entire_start_time = ntz_utils::time::Instant::now();
     let mut start_time = entire_start_time;
     // Replicated from `miette::set_panic_hook`, but writes via `writeln!(io::stderr(), …)`
     // instead of `eprintln!`. `eprintln!`/`println!` panic on a broken stderr/stdout
@@ -122,7 +122,7 @@ fn main() -> Result<()> {
     std::panic::set_hook(Box::new(|info| {
         // Completion sources are isolated and convert their panics into ShellErrors. The hook
         // runs before catch_unwind, so do not print a second, misleading prompt-level panic.
-        if nu_cli::completion_source_is_active() {
+        if ntz_cli::completion_source_is_active() {
             return;
         }
         use miette::Context;
@@ -163,36 +163,36 @@ fn main() -> Result<()> {
     });
     let run_mode = parsed.run_mode();
     let is_repl = run_mode.is_repl();
-    let parsed_nu_cli_args = parsed.nu;
+    let parsed_ntz_cli_args = parsed.ntz;
     let script_name = parsed.script_name;
     let args_to_script = parsed.args_to_script;
 
-    experimental_options::load(&engine_state, &parsed_nu_cli_args, !script_name.is_empty());
+    experimental_options::load(&engine_state, &parsed_ntz_cli_args, !script_name.is_empty());
 
     let mut engine_state = command_context::add_command_context(engine_state);
     // Logged once the logger exists, below.
     let engine_setup_elapsed = start_time.elapsed();
 
-    // Provide `version` with data of this nu binary
+    // Provide `version` with data of this ntz binary
     let version = env!("CARGO_PKG_VERSION")
         .parse()
         .expect("cargo sets valid version");
-    nu_cmd_lang::VERSION.set(version).expect("VERSION is unset");
+    ntz_cmd_lang::VERSION.set(version).expect("VERSION is unset");
 
     let cargo_features = env!("NU_FEATURES").split(",").map(Cow::Borrowed).collect();
-    nu_cmd_lang::VERSION_NU_FEATURES
+    ntz_cmd_lang::VERSION_NU_FEATURES
         .set(cargo_features)
         .expect("VERSION_NU_FEATURES is unset");
 
     // Get the current working directory from the environment.
     let init_cwd = current_dir_from_environment();
 
-    if !parsed_nu_cli_args.is_mcp() {
+    if !parsed_ntz_cli_args.is_mcp() {
         ctrlc_protection(&mut engine_state, is_repl);
     }
 
     #[cfg(all(feature = "rustls-tls", feature = "network"))]
-    nu_command::tls::CRYPTO_PROVIDER.default();
+    ntz_command::tls::CRYPTO_PROVIDER.default();
 
     // ── Resolve all config paths ──────────────────────────────────────────
     // Path ownership (read this before changing startup):
@@ -201,20 +201,20 @@ fn main() -> Result<()> {
     //   3. engine_state.config_dirs — single source of truth for the rest of the process
     // Do not call free path helpers (env / dirs) after this block.
     let cli_overrides = CliOverrides::from_path_strings(
-        parsed_nu_cli_args
+        parsed_ntz_cli_args
             .config_home
             .as_ref()
             .map(|s| s.item.as_str()),
-        parsed_nu_cli_args
+        parsed_ntz_cli_args
             .config_file
             .as_ref()
             .map(|s| s.item.as_str()),
-        parsed_nu_cli_args
+        parsed_ntz_cli_args
             .env_file
             .as_ref()
             .map(|s| s.item.as_str()),
         #[cfg(feature = "plugin")]
-        parsed_nu_cli_args
+        parsed_ntz_cli_args
             .plugin_file
             .as_ref()
             .map(|s| s.item.as_str()),
@@ -232,7 +232,7 @@ fn main() -> Result<()> {
                 },
             );
             // Minimal fallback so the engine can still start
-            (nu_config::NushellConfigDirs::empty(), vec![])
+            (ntz_config::NtzshellConfigDirs::empty(), vec![])
         }
     };
 
@@ -260,23 +260,23 @@ fn main() -> Result<()> {
     // (`read_plugin_file` / `add_plugin_file`), which is skipped under
     // `--no-config-file` (`-n`). Leaving it `None` in that case preserves the
     // existing `plugin use` error ("Plugin registry file not set") and matches
-    // pre-`nu-config` behavior.
+    // pre-`ntz-config` behavior.
     //
-    // `$nu.plugin-path` still reports the resolved default via
-    // `config_dirs.plugin_file` when `plugin_path` is unset (see `create_nu_constant`).
+    // `$ntz.plugin-path` still reports the resolved default via
+    // `config_dirs.plugin_file` when `plugin_path` is unset (see `create_ntz_constant`).
 
     // Begin: Default NU_LIB_DIRS, NU_PLUGIN_DIRS
-    let default_nushell_completions_path = engine_state.config_dirs.data_home.join("completions");
-    let mut default_nu_lib_dirs_path = engine_state.config_dirs.config_home.clone();
-    default_nu_lib_dirs_path.push("scripts");
+    let default_ntzshell_completions_path = engine_state.config_dirs.data_home.join("completions");
+    let mut default_ntz_lib_dirs_path = engine_state.config_dirs.config_home.clone();
+    default_ntz_lib_dirs_path.push("scripts");
 
     // Parse include paths from -I flag
-    let include_paths = &parsed_nu_cli_args.include_path;
+    let include_paths = &parsed_ntz_cli_args.include_path;
 
-    let mut default_nu_plugin_dirs_path = engine_state.config_dirs.config_home.clone();
-    default_nu_plugin_dirs_path.push("plugins");
+    let mut default_ntz_plugin_dirs_path = engine_state.config_dirs.config_home.clone();
+    default_ntz_plugin_dirs_path.push("plugins");
     engine_state.add_env_var("NU_PLUGIN_DIRS".to_string(), Value::test_list(vec![]));
-    let mut working_set = nu_protocol::engine::StateWorkingSet::new(&engine_state);
+    let mut working_set = ntz_protocol::engine::StateWorkingSet::new(&engine_state);
     // No source span — this is a built-in variable defined at startup
     let var_id = working_set.add_variable(
         b"$NU_PLUGIN_DIRS".into(),
@@ -287,7 +287,7 @@ fn main() -> Result<()> {
     working_set.set_variable_const_val(
         var_id,
         Value::test_list(vec![
-            Value::test_string(default_nu_plugin_dirs_path.to_string_lossy()),
+            Value::test_string(default_ntz_plugin_dirs_path.to_string_lossy()),
             Value::test_string(current_exe_directory().to_string_lossy()),
         ]),
     );
@@ -304,18 +304,18 @@ fn main() -> Result<()> {
     // connection is the lifetime anchor for `mode=memory&cache=shared` and is the
     // only connection used by `stor` / memdb `query db` (serialized via a mutex).
     #[cfg(feature = "sqlite")]
-    nu_command::init_shared_memory_db()?;
+    ntz_command::init_shared_memory_db()?;
 
-    engine_state.is_lsp = parsed_nu_cli_args.is_lsp();
-    // Here, not in the `--dap` and `--mcp` branches at the end: `generate_nu_constant()`
-    // below bakes `$nu.is-dap` and `$nu.is-mcp`, and those branches' startup files must see them.
-    engine_state.is_dap = parsed_nu_cli_args.is_dap();
-    engine_state.is_mcp = parsed_nu_cli_args.is_mcp();
-    engine_state.is_interactive = parsed_nu_cli_args.interactive_shell.is_some() || is_repl;
+    engine_state.is_lsp = parsed_ntz_cli_args.is_lsp();
+    // Here, not in the `--dap` and `--mcp` branches at the end: `generate_ntz_constant()`
+    // below bakes `$ntz.is-dap` and `$ntz.is-mcp`, and those branches' startup files must see them.
+    engine_state.is_dap = parsed_ntz_cli_args.is_dap();
+    engine_state.is_mcp = parsed_ntz_cli_args.is_mcp();
+    engine_state.is_interactive = parsed_ntz_cli_args.interactive_shell.is_some() || is_repl;
     engine_state.is_repl = is_repl;
 
-    engine_state.is_login = parsed_nu_cli_args.login_shell.is_some();
-    engine_state.history_enabled = parsed_nu_cli_args.no_history.is_none();
+    engine_state.is_login = parsed_ntz_cli_args.login_shell.is_some();
+    engine_state.history_enabled = parsed_ntz_cli_args.no_history.is_none();
 
     let use_color = engine_state
         .get_config()
@@ -323,16 +323,16 @@ fn main() -> Result<()> {
         .get(&engine_state);
 
     // Set up logger
-    start_time = nu_utils::time::Instant::now();
-    let level_opt = parsed_nu_cli_args
+    start_time = ntz_utils::time::Instant::now();
+    let level_opt = parsed_ntz_cli_args
         .log_level
         .as_ref()
         .map(|level| level.item.clone());
-    let target_opt = parsed_nu_cli_args
+    let target_opt = parsed_ntz_cli_args
         .log_target
         .as_ref()
         .map(|target| target.item.clone());
-    let file_opt = parsed_nu_cli_args.log_file.as_ref().map(|f| f.item.clone());
+    let file_opt = parsed_ntz_cli_args.log_file.as_ref().map(|f| f.item.clone());
 
     // Preliminary validation of combinations that should fail regardless of
     // whether a log level is provided.
@@ -372,8 +372,8 @@ fn main() -> Result<()> {
             })
         };
         let filters = logger::Filters {
-            include: make_filters(parsed_nu_cli_args.log_include.as_deref()),
-            exclude: make_filters(parsed_nu_cli_args.log_exclude.as_deref()),
+            include: make_filters(parsed_ntz_cli_args.log_include.as_deref()),
+            exclude: make_filters(parsed_ntz_cli_args.log_exclude.as_deref()),
         };
 
         // logger now expects the closure to return a `Result` so that we can surface configuration errors such as missing `--log-file` when the target is `file`.
@@ -390,16 +390,16 @@ fn main() -> Result<()> {
 
     // Config paths are now resolved by `resolve_paths()` above.
     // The old `set_config_path()` calls are no longer needed because
-    // `NushellConfigDirs` is stored directly in `engine_state.config_dirs`.
+    // `NtzshellConfigDirs` is stored directly in `engine_state.config_dirs`.
 
     #[cfg(unix)]
     {
-        start_time = nu_utils::time::Instant::now();
+        start_time = ntz_utils::time::Instant::now();
         terminal::acquire(engine_state.is_interactive);
         perf!("acquire_terminal", start_time, use_color);
     }
 
-    start_time = nu_utils::time::Instant::now();
+    start_time = ntz_utils::time::Instant::now();
     // No source span — default config is synthesized at startup
     engine_state.add_env_var(
         "config".into(),
@@ -412,13 +412,13 @@ fn main() -> Result<()> {
         Value::record(record! {}, Span::unknown()),
     );
 
-    start_time = nu_utils::time::Instant::now();
+    start_time = ntz_utils::time::Instant::now();
     // First, set up env vars as strings only
     gather_parent_env_vars(&mut engine_state, init_cwd.as_ref());
     perf!("gather env vars", start_time, use_color);
 
     let mut stack = Stack::new();
-    start_time = nu_utils::time::Instant::now();
+    start_time = ntz_utils::time::Instant::now();
     let config = engine_state.get_config();
     let use_color = config.use_ansi_coloring.get(&engine_state);
     // Translate environment variables from Strings to Values
@@ -428,7 +428,7 @@ fn main() -> Result<()> {
     perf!("Convert path to list", start_time, use_color);
 
     // Set up NU_LIB_DIRS: constant = defaults + env + -I, env = env + -I
-    start_time = nu_utils::time::Instant::now();
+    start_time = ntz_utils::time::Instant::now();
     {
         /// Parse a string into a list of paths, splitting on the given separators.
         fn parse_path_list(value: &str, separators: &[char]) -> Vec<String> {
@@ -466,8 +466,8 @@ fn main() -> Result<()> {
 
         // Combine default paths with user-set paths
         let default_paths = vec![
-            default_nu_lib_dirs_path.to_string_lossy().to_string(),
-            default_nushell_completions_path
+            default_ntz_lib_dirs_path.to_string_lossy().to_string(),
+            default_ntzshell_completions_path
                 .to_string_lossy()
                 .to_string(),
         ];
@@ -488,7 +488,7 @@ fn main() -> Result<()> {
         );
 
         // Set $NU_LIB_DIRS as a constant with the same full list
-        let mut working_set = nu_protocol::engine::StateWorkingSet::new(&engine_state);
+        let mut working_set = ntz_protocol::engine::StateWorkingSet::new(&engine_state);
         // No source span — built-in constant defined at startup
         let var_id = working_set.add_variable(
             b"$NU_LIB_DIRS".into(),
@@ -508,45 +508,45 @@ fn main() -> Result<()> {
         Value::string(env!("CARGO_PKG_VERSION"), Span::unknown()),
     );
 
-    if parsed_nu_cli_args.no_std_lib.is_none() {
-        start_time = nu_utils::time::Instant::now();
+    if parsed_ntz_cli_args.no_std_lib.is_none() {
+        start_time = ntz_utils::time::Instant::now();
         load_standard_library(&mut engine_state)?;
         perf!("load standard library", start_time, use_color);
     }
 
-    start_time = nu_utils::time::Instant::now();
-    // Set up the $nu constant before the IDE commands and the config files, which both read it
-    engine_state.generate_nu_constant();
-    perf!("create_nu_constant", start_time, use_color);
+    start_time = ntz_utils::time::Instant::now();
+    // Set up the $ntz constant before the IDE commands and the config files, which both read it
+    engine_state.generate_ntz_constant();
+    perf!("create_ntz_constant", start_time, use_color);
 
     // IDE commands
-    if let Some(ide_goto_def) = parsed_nu_cli_args.ide_goto_def {
+    if let Some(ide_goto_def) = parsed_ntz_cli_args.ide_goto_def {
         ide::goto_def(&mut engine_state, &script_name, &ide_goto_def);
 
         return Ok(());
-    } else if let Some(ide_hover) = parsed_nu_cli_args.ide_hover {
+    } else if let Some(ide_hover) = parsed_ntz_cli_args.ide_hover {
         ide::hover(&mut engine_state, &script_name, &ide_hover);
 
         return Ok(());
-    } else if let Some(ide_complete) = parsed_nu_cli_args.ide_complete {
+    } else if let Some(ide_complete) = parsed_ntz_cli_args.ide_complete {
         let cwd = std::env::current_dir().expect("Could not get current working directory.");
         engine_state.add_env_var("PWD".into(), Value::test_string(cwd.to_string_lossy()));
 
         ide::complete(Arc::new(engine_state), &script_name, &ide_complete);
 
         return Ok(());
-    } else if let Some(max_errors) = parsed_nu_cli_args.ide_check {
+    } else if let Some(max_errors) = parsed_ntz_cli_args.ide_check {
         ide::check(&mut engine_state, &script_name, &max_errors)?;
 
         return Ok(());
-    } else if parsed_nu_cli_args.ide_ast.is_some() {
+    } else if parsed_ntz_cli_args.ide_ast.is_some() {
         ide::ast(&mut engine_state, &script_name);
 
         return Ok(());
     }
 
-    start_time = nu_utils::time::Instant::now();
-    let input = if let Some(redirect_stdin) = &parsed_nu_cli_args.redirect_stdin {
+    start_time = ntz_utils::time::Instant::now();
+    let input = if let Some(redirect_stdin) = &parsed_ntz_cli_args.redirect_stdin {
         trace!("redirecting stdin");
         PipelineData::byte_stream(ByteStream::stdin(redirect_stdin.span)?, None)
     } else {
@@ -556,19 +556,19 @@ fn main() -> Result<()> {
     perf!("redirect stdin", start_time, use_color);
 
     #[cfg(feature = "plugin")]
-    if let Some(plugins) = &parsed_nu_cli_args.plugins {
-        use nu_plugin_engine::{GetPlugin, PluginDeclaration};
-        use nu_protocol::{ErrSpan, PluginIdentity, RegisteredPlugin, engine::StateWorkingSet};
+    if let Some(plugins) = &parsed_ntz_cli_args.plugins {
+        use ntz_plugin_engine::{GetPlugin, PluginDeclaration};
+        use ntz_protocol::{ErrSpan, PluginIdentity, RegisteredPlugin, engine::StateWorkingSet};
 
         // Load any plugins specified with --plugins
-        start_time = nu_utils::time::Instant::now();
+        start_time = ntz_utils::time::Instant::now();
 
         let mut working_set = StateWorkingSet::new(&engine_state);
         for plugin_filename in plugins {
             // Make sure the plugin filenames are absolute
             let filename = absolute_with(&plugin_filename.item, &init_cwd)
                 .map_err(|err| {
-                    nu_protocol::shell_error::io::IoError::new_internal_with_path(
+                    ntz_protocol::shell_error::io::IoError::new_internal_with_path(
                         err,
                         "Could not resolve plugin path",
                         PathBuf::from(&plugin_filename.item),
@@ -581,7 +581,7 @@ fn main() -> Result<()> {
                 .map_err(ShellError::from)?;
 
             // Create the plugin and add it to the working set
-            let plugin = nu_plugin_engine::add_plugin_to_working_set(&mut working_set, &identity)?;
+            let plugin = ntz_plugin_engine::add_plugin_to_working_set(&mut working_set, &identity)?;
 
             // Spawn the plugin to get the metadata and signatures
             let interface = plugin.clone().get_plugin(None)?;
@@ -603,90 +603,90 @@ fn main() -> Result<()> {
     match run_mode {
         #[cfg(feature = "mcp")]
         RunMode::Mcp => {
-            start_time = nu_utils::time::Instant::now();
+            start_time = ntz_utils::time::Instant::now();
             // Preserve the converted environment before MCP creates fresh configuration and
             // evaluation stacks, including when configuration files are disabled.
             if let Err(err) = engine_state.merge_env(&mut stack) {
                 report_shell_error(Some(&stack), &engine_state, &err);
             }
-            let mcp_transport_kind = parsed_nu_cli_args
+            let mcp_transport_kind = parsed_ntz_cli_args
                 .mcp_transport
                 .as_ref()
                 .map(|value| value.item.as_str());
             let is_stdio_transport = !matches!(mcp_transport_kind, Some("http"));
 
-            if parsed_nu_cli_args.no_config_file.is_none() {
+            if parsed_ntz_cli_args.no_config_file.is_none() {
                 let mut stack = if is_stdio_transport {
                     // Keep MCP stdio transport clean by capturing startup stdout in stack output.
                     // This is cross-platform and avoid spilling stdout into mcp messages.
                     // The `print` command also checks for MCP/LCP before printing to stdout.
-                    nu_protocol::engine::Stack::new().collect_value()
+                    ntz_protocol::engine::Stack::new().collect_value()
                 } else {
-                    nu_protocol::engine::Stack::new()
+                    ntz_protocol::engine::Stack::new()
                 };
                 config_files::setup_config(
                     &mut engine_state,
                     &mut stack,
-                    parsed_nu_cli_args.login_shell.is_some(),
+                    parsed_ntz_cli_args.login_shell.is_some(),
                 );
                 // The server discards this stack and evaluates on new ones.
                 engine_state.clear_runtime_overlays();
             }
             let transport = match mcp_transport_kind {
-                Some("http") => nu_mcp::McpTransport::http(
-                    parsed_nu_cli_args.mcp_host.clone(),
-                    parsed_nu_cli_args.mcp_port,
+                Some("http") => ntz_mcp::McpTransport::http(
+                    parsed_ntz_cli_args.mcp_host.clone(),
+                    parsed_ntz_cli_args.mcp_port,
                 )
                 .with_allowed_hosts(
-                    parsed_nu_cli_args
+                    parsed_ntz_cli_args
                         .mcp_allowed_hosts
                         .map(|hosts| hosts.into_iter().map(|s| s.item).collect()),
                 )
                 .with_allowed_origins(
-                    parsed_nu_cli_args
+                    parsed_ntz_cli_args
                         .mcp_allowed_origins
                         .map(|origins| origins.into_iter().map(|s| s.item).collect()),
                 ),
-                _ => nu_mcp::McpTransport::Stdio,
+                _ => ntz_mcp::McpTransport::Stdio,
             };
             engine_state.finish_startup();
             perf!("mcp started", start_time, use_color);
-            nu_mcp::initialize_mcp_server(engine_state, transport)?;
+            ntz_mcp::initialize_mcp_server(engine_state, transport)?;
             Ok(())
         }
 
         #[cfg(feature = "lsp")]
         RunMode::Lsp => {
-            start_time = nu_utils::time::Instant::now();
+            start_time = ntz_utils::time::Instant::now();
             // The language server reads configuration on a fresh stack.
             if let Err(err) = engine_state.merge_env(&mut stack) {
                 report_shell_error(Some(&stack), &engine_state, &err);
             }
-            run_lsp(engine_state, parsed_nu_cli_args, use_color, start_time)
+            run_lsp(engine_state, parsed_ntz_cli_args, use_color, start_time)
         }
 
-        // `nu --dap`: hand the fully built engine to the Debug Adapter Protocol
+        // `ntz --dap`: hand the fully built engine to the Debug Adapter Protocol
         // server. It owns process stdio from here (the DAP wire is stdout), and
         // clones this engine for each debug run, so nothing else in `main`
         // applies — return as soon as the DAP client disconnects.
         #[cfg(feature = "dap")]
         RunMode::Dap => {
-            start_time = nu_utils::time::Instant::now();
+            start_time = ntz_utils::time::Instant::now();
             // Configuration loading and debug runs both start with fresh stacks.
             if let Err(err) = engine_state.merge_env(&mut stack) {
                 report_shell_error(Some(&stack), &engine_state, &err);
             }
 
             // Debugged scripts should see the same shell the user has: aliases and
-            // custom commands from config.nu, `$env` from env.nu, and `$env.config`
+            // custom commands from config.ntz, `$env` from env.ntz, and `$env.config`
             // — which also drives how the adapter renders values in the variables
             // pane.
-            if parsed_nu_cli_args.no_config_file.is_none() {
+            if parsed_ntz_cli_args.no_config_file.is_none() {
                 let mut config_stack = Stack::new();
                 config_files::setup_config(
                     &mut engine_state,
                     &mut config_stack,
-                    parsed_nu_cli_args.login_shell.is_some(),
+                    parsed_ntz_cli_args.login_shell.is_some(),
                 );
                 // Each debug run starts from a fresh `Stack`, so whatever the
                 // startup files left on this one has to be folded into the engine
@@ -700,7 +700,7 @@ fn main() -> Result<()> {
             perf!("dap setup_config", start_time, use_color);
 
             engine_state.finish_startup();
-            nu_dap::run_stdio(engine_state);
+            ntz_dap::run_stdio(engine_state);
             Ok(())
         }
 
@@ -710,7 +710,7 @@ fn main() -> Result<()> {
             // No `PROMPT_*` variable is seeded here any more. Seeding one would pin
             // every session to the variable, which still wins over the config key.
             // The ones that used to be overwritten here are hidden instead: a
-            // parent nushell exports its string indicators, so without this a
+            // parent ntzshell exports its string indicators, so without this a
             // nested session would take the parent's over its own config. The
             // other transient variables were always inherited and still are.
             for name in FORMERLY_SEEDED_PROMPT_VARIABLES {
@@ -724,7 +724,7 @@ fn main() -> Result<()> {
             // No source span — startup env var
             engine_state.add_env_var("SHLVL".to_string(), Value::int(shlvl, Span::unknown()));
 
-            let result = run_repl(&mut engine_state, stack, parsed_nu_cli_args);
+            let result = run_repl(&mut engine_state, stack, parsed_ntz_cli_args);
 
             // The REPL exits Nu itself, so this only returns when the REPL can't keep running (for
             // example, when stdin isn't a terminal), with no prompt left to warn about jobs at.
@@ -736,7 +736,7 @@ fn main() -> Result<()> {
                 &mut engine_state,
                 stack,
                 ParsedCli {
-                    nu: parsed_nu_cli_args,
+                    ntz: parsed_ntz_cli_args,
                     script_name,
                     args_to_script,
                 },
@@ -753,7 +753,7 @@ fn main() -> Result<()> {
                 &mut engine_state,
                 stack,
                 ParsedCli {
-                    nu: parsed_nu_cli_args,
+                    ntz: parsed_ntz_cli_args,
                     script_name,
                     args_to_script,
                 },

@@ -17,10 +17,10 @@ REPO_ROOT=$(dirname $DIR)
 # Some of the internal tests rely on the exact cargo profile
 # (This is somewhat criminal itself)
 # but we have to signal to the tests that we use the `ci` `--profile`
-export NUSHELL_CARGO_PROFILE=ci
+export NTZSHELL_CARGO_PROFILE=ci
 
-# Manual gathering of coverage to catch invocation of the `nu` binary.
-# This is relevant for tests using the `nu!` macro from `nu-test-support`
+# Manual gathering of coverage to catch invocation of the `ntz` binary.
+# This is relevant for tests using the `ntz!` macro from `ntz-test-support`
 # see: https://github.com/taiki-e/cargo-llvm-cov#get-coverage-of-external-tests
 
 (

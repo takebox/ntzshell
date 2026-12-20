@@ -9,7 +9,7 @@ fn unique_temp_script_path(stem: &str) -> std::path::PathBuf {
         .map(|duration| duration.as_nanos())
         .unwrap_or(0);
 
-    std::env::temp_dir().join(format!("{stem}_{}_{}.nu", std::process::id(), unique))
+    std::env::temp_dir().join(format!("{stem}_{}_{}.ntz", std::process::id(), unique))
 }
 
 #[test]
@@ -286,7 +286,7 @@ fn login_flag_runs() -> TestResult {
 fn config_flag_accepts_path() -> TestResult {
     let mut cmd = Command::new(cargo_bin!());
     let output = cmd
-        .args(["--config", "missing.nu", "--no-std-lib", "-c", "print 1"])
+        .args(["--config", "missing.ntz", "--no-std-lib", "-c", "print 1"])
         .output()?;
 
     assert!(!output.status.success());
@@ -300,7 +300,7 @@ fn env_config_flag_accepts_path() -> TestResult {
     let output = cmd
         .args([
             "--env-config",
-            "missing.nu",
+            "missing.ntz",
             "--no-std-lib",
             "-c",
             "print 1",
@@ -724,20 +724,20 @@ fn server_startup_files_receive_converted_path() -> TestResult {
         #[cfg(feature = "dap")]
         "--dap",
     ] {
-        for startup_file in ["env.nu", "config.nu"] {
+        for startup_file in ["env.ntz", "config.ntz"] {
             let config_home = tempfile::tempdir()?;
             let kept_path = config_home.path().join("keep");
             let excluded_path = config_home.path().join("mcp-path-excluded");
             let output_path = config_home.path().join("path.json");
-            std::fs::write(config_home.path().join("env.nu"), "")?;
-            std::fs::write(config_home.path().join("config.nu"), "")?;
+            std::fs::write(config_home.path().join("env.ntz"), "")?;
+            std::fs::write(config_home.path().join("config.ntz"), "")?;
             std::fs::write(
                 config_home.path().join(startup_file),
                 r#"
                 $env.PATH = $env.PATH | where $it !~ "mcp-path-excluded"
                 $env.PATH | to json | save --force $env.MCP_PATH_OUTPUT
-                if $nu.is-mcp {
-                    ^$nu.current-exe --no-config-file --no-std-lib -c "'startup output'"
+                if $ntz.is-mcp {
+                    ^$ntz.current-exe --no-config-file --no-std-lib -c "'startup output'"
                 }
             "#,
             )?;
@@ -824,7 +824,7 @@ fn mcp_evaluate_receives_converted_path_without_config() -> TestResult {
     Ok(())
 }
 
-/// Runs `nu <flag>` in `<root>/start` with `config` as its `config.nu` and an empty `env.nu`,
+/// Runs `ntz <flag>` in `<root>/start` with `config` as its `config.ntz` and an empty `env.ntz`,
 /// writes `session` to its stdin, closes it and returns stdout once the server exits.
 ///
 /// For servers, which run the startup files on a stack they then discard. Closing stdin is what
@@ -840,7 +840,7 @@ fn run_server_session(
     use std::io::Write;
     use std::process::Stdio;
 
-    let (config_path, env_path) = (root.join("config.nu"), root.join("env.nu"));
+    let (config_path, env_path) = (root.join("config.ntz"), root.join("env.ntz"));
     std::fs::write(&config_path, config)?;
     std::fs::write(&env_path, "")?;
 
@@ -867,7 +867,7 @@ fn run_server_session(
 }
 
 /// The server sets `PWD` to the open file's directory. An overlay command in a block of
-/// `config.nu` must not change which overlay it reads that back from, because the stack that ran
+/// `config.ntz` must not change which overlay it reads that back from, because the stack that ran
 /// the command is gone.
 #[cfg(feature = "lsp")]
 #[rstest::rstest]
@@ -876,7 +876,7 @@ fn run_server_session(
 fn lsp_completes_from_open_file_dir_after_overlay_command_in_config_block(
     #[case] overlay_command: &str,
 ) -> TestResult {
-    use nu_test_support::assertions::{assert_contains, assert_contains_not};
+    use ntz_test_support::assertions::{assert_contains, assert_contains_not};
     use serde_json::json;
 
     let root = tempfile::tempdir()?;
@@ -885,11 +885,11 @@ fn lsp_completes_from_open_file_dir_after_overlay_command_in_config_block(
     std::fs::write(root.path().join("start/in_start.txt"), "")?;
     std::fs::write(root.path().join("proj/in_proj.txt"), "")?;
 
-    let script = root.path().join("proj/script.nu");
+    let script = root.path().join("proj/script.ntz");
     let script = script.to_string_lossy().replace('\\', "/");
     let slash = if script.starts_with('/') { "" } else { "/" };
     let uri = format!("file://{slash}{script}");
-    let text_document = json!({ "uri": uri, "languageId": "nushell", "version": 1, "text": "ls " });
+    let text_document = json!({ "uri": uri, "languageId": "ntzshell", "version": 1, "text": "ls " });
     let session: String = [
         json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": { "capabilities": {} } }),
         json!({ "jsonrpc": "2.0", "method": "initialized", "params": {} }),
@@ -926,18 +926,18 @@ fn lsp_completes_from_open_file_dir_after_overlay_command_in_config_block(
 }
 
 /// The parser and the stack the server evaluates on have to agree on the directory. The `cd` in
-/// `config.nu` lands in `spam`, which that stack doesn't have, so both stay in the start directory.
+/// `config.ntz` lands in `spam`, which that stack doesn't have, so both stay in the start directory.
 #[cfg(feature = "mcp")]
 #[test]
 fn mcp_parser_agrees_with_stack_after_overlay_command_in_config_block() -> TestResult {
-    use nu_test_support::assertions::{assert_contains, assert_contains_not};
+    use ntz_test_support::assertions::{assert_contains, assert_contains_not};
     use serde_json::json;
 
     let root = tempfile::tempdir()?;
     for (dir, name) in [("start", "from-start"), ("proj", "from-proj")] {
         std::fs::create_dir(root.path().join(dir))?;
         std::fs::write(
-            root.path().join(dir).join("helper.nu"),
+            root.path().join(dir).join("helper.ntz"),
             format!("export def foo [] {{ '{name}' }}\n"),
         )?;
     }
@@ -958,7 +958,7 @@ fn mcp_parser_agrees_with_stack_after_overlay_command_in_config_block() -> TestR
             "jsonrpc": "2.0",
             "id": 2,
             "method": "tools/call",
-            "params": { "name": "evaluate", "arguments": { "input": "use ./helper.nu foo; foo" } },
+            "params": { "name": "evaluate", "arguments": { "input": "use ./helper.ntz foo; foo" } },
         }),
     ]
     .iter()
@@ -983,7 +983,7 @@ fn plugin_flags_accept_paths_when_enabled() -> TestResult {
         let output = cmd
             .args([
                 "--plugin-config",
-                "missing.nu",
+                "missing.ntz",
                 "--plugins",
                 "missing-plugin",
                 "--no-std-lib",
@@ -1008,7 +1008,7 @@ fn plugins_requires_absolute_paths() -> TestResult {
                 "--no-config-file",
                 "--no-std-lib",
                 "--plugins",
-                "nu_plugin_gstat",
+                "ntz_plugin_gstat",
             ])
             .output()?;
         let stderr = String::from_utf8_lossy(&output.stderr);
@@ -1649,7 +1649,7 @@ fn script_path_can_have_args_after_it() -> TestResult {
 }
 
 #[test]
-fn script_with_nu_flags_before_script_name() -> TestResult {
+fn script_with_ntz_flags_before_script_name() -> TestResult {
     let script_path = unique_temp_script_path("test_flags_before");
 
     std::fs::write(&script_path, "print 'flags work'")?;
@@ -1683,7 +1683,7 @@ fn command_can_receive_arguments() -> TestResult {
             "--no-std-lib",
             "-c",
             "def main [arg, ...rest] {
-                {arg: $arg, rest: $rest} | to nuon
+                {arg: $arg, rest: $rest} | to ntzson
             }",
             "earth",
             "wind and water",
@@ -1710,7 +1710,7 @@ fn command_ignores_arguments_without_main() -> TestResult {
             "--no-std-lib",
             "-c",
             "print 'ok'",
-            "--this-is-not-a-nushell-flag",
+            "--this-is-not-a-ntzshell-flag",
             "positional",
         ])
         .output()?;
@@ -1739,7 +1739,7 @@ fn command_reports_parse_errors() -> TestResult {
 
     assert!(!output.status.success());
     assert!(
-        stderr.contains("nu::parser::parse_mismatch"),
+        stderr.contains("ntz::parser::parse_mismatch"),
         "actual: {stderr:?}"
     );
     assert!(stderr.contains("expected int"), "actual: {stderr:?}");
@@ -1756,7 +1756,7 @@ fn command_can_receive_wrapped_arguments() -> TestResult {
             "--no-std-lib",
             "-c",
             "def --wrapped main [...rest] {
-                $rest | to nuon
+                $rest | to ntzson
             }",
             "--",
             "earth",
@@ -1784,7 +1784,7 @@ fn command_can_parse_flags() -> TestResult {
             "--no-std-lib",
             "-c",
             "def main [--flag, --zip: string, ...rest] {
-                {flag: $flag, zip: $zip, rest: $rest } | to nuon
+                {flag: $flag, zip: $zip, rest: $rest } | to ntzson
             }",
             "--flag",
             "--zip=zap",
@@ -1813,7 +1813,7 @@ fn command_can_wrap_unknown_args() -> TestResult {
             "--no-std-lib",
             "-c",
             "def --wrapped main [...rest] {
-                $rest | to nuon
+                $rest | to ntzson
             }",
             "--",
             "--flag",
@@ -1988,7 +1988,7 @@ fn log_file_without_target_fails() -> TestResult {
 // The combination of file target and file path requires an explicit log-level
 #[test]
 fn log_file_target_needs_level() -> TestResult {
-    let temp = std::env::temp_dir().join("nu_cli_log.log");
+    let temp = std::env::temp_dir().join("ntz_cli_log.log");
     let path = temp.to_str().unwrap();
 
     let mut cmd = Command::new(cargo_bin!());
@@ -2016,7 +2016,7 @@ fn log_file_target_needs_level() -> TestResult {
 // File target must be accompanied by a log-file argument
 #[test]
 fn log_target_file_with_log_file_succeeds() -> TestResult {
-    let temp = std::env::temp_dir().join("nu_cli_log.log");
+    let temp = std::env::temp_dir().join("ntz_cli_log.log");
     let path = temp.to_str().unwrap();
 
     let mut cmd = Command::new(cargo_bin!());
@@ -2066,7 +2066,7 @@ fn log_target_file_without_log_file_fails() -> TestResult {
 
 // Test that -I sets $env.NU_LIB_DIRS correctly
 #[test]
-fn include_path_sets_env_nu_lib_dirs() -> TestResult {
+fn include_path_sets_env_ntz_lib_dirs() -> TestResult {
     let mut cmd = Command::new(cargo_bin!());
     let output = cmd
         .args([
@@ -2075,7 +2075,7 @@ fn include_path_sets_env_nu_lib_dirs() -> TestResult {
             "-I",
             "/tmp/test",
             "-c",
-            "$env.NU_LIB_DIRS | to nuon",
+            "$env.NU_LIB_DIRS | to ntzson",
         ])
         .output()?;
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -2089,7 +2089,7 @@ fn include_path_sets_env_nu_lib_dirs() -> TestResult {
 // Test that -I appends to NU_LIB_DIRS env var
 // Note: This test checks that -I works, env appending may not work in test framework
 #[test]
-fn include_path_appends_to_env_nu_lib_dirs() -> TestResult {
+fn include_path_appends_to_env_ntz_lib_dirs() -> TestResult {
     let mut cmd = Command::new(cargo_bin!());
     let output = cmd
         .args([
@@ -2098,7 +2098,7 @@ fn include_path_appends_to_env_nu_lib_dirs() -> TestResult {
             "-I",
             "/tmp/append",
             "-c",
-            "$env.NU_LIB_DIRS | to nuon",
+            "$env.NU_LIB_DIRS | to ntzson",
         ])
         .output()?;
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -2121,7 +2121,7 @@ fn include_path_appends_to_env_nu_lib_dirs() -> TestResult {
 
 // Test that NU_LIB_DIRS env var sets $env.NU_LIB_DIRS
 #[test]
-fn nu_lib_dirs_env_var_sets_env() -> TestResult {
+fn ntz_lib_dirs_env_var_sets_env() -> TestResult {
     let mut cmd = Command::new(cargo_bin!());
     cmd.env("NU_LIB_DIRS", "/tmp/envpath");
     let output = cmd
@@ -2129,7 +2129,7 @@ fn nu_lib_dirs_env_var_sets_env() -> TestResult {
             "--no-config-file",
             "--no-std-lib",
             "-c",
-            "$env.NU_LIB_DIRS | to nuon",
+            "$env.NU_LIB_DIRS | to ntzson",
         ])
         .output()?;
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -2287,9 +2287,9 @@ fn mixed_long_and_short_flags_work() -> TestResult {
 }
 
 #[test]
-fn nu_check_debug_does_not_print_duplicate_error() -> TestResult {
+fn ntz_check_debug_does_not_print_duplicate_error() -> TestResult {
     let dir = tempfile::tempdir()?;
-    let script = dir.path().join("bad.nu");
+    let script = dir.path().join("bad.ntz");
     std::fs::write(&script, "if $foo { print 2 }\n")?;
 
     let mut cmd = Command::new(cargo_bin!());
@@ -2299,14 +2299,14 @@ fn nu_check_debug_does_not_print_duplicate_error() -> TestResult {
             "--no-config-file",
             "--no-std-lib",
             "-c",
-            "nu-check --debug bad.nu",
+            "ntz-check --debug bad.ntz",
         ])
         .output()?;
     let stderr = String::from_utf8_lossy(&output.stderr);
 
     assert!(!output.status.success());
     assert!(stderr.contains("Variable not found"), "stderr: {stderr}");
-    assert!(stderr.contains("bad.nu"), "stderr: {stderr}");
+    assert!(stderr.contains("bad.ntz"), "stderr: {stderr}");
     assert!(
         !stderr.contains("Failed to parse content"),
         "unexpected duplicate error in stderr: {stderr}"
@@ -2318,7 +2318,7 @@ fn nu_check_debug_does_not_print_duplicate_error() -> TestResult {
             "--no-config-file",
             "--no-std-lib",
             "-c",
-            "ls bad.nu | each {|f| nu-check --debug $f.name }",
+            "ls bad.ntz | each {|f| ntz-check --debug $f.name }",
         ])
         .output()?;
     let each_stderr = String::from_utf8_lossy(&each_output.stderr);
@@ -2333,7 +2333,7 @@ fn nu_check_debug_does_not_print_duplicate_error() -> TestResult {
         "unexpected duplicate error in each stderr: {each_stderr}"
     );
 
-    let script_path = dir.path().join("script.nu");
+    let script_path = dir.path().join("script.ntz");
     std::fs::write(&script_path, "greet \"world\"\n")?;
     let module_output = Command::new(cargo_bin!())
         .current_dir(dir.path())
@@ -2341,7 +2341,7 @@ fn nu_check_debug_does_not_print_duplicate_error() -> TestResult {
             "--no-config-file",
             "--no-std-lib",
             "-c",
-            "nu-check --debug --as-module script.nu",
+            "ntz-check --debug --as-module script.ntz",
         ])
         .output()?;
     let module_stderr = String::from_utf8_lossy(&module_output.stderr);

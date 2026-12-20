@@ -1,5 +1,5 @@
 use indoc::indoc;
-use nu_test_support::prelude::*;
+use ntz_test_support::prelude::*;
 
 #[test]
 #[deps(NU_PLUGIN_FORMATS)]

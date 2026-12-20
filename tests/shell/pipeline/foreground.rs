@@ -5,7 +5,7 @@ use nix::{
     pty::openpty,
     unistd::setsid,
 };
-use nu_test_support::prelude::*;
+use ntz_test_support::prelude::*;
 use std::{
     fs::File,
     io::{self, BufRead, BufReader, Read, Write},
@@ -20,7 +20,7 @@ static PTY_LOCK: Mutex<()> = Mutex::new(());
 
 // Put a controlling terminal on stdin and capture stdout/stderr on a socket
 // so terminal echo cannot satisfy assertions.
-fn with_nu<T>(
+fn with_ntz<T>(
     args: &[&str],
     run: impl FnOnce(&mut File, &mut UnixStream) -> io::Result<T>,
 ) -> io::Result<T> {
@@ -34,9 +34,9 @@ fn with_nu<T>(
     let (mut output, writer) = UnixStream::pair()?;
     output.set_read_timeout(Some(Duration::from_secs(15)))?;
 
-    let mut nu = Command::new(NU.path());
+    let mut ntz = Command::new(NU.path());
     // Keep reedline from querying cursor position, and keep Nu on OSC 133 if run inside VS Code.
-    nu.args(args)
+    ntz.args(args)
         .env("TERM", "dumb")
         .env_remove("TERM_PROGRAM")
         .stdin(pty.slave)
@@ -45,15 +45,15 @@ fn with_nu<T>(
 
     // SAFETY: only set up the child's session and controlling terminal before exec.
     unsafe {
-        nu.pre_exec(|| {
+        ntz.pre_exec(|| {
             setsid()?;
             Errno::result(libc::ioctl(libc::STDIN_FILENO, libc::TIOCSCTTY as _, 0))?;
             Ok(())
         });
     }
 
-    let mut child = nu.spawn()?;
-    drop(nu);
+    let mut child = ntz.spawn()?;
+    drop(ntz);
     drop(lock);
 
     let mut terminal = File::from(pty.master);
@@ -64,12 +64,12 @@ fn with_nu<T>(
     }
     let status = child.wait()?;
     let value = result?;
-    assert!(status.success(), "nu exited with {status}");
+    assert!(status.success(), "ntz exited with {status}");
     Ok(value)
 }
 
 fn run_pipeline(code: &str, keys: &[u8]) -> io::Result<Vec<String>> {
-    with_nu(&["-n", "-i", "-c", code], |terminal, output| {
+    with_ntz(&["-n", "-i", "-c", code], |terminal, output| {
         let mut lines = BufReader::new(output).lines();
         let ready = lines.next().transpose()?;
         if ready.as_deref() != Some("ready") {
@@ -144,7 +144,7 @@ fn ctrl_c_interrupts_abandoned_producer_in_repl() -> Result {
         "$env.config.shell_integration.osc2 = false",
     ];
 
-    with_nu(&args, |terminal, output| {
+    with_ntz(&args, |terminal, output| {
         read_until(output, |buf| buf.contains(PROMPT_END))?;
 
         let cmd = concat!(
@@ -189,7 +189,7 @@ fn ctrl_c_interrupts_abandoned_producer_before_input() -> Result {
             "#
         );
 
-        with_nu(&["-n", "-i", "-c", &code], |terminal, output| {
+        with_ntz(&["-n", "-i", "-c", &code], |terminal, output| {
             read_until(output, |buf| {
                 has_line(buf, "ready") && has_line(buf, "waiting")
             })?;
@@ -230,7 +230,7 @@ fn non_interactive_input_does_not_wait_for_producer() -> Result {
             "#
         );
 
-        with_nu(&["-n", "-c", &code], |terminal, output| {
+        with_ntz(&["-n", "-c", &code], |terminal, output| {
             read_until(output, |buf| buf.contains("ask: "))?;
 
             terminal.write_all(b"hello\r")?;

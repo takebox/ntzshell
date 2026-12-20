@@ -1,5 +1,5 @@
-use nu_protocol::{ParseError, ShellError, Type};
-use nu_test_support::{prelude::*, tester::NuTester};
+use ntz_protocol::{ParseError, ShellError, Type};
+use ntz_test_support::{prelude::*, tester::NuTester};
 use pretty_assertions::assert_matches;
 use rstest::rstest;
 
@@ -99,7 +99,7 @@ fn custom_flag_with_type_checking(
 
     test()
         .run(code)
-        .expect_error_code_eq("nu::parser::type_mismatch")
+        .expect_error_code_eq("ntz::parser::type_mismatch")
 }
 
 /// `null` is intentionally allowed for optional named flags: it omits the flag
@@ -384,7 +384,7 @@ fn infinite_closure_recursion_in_par_each_does_not_panic() -> Result {
 #[test]
 fn recursion_limit_set_in_script_applies() -> Result {
     // The limit is read from the stack's config, so setting it earlier in the same script
-    // takes effect without going through `config.nu`.
+    // takes effect without going through `config.ntz`.
     let err = test_with_recursion_limit(50)
         .run("$env.config.recursion_limit = 3; def bang [] { bang }; bang")
         .expect_shell_error()?;
@@ -519,13 +519,13 @@ fn glob_string_interpolation() -> Result {
 #[test]
 fn glob_no_interpolation() -> Result {
     test()
-        .run("def spam [foo: glob] { $foo | describe }; spam *.nu")
+        .run("def spam [foo: glob] { $foo | describe }; spam *.ntz")
         .expect_value_eq("glob")?;
     test()
-        .run("def spam [--foo: glob] { $foo | describe }; spam --foo '*.nu'")
+        .run("def spam [--foo: glob] { $foo | describe }; spam --foo '*.ntz'")
         .expect_value_eq("glob")?;
     test()
-        .run("def spam [foo: glob] { $foo | describe }; spam `*.nu`")
+        .run("def spam [foo: glob] { $foo | describe }; spam `*.ntz`")
         .expect_value_eq("glob")
 }
 
@@ -557,7 +557,7 @@ fn caller_variables_survive_a_failing_call() -> Result {
 fn caller_variables_survive_a_call_returning_a_stream() -> Result {
     // The returned stream still holds the callee's parent when the call ends.
     test()
-        .run("def f [] { 1..3 | each {|x| $x } }; let a = 5; f | each {|x| $x + $a } | to nuon")
+        .run("def f [] { 1..3 | each {|x| $x } }; let a = 5; f | each {|x| $x + $a } | to ntzson")
         .expect_value_eq("[6, 7, 8]")
 }
 
@@ -574,7 +574,7 @@ fn caller_variables_survive_recursive_calls() -> Result {
 }
 
 // An error in an `@example` doesn't stop its command from being defined, and the example's
-// text is kept. `nu-check` fails on it instead.
+// text is kept. `ntz-check` fails on it instead.
 #[test]
 fn command_with_error_in_example_is_defined() -> Result {
     let code = r#"

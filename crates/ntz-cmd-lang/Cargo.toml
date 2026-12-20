@@ -1,0 +1,51 @@
+[package]
+authors.workspace = true
+build = "build.rs"
+description = "Ntzshell's core language commands"
+repository = "https://github.com/takebox/ntzshell/tree/main/crates/ntz-cmd-lang"
+edition.workspace = true
+license.workspace = true
+name = "ntz-cmd-lang"
+rust-version.workspace = true
+version.workspace = true
+
+[lib]
+bench = false
+
+[lints]
+workspace = true
+
+[dependencies]
+ntz-engine.workspace = true
+ntz-experimental.workspace = true
+ntz-parser.workspace = true
+ntz-protocol.workspace = true
+ntz-utils.workspace = true
+ntz-cmd-base.workspace = true
+
+itertools = { workspace = true }
+semver = { workspace = true }
+shadow-rs = { version = "2.0", default-features = false }
+
+[build-dependencies]
+shadow-rs = { version = "2.0", default-features = false, features = ["build"] }
+
+[dev-dependencies]
+ntz-test-support = { path = "../ntz-test-support" }
+
+quickcheck = { workspace = true }
+quickcheck_macros = { workspace = true }
+miette = { workspace = true }
+
+[features]
+default = ["os"]
+os = [
+  "ntz-engine/os",
+  "ntz-protocol/os",
+  "ntz-test-support/os",
+  "ntz-utils/os",
+]
+plugin = [
+  "ntz-protocol/plugin",
+  "os",
+]

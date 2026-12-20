@@ -1,0 +1,29 @@
+[package]
+name = "ntz-glob"
+version.workspace = true
+authors = ["The Ntzshell Project Developers", "The Rust Project Developers"]
+license = "MIT/Apache-2.0"
+description = """
+Fork of glob. Support for matching file paths against Unix shell style patterns.
+"""
+repository = "https://github.com/takebox/ntzshell/tree/main/crates/ntz-glob"
+edition.workspace = true
+rust-version.workspace = true
+categories = ["filesystem"]
+
+[lib]
+bench = false
+
+[dependencies]
+anyhow = { workspace = true }
+ntz-experimental = { workspace = true }
+rayon = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+same-file = { workspace = true }
+
+[dev-dependencies]
+doc-comment = "0.3"
+
+[lints]
+workspace = true

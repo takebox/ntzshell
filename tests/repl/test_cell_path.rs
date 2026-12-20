@@ -24,7 +24,7 @@ fn record_single_field_optional_success() -> TestResult {
 
 #[test]
 fn empty_record_optional_field_is_null() -> TestResult {
-    run_test("{}.foo? | to nuon", "null")
+    run_test("{}.foo? | to ntzson", "null")
 }
 
 #[test]
@@ -34,7 +34,7 @@ fn get_works_with_cell_path_success() -> TestResult {
 
 #[test]
 fn get_works_with_cell_path_missing_data() -> TestResult {
-    run_test("{foo: 'bar'} | get foobar? | to nuon", "null")
+    run_test("{foo: 'bar'} | get foobar? | to ntzson", "null")
 }
 
 #[test]
@@ -49,19 +49,19 @@ fn record_int_failure() -> TestResult {
 
 #[test]
 fn record_single_field_optional() -> TestResult {
-    run_test("{foo: 'bar'}.foobar?  | to nuon", "null")
+    run_test("{foo: 'bar'}.foobar?  | to ntzson", "null")
 }
 
 #[test]
 fn record_single_field_optional_short_circuits() -> TestResult {
     // Check that we return null as soon as the `.foobar?` access
     // fails instead of erroring on the `.baz` access
-    run_test("{foo: 'bar'}.foobar?.baz  | to nuon", "null")
+    run_test("{foo: 'bar'}.foobar?.baz  | to ntzson", "null")
 }
 
 #[test]
 fn record_multiple_optional_fields() -> TestResult {
-    run_test("{foo: 'bar'}.foobar?.baz? | to nuon", "null")
+    run_test("{foo: 'bar'}.foobar?.baz? | to ntzson", "null")
 }
 
 #[test]
@@ -76,7 +76,7 @@ fn nested_record_field_failure() -> TestResult {
 
 #[test]
 fn nested_record_field_optional() -> TestResult {
-    run_test("{foo: {bar: 'baz'} }.foo.asdf?  | to nuon", "null")
+    run_test("{foo: {bar: 'baz'} }.foo.asdf?  | to ntzson", "null")
 }
 
 #[test]
@@ -117,9 +117,9 @@ fn jagged_list_access_fails() -> TestResult {
 #[test]
 fn jagged_list_optional_access_succeeds() -> TestResult {
     run_test("[{foo: 'bar'}, {}].foo?.0", "bar")?;
-    run_test("[{foo: 'bar'}, {}].foo?.1  | to nuon", "null")?;
+    run_test("[{foo: 'bar'}, {}].foo?.1  | to ntzson", "null")?;
 
-    run_test("[{}, {foo: 'bar'}].foo?.0 | to nuon", "null")?;
+    run_test("[{}, {foo: 'bar'}].foo?.0 | to ntzson", "null")?;
     run_test("[{}, {foo: 'bar'}].foo?.1", "bar")
 }
 
@@ -139,8 +139,8 @@ fn list_negative_row_access_reports_clear_error() -> TestResult {
 
 #[test]
 fn list_row_optional_access_succeeds() -> TestResult {
-    run_test("[{foo: 'bar'}, {foo: 'baz'}].2? | to nuon", "null")?;
-    run_test("[{foo: 'bar'}, {foo: 'baz'}].3? | to nuon", "null")
+    run_test("[{foo: 'bar'}, {foo: 'baz'}].2? | to ntzson", "null")?;
+    run_test("[{foo: 'bar'}, {foo: 'baz'}].3? | to ntzson", "null")
 }
 
 // regression test for an old bug
@@ -158,7 +158,7 @@ fn cell_path_literals() -> TestResult {
 #[test]
 fn deeply_nested_cell_path_short_circuits() -> TestResult {
     run_test(
-        "{foo: [{bar: 'baz'}]}.foo.3?.bar.asdfdafg.234.foobar  | to nuon",
+        "{foo: [{bar: 'baz'}]}.foo.3?.bar.asdfdafg.234.foobar  | to ntzson",
         "null",
     )
 }

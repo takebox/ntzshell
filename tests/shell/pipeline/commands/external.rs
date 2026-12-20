@@ -1,4 +1,4 @@
-use nu_test_support::prelude::*;
+use ntz_test_support::prelude::*;
 use pretty_assertions::{assert_eq, assert_matches};
 use rstest::rstest;
 
@@ -6,14 +6,14 @@ use rstest::rstest;
 fn shows_error_for_command_not_found() -> Result {
     test()
         .run("ferris_is_not_here.exe")
-        .expect_error_code_eq("nu::shell::external_command")
+        .expect_error_code_eq("ntz::shell::external_command")
 }
 
 #[test]
 fn shows_error_for_command_not_found_in_pipeline() -> Result {
     test()
         .run("ferris_is_not_here.exe | echo done")
-        .expect_error_code_eq("nu::shell::external_command")
+        .expect_error_code_eq("ntz::shell::external_command")
 }
 
 #[ignore]
@@ -150,7 +150,7 @@ fn command_substitution_wont_output_extra_newline() -> Result {
 #[rstest]
 #[case::err_pipe_long("err>|")]
 #[case::err_pipe_short("e>|")]
-#[nu_test_support::test]
+#[ntz_test_support::test]
 #[deps(TESTBIN_ECHO_ENV_STDERR)]
 fn basic_err_pipe_works(#[case] redirection: &str) -> Result {
     let code =
@@ -164,7 +164,7 @@ fn basic_err_pipe_works(#[case] redirection: &str) -> Result {
 #[case::err_out_pipe_long("err+out>|")]
 #[case::out_err_pipe_short("o+e>|")]
 #[case::err_out_pipe_short("e+o>|")]
-#[nu_test_support::test]
+#[ntz_test_support::test]
 #[deps(TESTBIN_ECHO_ENV_MIXED)]
 fn basic_outerr_pipe_works(#[case] redirection: &str) -> Result {
     let code = format!(
@@ -204,7 +204,7 @@ fn run_glob_if_pass_variable_to_external(playground: Playground) -> Result {
 #[test]
 #[deps(NU, TESTBIN_COCOCO)]
 fn subexpression_does_not_implicitly_capture() -> Result {
-    let result: CompleteResult = test().run(r#"nu -n -c "(cococo); null" | complete"#)?;
+    let result: CompleteResult = test().run(r#"ntz -n -c "(cococo); null" | complete"#)?;
 
     assert_eq!(result.stdout.trim(), "cococo");
     Ok(())
@@ -215,7 +215,7 @@ mod it_evaluation {
 
     #[test]
     #[deps(TESTBIN_COCOCO)]
-    fn takes_rows_of_nu_value_strings(playground: Playground) -> Result {
+    fn takes_rows_of_ntz_value_strings(playground: Playground) -> Result {
         playground.empty_file("jt_likes_cake.txt")?;
         playground.empty_file("andres_likes_arepas.txt")?;
 
@@ -235,11 +235,11 @@ mod it_evaluation {
 
     #[test]
     #[deps(TESTBIN_CHOP)]
-    fn takes_rows_of_nu_value_lines(playground: Playground) -> Result {
-        playground.file("nu_candies.txt", "AndrásWithKitKatzz\nAndrásWithKitKatz")?;
+    fn takes_rows_of_ntz_value_lines(playground: Playground) -> Result {
+        playground.file("ntz_candies.txt", "AndrásWithKitKatzz\nAndrásWithKitKatz")?;
 
         let code = "
-            open nu_candies.txt
+            open ntz_candies.txt
             | lines
             | each {|it| chop $it }
             | get 1
@@ -265,13 +265,13 @@ mod it_evaluation {
         playground.file(
             "sample.toml",
             r#"
-                nu_party_venue = "zion"
+                ntz_party_venue = "zion"
             "#,
         )?;
 
         let code = "
             open sample.toml
-            | cococo $in.nu_party_venue
+            | cococo $in.ntz_party_venue
         ";
 
         test()
@@ -344,37 +344,37 @@ mod external_words {
     #[cfg_attr(not(windows), case::quoted_glob("*.toml", r#""*.toml""#))]
     #[cfg_attr(not(windows), case::bare_glob("*.toml", "*.toml"))]
     #[case::dollar_sign_in_name("$ sign.toml", r#""$ sign.toml""#)]
-    #[nu_test_support::test]
+    #[ntz_test_support::test]
     #[deps(TESTBIN_MEOW)]
     fn external_arg_with_special_characters(
         #[ignore] playground: Playground,
         #[case] path: &str,
-        #[case] nu_path_argument: &str,
+        #[case] ntz_path_argument: &str,
     ) -> Result {
         playground.file(
             path,
             r#"
-                nu_party_venue = "zion"
+                ntz_party_venue = "zion"
             "#,
         )?;
 
         test()
             .cwd(playground.path())
             .run(format!(
-                "meow {nu_path_argument} | from toml | get nu_party_venue",
+                "meow {ntz_path_argument} | from toml | get ntz_party_venue",
             ))
             .expect_value_eq("zion")
     }
 }
 
-mod nu_commands {
+mod ntz_commands {
     use super::*;
 
     #[test]
     #[deps(NU)]
     fn echo_internally_externally() -> Result {
         test()
-            .run(r#"nu -n -c "echo 'foo'""#)
+            .run(r#"ntz -n -c "echo 'foo'""#)
             .expect_value_eq("foo")
     }
 
@@ -389,13 +389,13 @@ mod nu_commands {
     #[test]
     #[deps(NU)]
     fn better_arg_quoting() -> Result {
-        test().run(r#"nu -n -c "\# '""#).expect_value_eq("")
+        test().run(r#"ntz -n -c "\# '""#).expect_value_eq("")
     }
 
     #[test]
     #[deps(NU)]
     fn command_list_arg_test() -> Result {
-        let out: String = test().run("nu ...['-n' '-c' 'version']")?;
+        let out: String = test().run("ntz ...['-n' '-c' 'version']")?;
 
         assert_contains("version", &out);
         assert_contains("rust_version", &out);
@@ -406,7 +406,7 @@ mod nu_commands {
     #[test]
     #[deps(NU)]
     fn command_cell_path_arg_test() -> Result {
-        let out: String = test().run("nu ...([ '-n' '-c' 'version' ])")?;
+        let out: String = test().run("ntz ...([ '-n' '-c' 'version' ])")?;
 
         assert_contains("version", &out);
         assert_contains("rust_version", &out);
@@ -415,24 +415,24 @@ mod nu_commands {
     }
 }
 
-mod nu_script {
+mod ntz_script {
     use super::*;
 
     #[test]
     #[deps(NU)]
-    fn run_nu_script() -> Result {
+    fn run_ntz_script() -> Result {
         test()
             .cwd("tests/fixtures/formats")
-            .run("nu -n script.nu")
+            .run("ntz -n script.ntz")
             .expect_value_eq("done")
     }
 
     #[test]
     #[deps(NU)]
-    fn run_nu_script_multiline() -> Result {
+    fn run_ntz_script_multiline() -> Result {
         test()
             .cwd("tests/fixtures/formats")
-            .run("nu -n script_multiline.nu")
+            .run("ntz -n script_multiline.ntz")
             .expect_value_eq("2\n3")
     }
 }
@@ -550,7 +550,7 @@ mod external_command_arguments {
 #[deps(NU)]
 fn exit_code_stops_execution_closure() -> Result {
     let result: CompleteResult =
-        test().run(r#"nu -n -c "[1 2] | each {|x| nu -c $'exit ($x)'; print $x }" | complete"#)?;
+        test().run(r#"ntz -n -c "[1 2] | each {|x| ntz -c $'exit ($x)'; print $x }" | complete"#)?;
 
     assert_eq!(result.stdout, "");
     assert_contains("exited with code 1", result.stderr);
@@ -561,7 +561,7 @@ fn exit_code_stops_execution_closure() -> Result {
 #[deps(NU)]
 fn exit_code_stops_execution_custom_command() -> Result {
     let result: CompleteResult = test()
-        .run(r#"nu -n -c "def cmd [] { nu -c 'exit 42'; 'ok1' }; cmd; print 'ok2'" | complete"#)?;
+        .run(r#"ntz -n -c "def cmd [] { ntz -c 'exit 42'; 'ok1' }; cmd; print 'ok2'" | complete"#)?;
 
     assert_eq!(result.stdout, "");
     assert_contains_not("exited with code 42", result.stderr);
@@ -572,7 +572,7 @@ fn exit_code_stops_execution_custom_command() -> Result {
 #[deps(NU)]
 fn exit_code_stops_execution_for_loop() -> Result {
     let result: CompleteResult =
-        test().run(r#"nu -n -c "for x in [0 1] { nu -c 'exit 42'; print $x }" | complete"#)?;
+        test().run(r#"ntz -n -c "for x in [0 1] { ntz -c 'exit 42'; print $x }" | complete"#)?;
 
     assert_eq!(result.stdout, "");
     assert_contains_not("exited with code 42", result.stderr);
@@ -582,10 +582,10 @@ fn exit_code_stops_execution_for_loop() -> Result {
 #[test]
 #[deps(NU)]
 fn display_error_with_exit_code_stops(playground: Playground) -> Result {
-    playground.file("tmp_env.nu", "$env.config.display_errors.exit_code = true")?;
+    playground.file("tmp_env.ntz", "$env.config.display_errors.exit_code = true")?;
 
     let result: CompleteResult = test().cwd(playground.path()).run(
-        r#"nu --env-config tmp_env.nu --no-std-lib --error-style plain --commands "def cmd [] { nu -c 'exit 42'; 'ok1' }; cmd; print 'ok2'" | complete"#,
+        r#"ntz --env-config tmp_env.ntz --no-std-lib --error-style plain --commands "def cmd [] { ntz -c 'exit 42'; 'ok1' }; cmd; print 'ok2'" | complete"#,
     )?;
 
     assert_contains("exited with code", result.stderr);
@@ -596,10 +596,10 @@ fn display_error_with_exit_code_stops(playground: Playground) -> Result {
 #[test]
 #[deps(NU)]
 fn display_error_exit_code_stops_execution_for_loop(playground: Playground) -> Result {
-    playground.file("tmp_env.nu", "$env.config.display_errors.exit_code = true")?;
+    playground.file("tmp_env.ntz", "$env.config.display_errors.exit_code = true")?;
 
     let result: CompleteResult = test().cwd(playground.path()).run(
-        r#"nu --env-config tmp_env.nu --no-std-lib --error-style plain --commands "for x in [0 1] { nu -c 'exit 42'; print $x }" | complete"#,
+        r#"ntz --env-config tmp_env.ntz --no-std-lib --error-style plain --commands "for x in [0 1] { ntz -c 'exit 42'; print $x }" | complete"#,
     )?;
 
     assert_contains("exited with code", result.stderr);
@@ -624,10 +624,10 @@ fn arg_dont_run_subcommand_if_surrounded_with_quote() -> Result {
 #[test]
 #[deps(NU, TESTBIN_FAIL)]
 fn external_error_with_backtrace(playground: Playground) -> Result {
-    playground.file("tmp_env.nu", "$env.NU_BACKTRACE = 1")?;
+    playground.file("tmp_env.ntz", "$env.NU_BACKTRACE = 1")?;
 
     let runner =
-        "nu --env-config tmp_env.nu --no-std-lib --error-style plain --commands $in | complete";
+        "ntz --env-config tmp_env.ntz --no-std-lib --error-style plain --commands $in | complete";
     let commands = "def a [x] { if $x == 3 { fail }}; def b [] { a 1; a 3; a 2 }; b";
     let CompleteResult { stderr, .. } = test()
         .cwd(playground.path())
@@ -664,21 +664,21 @@ fn sub_external_expression_with_and_op_should_raise_proper_error() -> Result {
 #[test]
 #[deps(NU)]
 fn bad_config_file_restrict_cmd_running_with_commands(playground: Playground) -> Result {
-    playground.file("tmp_env.nu", "errorcmd")?;
+    playground.file("tmp_env.ntz", "errorcmd")?;
 
     let result: CompleteResult = test()
         .cwd(playground.path())
-        .run(r#"nu --env-config tmp_env.nu --no-std-lib --error-style plain --commands "print bbb" | complete"#)?;
+        .run(r#"ntz --env-config tmp_env.ntz --no-std-lib --error-style plain --commands "print bbb" | complete"#)?;
 
     assert_contains("Command `errorcmd` not found", result.stderr);
     assert_contains_not("bbb", result.stdout);
     assert_ne!(result.exit_code, 0);
 
     let result: CompleteResult = test().run(
-        r#"nu --env-config not_exists.nu --no-std-lib --error-style plain --commands "print bbb" | complete"#,
+        r#"ntz --env-config not_exists.ntz --no-std-lib --error-style plain --commands "print bbb" | complete"#,
     )?;
 
-    assert_contains("File not found: not_exists.nu", result.stderr);
+    assert_contains("File not found: not_exists.ntz", result.stderr);
     assert_contains_not("bbb", result.stdout);
     assert_ne!(result.exit_code, 0);
     Ok(())
@@ -700,11 +700,11 @@ fn bad_config_file_restrict_cmd_running_with_commands(playground: Playground) ->
 #[case::fail_then_print_then_fail_default("fail 20 | print aa | fail", 1)]
 #[case::fail_default_then_print_then_fail("fail | print aa | fail 20", 20)]
 #[case::let_captures_failed_pipeline("let x = fail 20 | into int", 20)]
-#[nu_test_support::test]
+#[ntz_test_support::test]
 #[deps(NU, TESTBIN_FAIL, TESTBIN_NONU)]
 fn pipefail_feature(#[case] inp: &str, #[case] expect_code: i64) -> Result {
     let result: CompleteResult = test().run_with_data(
-        "let code = $in; nu --no-config-file --no-std-lib --experimental-options=pipefail=true --commands $code | complete",
+        "let code = $in; ntz --no-config-file --no-std-lib --experimental-options=pipefail=true --commands $code | complete",
         inp,
     )?;
 
@@ -716,8 +716,8 @@ fn pipefail_feature(#[case] inp: &str, #[case] expect_code: i64) -> Result {
 #[deps(NU)]
 fn pipefail_print_keeps_output_before_failure() -> Result {
     let result: CompleteResult = test().run_with_data(
-        "let code = $in; nu --no-config-file --no-std-lib --experimental-options=pipefail=true --commands $code | complete",
-        "nu --no-config-file --no-std-lib -c 'print hi; exit 3' | print",
+        "let code = $in; ntz --no-config-file --no-std-lib --experimental-options=pipefail=true --commands $code | complete",
+        "ntz --no-config-file --no-std-lib -c 'print hi; exit 3' | print",
     )?;
 
     assert_contains("hi", result.stdout);
@@ -729,8 +729,8 @@ fn pipefail_print_keeps_output_before_failure() -> Result {
 #[deps(NU)]
 fn pipefail_print_stderr_keeps_output_before_failure() -> Result {
     let result: CompleteResult = test().run_with_data(
-        "let code = $in; nu --no-config-file --no-std-lib --experimental-options=pipefail=true --commands $code | complete",
-        "nu --no-config-file --no-std-lib -c 'print hi; exit 3' | print -e",
+        "let code = $in; ntz --no-config-file --no-std-lib --experimental-options=pipefail=true --commands $code | complete",
+        "ntz --no-config-file --no-std-lib -c 'print hi; exit 3' | print -e",
     )?;
 
     assert_contains("hi", result.stderr);

@@ -1,5 +1,5 @@
 use itertools::Itertools;
-use nu_test_support::prelude::*;
+use ntz_test_support::prelude::*;
 use rstest::rstest;
 
 #[rstest]
@@ -58,7 +58,7 @@ fn overlay_prefix_mismatch<const C: usize>(#[case] commands: [&str; C]) -> Resul
         .expect_parse_error()?;
     test()
         .run_multiple(commands)
-        .expect_error_code_eq("nu::parser::overlay_prefix_mismatch")?;
+        .expect_error_code_eq("ntz::parser::overlay_prefix_mismatch")?;
     Ok(())
 }
 
@@ -142,9 +142,9 @@ fn add_prefixed_overlay_env_no_prefix() -> Result {
 }
 
 #[rstest]
-#[case::decl(["overlay use samples/spam.nu", "foo"], "foo")]
-#[case::alias(["overlay use samples/spam.nu", "bar"], "bar")]
-#[case::env(["overlay use samples/spam.nu", "$env.BAZ"], "baz")]
+#[case::decl(["overlay use samples/spam.ntz", "foo"], "foo")]
+#[case::alias(["overlay use samples/spam.ntz", "bar"], "bar")]
+#[case::env(["overlay use samples/spam.ntz", "$env.BAZ"], "baz")]
 fn overlay_use_from_file<const C: usize>(
     #[case] commands: [&str; C],
     #[case] expected: impl IntoValue + Clone,
@@ -162,7 +162,7 @@ fn overlay_use_from_file<const C: usize>(
 
 #[test]
 fn add_overlay_from_const_file_decl() -> Result {
-    let commands = ["const file = 'samples/spam.nu'", "overlay use $file", "foo"];
+    let commands = ["const file = 'samples/spam.ntz'", "overlay use $file", "foo"];
 
     test()
         .cwd("tests/overlays")
@@ -187,7 +187,7 @@ fn add_overlay_from_const_module_name_decl() -> Result {
 #[test]
 fn add_overlay_from_file_with_stored_where_condition(playground: Playground) -> Result {
     playground.file(
-        "mod.nu",
+        "mod.ntz",
         indoc::indoc! {r#"
             export def helper [] {
                 let cond = {|x| true }
@@ -198,7 +198,7 @@ fn add_overlay_from_file_with_stored_where_condition(playground: Playground) -> 
         "#},
     )?;
 
-    let commands = ["overlay use mod.nu", "helper | to nuon --raw"];
+    let commands = ["overlay use mod.ntz", "helper | to ntzson --raw"];
 
     test()
         .cwd(playground.path())
@@ -242,7 +242,7 @@ fn add_overlay_from_file_decl_cd() -> Result {
     let () = tester.run("cd samples")?;
     let cwd: String = tester.run("$env.PWD")?;
     tester = tester.cwd(cwd);
-    let () = tester.run("overlay use spam.nu")?;
+    let () = tester.run("overlay use spam.ntz")?;
     tester.run("foo").expect_value_eq("foo")
 }
 
@@ -413,7 +413,7 @@ fn list_overlay_scoped() -> Result {
 #[test]
 fn hide_overlay_discard_decl() -> Result {
     let commands = [
-        "overlay use samples/spam.nu",
+        "overlay use samples/spam.ntz",
         r#"def bagr [] { "bagr" }"#,
         "overlay hide spam",
         "bagr",
@@ -427,7 +427,7 @@ fn hide_overlay_discard_decl() -> Result {
 #[test]
 fn hide_overlay_discard_alias() -> Result {
     let commands = [
-        "overlay use samples/spam.nu",
+        "overlay use samples/spam.ntz",
         r#"alias bagr = echo "bagr""#,
         "overlay hide spam",
         "bagr",
@@ -441,7 +441,7 @@ fn hide_overlay_discard_alias() -> Result {
 #[test]
 fn hide_overlay_discard_env() -> Result {
     let commands = [
-        "overlay use samples/spam.nu",
+        "overlay use samples/spam.ntz",
         "$env.BAGR = 'bagr'",
         "overlay hide spam",
         "$env.BAGR",
@@ -455,7 +455,7 @@ fn hide_overlay_discard_env() -> Result {
 #[test]
 fn hide_overlay_keep_decl() -> Result {
     let commands = [
-        "overlay use samples/spam.nu",
+        "overlay use samples/spam.ntz",
         r#"def bagr [] { "bagr" }"#,
         "overlay hide --keep-custom spam",
         "bagr",
@@ -475,7 +475,7 @@ fn hide_overlay_keep_decl() -> Result {
 #[test]
 fn hide_overlay_keep_alias() -> Result {
     let commands = [
-        "overlay use samples/spam.nu",
+        "overlay use samples/spam.ntz",
         "alias bagr = echo 'bagr'",
         "overlay hide --keep-custom spam",
         "bagr",
@@ -495,7 +495,7 @@ fn hide_overlay_keep_alias() -> Result {
 #[test]
 fn hide_overlay_dont_keep_env() -> Result {
     let commands = [
-        "overlay use samples/spam.nu",
+        "overlay use samples/spam.ntz",
         "$env.BAGR = 'bagr'",
         "overlay hide --keep-custom spam",
         "$env.BAGR",
@@ -509,7 +509,7 @@ fn hide_overlay_dont_keep_env() -> Result {
 #[test]
 fn hide_overlay_dont_keep_overwritten_decl() -> Result {
     let commands = [
-        "overlay use samples/spam.nu",
+        "overlay use samples/spam.ntz",
         "def foo [] { 'bar' }",
         "overlay hide --keep-custom spam",
         "foo",
@@ -523,7 +523,7 @@ fn hide_overlay_dont_keep_overwritten_decl() -> Result {
 #[test]
 fn hide_overlay_dont_keep_overwritten_alias() -> Result {
     let commands = [
-        "overlay use samples/spam.nu",
+        "overlay use samples/spam.ntz",
         "alias bar = echo `baz`",
         "overlay hide --keep-custom spam",
         "bar",
@@ -537,7 +537,7 @@ fn hide_overlay_dont_keep_overwritten_alias() -> Result {
 #[test]
 fn hide_overlay_dont_keep_overwritten_env() -> Result {
     let commands = [
-        "overlay use samples/spam.nu",
+        "overlay use samples/spam.ntz",
         "$env.BAZ = 'bagr'",
         "overlay hide --keep-custom spam",
         "$env.BAZ",
@@ -551,7 +551,7 @@ fn hide_overlay_dont_keep_overwritten_env() -> Result {
 #[test]
 fn hide_overlay_keep_decl_in_latest_overlay() -> Result {
     let commands = [
-        "overlay use samples/spam.nu",
+        "overlay use samples/spam.ntz",
         "def bagr [] { 'bagr' }",
         "module eggs { }",
         "overlay use eggs",
@@ -573,7 +573,7 @@ fn hide_overlay_keep_decl_in_latest_overlay() -> Result {
 #[test]
 fn hide_overlay_keep_alias_in_latest_overlay() -> Result {
     let commands = [
-        "overlay use samples/spam.nu",
+        "overlay use samples/spam.ntz",
         "alias bagr = echo 'bagr'",
         "module eggs { }",
         "overlay use eggs",
@@ -595,7 +595,7 @@ fn hide_overlay_keep_alias_in_latest_overlay() -> Result {
 #[test]
 fn hide_overlay_dont_keep_env_in_latest_overlay() -> Result {
     let commands = [
-        "overlay use samples/spam.nu",
+        "overlay use samples/spam.ntz",
         "$env.BAGR = 'bagr'",
         "module eggs { }",
         "overlay use eggs",
@@ -611,7 +611,7 @@ fn hide_overlay_dont_keep_env_in_latest_overlay() -> Result {
 #[test]
 fn preserve_overrides() -> Result {
     let commands = [
-        "overlay use samples/spam.nu",
+        "overlay use samples/spam.ntz",
         r#"def foo [] { "new-foo" }"#,
         "overlay hide spam",
         "overlay use spam",
@@ -632,10 +632,10 @@ fn preserve_overrides() -> Result {
 #[test]
 fn reset_overrides() -> Result {
     let commands = [
-        "overlay use samples/spam.nu",
+        "overlay use samples/spam.ntz",
         r#"def foo [] { "new-foo" }"#,
         "overlay hide spam",
-        "overlay use samples/spam.nu",
+        "overlay use samples/spam.ntz",
         "foo",
     ];
 
@@ -682,11 +682,11 @@ fn overlay_keep_pwd() -> Result {
 #[test]
 fn overlay_reactivate_with_nufile_should_not_change_pwd() -> Result {
     let commands = [
-        "overlay use spam.nu",
+        "overlay use spam.ntz",
         "cd ..",
         "overlay hide --keep-env [ PWD ] spam",
         "cd samples",
-        "overlay use spam.nu",
+        "overlay use spam.ntz",
         "$env.PWD | path basename",
     ];
 
@@ -704,7 +704,7 @@ fn overlay_reactivate_with_nufile_should_not_change_pwd() -> Result {
 #[test]
 fn overlay_reactivate_with_module_name_keeps_pwd() -> Result {
     let commands = [
-        "overlay use spam.nu",
+        "overlay use spam.ntz",
         "cd ..",
         "overlay hide spam",
         "cd samples",
@@ -725,7 +725,7 @@ fn overlay_reactivate_with_module_name_keeps_pwd() -> Result {
 
 /// The parser drops an overlay command's effect when the enclosing block ends, but the stack keeps
 /// it. `cd` writes `PWD` through the stack's overlays and the parser reads it through its own, so
-/// the two must still agree. `spam.nu` only exists in `samples`, so a stale `PWD` fails to parse.
+/// the two must still agree. `spam.ntz` only exists in `samples`, so a stale `PWD` fails to parse.
 /// `run_with_hooks` merges the stack into the engine like the REPL does, and `run` doesn't.
 #[rstest]
 #[case::use_in_if(["if true { overlay use foo }"])]
@@ -742,7 +742,7 @@ fn overlay_command_in_block_parser_follows_cd<const C: usize>(
     let () = tester.run(r#"module foo { export-env { $env.FOO = "foo" } }"#)?;
     let () = tester.run_multiple(commands)?;
     let () = tester.run("cd samples")?;
-    let () = tester.run_with_hooks("use ./spam.nu foo")?;
+    let () = tester.run_with_hooks("use ./spam.ntz foo")?;
 
     tester.run("foo").expect_value_eq("foo")
 }
@@ -755,7 +755,7 @@ fn overlay_new_in_block_parser_reads_env_set_after_it() -> Result {
 
     let () = tester.run("if true { overlay new bar }")?;
     let () = tester.run(r#"$env.NU_LIB_DIRS = [($env.PWD | path join "samples")]"#)?;
-    let () = tester.run_with_hooks("use spam.nu foo")?;
+    let () = tester.run_with_hooks("use spam.ntz foo")?;
 
     tester.run("foo").expect_value_eq("foo")
 }
@@ -797,7 +797,7 @@ fn overlay_new_reactivating_keeps_pwd() -> Result {
 #[case::hide(&["overlay new spam", "cd samples", "overlay hide spam"], "overlays")]
 #[case::use_by_name(
     &[
-        "overlay use samples/spam.nu",
+        "overlay use samples/spam.ntz",
         "cd samples",
         "overlay hide spam",
         "cd ..",
@@ -833,10 +833,10 @@ fn overlay_changes_keep_oldpwd(#[case] commands: &[&str], #[case] expected: &str
 #[test]
 fn overlay_reload_keeps_cd_from_export_env(playground: Playground) -> Result {
     playground.dir("sub")?;
-    playground.file("spam.nu", "export-env { cd sub }")?;
+    playground.file("spam.ntz", "export-env { cd sub }")?;
 
     let mut tester = test().cwd(playground.path());
-    let () = tester.run("overlay use spam.nu")?;
+    let () = tester.run("overlay use spam.ntz")?;
     let () = tester.run("overlay hide spam")?;
     let () = tester.run("cd ..")?;
     let () = tester.run("overlay use --reload spam")?;
@@ -848,13 +848,13 @@ fn overlay_reload_keeps_cd_from_export_env(playground: Playground) -> Result {
 // The overlay's name isn't bound to a module in these, so only its origin can find the file.
 #[rstest]
 #[case::renamed(
-    "foo.nu",
-    &["use foo.nu", "overlay use foo.nu as bar", "overlay hide bar"],
+    "foo.ntz",
+    &["use foo.ntz", "overlay use foo.ntz as bar", "overlay hide bar"],
     "overlay use bar"
 )]
 #[case::imported_in_another_overlay(
-    "spam.nu",
-    &["overlay new tmp", "overlay use spam.nu", "overlay hide tmp"],
+    "spam.ntz",
+    &["overlay new tmp", "overlay use spam.ntz", "overlay hide tmp"],
     "overlay use spam"
 )]
 fn overlay_by_name_reads_a_changed_file_without_a_module_name(
@@ -879,12 +879,12 @@ fn overlay_by_name_reads_a_changed_file_without_a_module_name(
 fn overlay_by_name_reload_sets_file_pwd(playground: Playground) -> Result {
     let code = "export-env { $env.WHERE = ($env.FILE_PWD | path basename) }";
     playground.dir("mods")?;
-    playground.file("mods/foo.nu", code)?;
+    playground.file("mods/foo.ntz", code)?;
 
     let mut tester = test().cwd(playground.path());
-    let () = tester.run("overlay use mods/foo.nu")?;
+    let () = tester.run("overlay use mods/foo.ntz")?;
     let () = tester.run("overlay hide foo")?;
-    let () = tester.run_with_data("save -f mods/foo.nu", format!("{code}\n"))?;
+    let () = tester.run_with_data("save -f mods/foo.ntz", format!("{code}\n"))?;
     let () = tester.run("overlay use foo")?;
     tester.run("$env.WHERE").expect_value_eq("mods")
 }
@@ -927,7 +927,7 @@ fn overlay_add_renamed_const() -> Result {
 
 #[test]
 fn overlay_add_renamed_from_file() -> Result {
-    let commands = ["overlay use samples/spam.nu as eggs --prefix", "eggs foo"];
+    let commands = ["overlay use samples/spam.ntz as eggs --prefix", "eggs foo"];
 
     test()
         .cwd("tests/overlays")
@@ -952,7 +952,7 @@ fn overlay_cant_rename_existing_overlay() -> Result {
     test().run(commands.join("; ")).expect_parse_error()?;
     test()
         .run_multiple(commands)
-        .expect_error_code_eq("nu::parser::cant_add_overlay_help")?;
+        .expect_error_code_eq("ntz::parser::cant_add_overlay_help")?;
     Ok(())
 }
 
@@ -982,7 +982,7 @@ fn overlay_hide_renamed_overlay() -> Result {
     test().run(commands.join("; ")).expect_shell_error()?;
     test()
         .run_multiple(commands)
-        .expect_error_code_eq("nu::shell::external_command")?;
+        .expect_error_code_eq("ntz::shell::external_command")?;
     Ok(())
 }
 
@@ -1121,10 +1121,10 @@ fn overlay_use_export_env_hide() -> Result {
 #[test]
 fn overlay_use_do_cd(playground: Playground) -> Result {
     playground.dir("test1/test2")?;
-    playground.file("test1/test2/spam.nu", "export-env { cd test1/test2 }")?;
+    playground.file("test1/test2/spam.ntz", "export-env { cd test1/test2 }")?;
 
     let code = "
-            overlay use test1/test2/spam.nu
+            overlay use test1/test2/spam.ntz
             $env.PWD | path basename
         ";
 
@@ -1137,12 +1137,12 @@ fn overlay_use_do_cd(playground: Playground) -> Result {
 #[test]
 fn overlay_use_do_cd_file_relative(playground: Playground) -> Result {
     playground.file(
-        "test1/test2/spam.nu",
+        "test1/test2/spam.ntz",
         "export-env { cd ($env.FILE_PWD | path join '..') }",
     )?;
 
     let code = "
-        overlay use test1/test2/spam.nu
+        overlay use test1/test2/spam.ntz
         $env.PWD | path basename
     ";
 
@@ -1156,7 +1156,7 @@ fn overlay_use_do_cd_file_relative(playground: Playground) -> Result {
 fn overlay_hide_in_export_env_keeps_cd(playground: Playground) -> Result {
     playground.dir("test1/test2")?;
     playground.file(
-        "test1/test2/spam.nu",
+        "test1/test2/spam.ntz",
         indoc::indoc! {"
                     export-env {
                         overlay new spam
@@ -1167,7 +1167,7 @@ fn overlay_hide_in_export_env_keeps_cd(playground: Playground) -> Result {
     )?;
 
     let code = "
-        source-env test1/test2/spam.nu
+        source-env test1/test2/spam.ntz
         $env.PWD | path basename
     ";
 
@@ -1477,10 +1477,10 @@ fn alias_overlay_hide() -> Result {
 
     test()
         .run(commands.join("; "))
-        .expect_error_code_eq("nu::shell::external_command")?;
+        .expect_error_code_eq("ntz::shell::external_command")?;
     test()
         .run_multiple(commands)
-        .expect_error_code_eq("nu::shell::external_command")?;
+        .expect_error_code_eq("ntz::shell::external_command")?;
     Ok(())
 }
 
@@ -1575,12 +1575,12 @@ fn overlay_use_module_dir(#[case] code: &str, #[case] expected: impl IntoValue) 
 #[test]
 fn overlay_use_module_dir_with_dot_by_path(playground: Playground) -> Result {
     playground.dir("spam.eggs")?;
-    playground.file("spam.eggs/mod.nu", r#"export def foo [] { "foo" }"#)?;
+    playground.file("spam.eggs/mod.ntz", r#"export def foo [] { "foo" }"#)?;
 
     let mut tester = test().cwd(playground.path());
     let () = tester.run("overlay use ./spam.eggs")?;
     tester
-        .run("overlay list | where active | get name | where $it =~ spam | to nuon")
+        .run("overlay list | where active | get name | where $it =~ spam | to ntzson")
         .expect_value_eq(r#"["spam.eggs"]"#)?;
     let () = tester.run("overlay hide spam.eggs")?;
     tester
@@ -1612,7 +1612,7 @@ fn overlay_help_no_error() -> Result {
 #[test]
 fn test_overlay_use_with_printing_file_pwd(playground: Playground) -> Result {
     playground.file(
-        "foo/mod.nu",
+        "foo/mod.ntz",
         indoc::indoc! {"
             export-env {
                 $env.OVERLAY_FILE_PWD = $env.FILE_PWD
@@ -1629,7 +1629,7 @@ fn test_overlay_use_with_printing_file_pwd(playground: Playground) -> Result {
 #[test]
 fn test_overlay_use_with_printing_current_file(playground: Playground) -> Result {
     playground.file(
-        "foo/mod.nu",
+        "foo/mod.ntz",
         indoc::indoc! {"
             export-env {
                 $env.OVERLAY_CURRENT_FILE = $env.CURRENT_FILE
@@ -1640,7 +1640,7 @@ fn test_overlay_use_with_printing_current_file(playground: Playground) -> Result
     test()
         .cwd(playground.path())
         .run("overlay use foo; $env.OVERLAY_CURRENT_FILE")
-        .expect_value_eq(playground.path().join("foo").join("mod.nu"))
+        .expect_value_eq(playground.path().join("foo").join("mod.ntz"))
 }
 
 #[test]
@@ -1678,10 +1678,10 @@ fn overlay_hide_keeps_pwd() -> Result {
 #[test]
 fn overlay_hide_keeps_pwd_set_by_export_env(playground: Playground) -> Result {
     playground.dir("sub")?;
-    playground.file("spam.nu", "export-env { cd sub }")?;
+    playground.file("spam.ntz", "export-env { cd sub }")?;
 
     let mut tester = test().cwd(playground.path());
-    let () = tester.run("overlay use spam.nu")?;
+    let () = tester.run("overlay use spam.ntz")?;
     let () = tester.run("overlay hide spam")?;
     tester
         .run("$env.PWD | path basename")
@@ -1710,17 +1710,17 @@ fn overlay_use_by_name_reads_a_changed_file(
     #[ignore] playground: Playground,
 ) -> Result {
     playground.file(
-        "spam.nu",
+        "spam.ntz",
         "export def foo [] { 'old' }; export-env { $env.SPAM = 'old' }",
     )?;
 
     let mut tester = test().cwd(playground.path());
-    let () = tester.run("overlay use spam.nu")?;
+    let () = tester.run("overlay use spam.ntz")?;
     for command in between {
         let () = tester.run(command)?;
     }
     let () = tester.run(
-        r#""export def foo [] { 'new' }; export-env { $env.SPAM = 'new' }" | save -f spam.nu"#,
+        r#""export def foo [] { 'new' }; export-env { $env.SPAM = 'new' }" | save -f spam.ntz"#,
     )?;
     let () = tester.run("overlay use spam")?;
     tester.run("foo").expect_value_eq("new")?;
@@ -1730,13 +1730,13 @@ fn overlay_use_by_name_reads_a_changed_file(
 #[test]
 fn overlay_use_by_name_reads_a_changed_directory_module(playground: Playground) -> Result {
     playground.dir("pkg")?;
-    playground.file("pkg/mod.nu", "export use sub.nu *")?;
-    playground.file("pkg/sub.nu", "export def foo [] { 'old' }")?;
+    playground.file("pkg/mod.ntz", "export use sub.ntz *")?;
+    playground.file("pkg/sub.ntz", "export def foo [] { 'old' }")?;
 
     let mut tester = test().cwd(playground.path());
     let () = tester.run("overlay use pkg")?;
     tester.run("foo").expect_value_eq("old")?;
-    let () = tester.run(r#""export def foo [] { 'new' }" | save -f pkg/sub.nu"#)?;
+    let () = tester.run(r#""export def foo [] { 'new' }" | save -f pkg/sub.ntz"#)?;
     let () = tester.run("overlay use pkg")?;
     tester.run("foo").expect_value_eq("new")
 }
@@ -1744,10 +1744,10 @@ fn overlay_use_by_name_reads_a_changed_directory_module(playground: Playground) 
 // With an unchanged file, reactivating by name doesn't run `export-env` again.
 #[test]
 fn overlay_use_by_name_keeps_env_when_file_is_unchanged(playground: Playground) -> Result {
-    playground.file("spam.nu", "export-env { $env.SPAM = 'module' }")?;
+    playground.file("spam.ntz", "export-env { $env.SPAM = 'module' }")?;
 
     let mut tester = test().cwd(playground.path());
-    let () = tester.run("overlay use spam.nu")?;
+    let () = tester.run("overlay use spam.ntz")?;
     let () = tester.run("$env.SPAM = 'mine'")?;
     let () = tester.run("overlay use spam")?;
     tester.run("$env.SPAM").expect_value_eq("mine")
@@ -1755,12 +1755,12 @@ fn overlay_use_by_name_keeps_env_when_file_is_unchanged(playground: Playground) 
 
 // Reloading drops what the new version no longer exports, however the overlay comes back.
 #[rstest]
-#[case::path(&[], "overlay use spam.nu", "bar", "foo")]
+#[case::path(&[], "overlay use spam.ntz", "bar", "foo")]
 #[case::name(&[], "overlay use spam", "bar", "foo")]
 #[case::reload_flag(&[], "overlay use --reload spam", "bar", "foo")]
-#[case::hidden_path(&["overlay hide spam"], "overlay use spam.nu", "bar", "foo")]
+#[case::hidden_path(&["overlay hide spam"], "overlay use spam.ntz", "bar", "foo")]
 #[case::hidden_name(&["overlay hide spam"], "overlay use spam", "bar", "foo")]
-#[case::not_on_top(&["overlay new eggs"], "overlay use spam.nu", "bar", "foo")]
+#[case::not_on_top(&["overlay new eggs"], "overlay use spam.ntz", "bar", "foo")]
 fn overlay_deleted_command_goes_away_on_reload(
     #[case] between: &[&str],
     #[case] again: &str,
@@ -1769,41 +1769,41 @@ fn overlay_deleted_command_goes_away_on_reload(
     #[ignore] playground: Playground,
 ) -> Result {
     playground.file(
-        "spam.nu",
+        "spam.ntz",
         "export def foo [] { 'old' }; export def bar [] { 'bar' }",
     )?;
 
     let mut tester = test().cwd(playground.path());
-    let () = tester.run("overlay use spam.nu")?;
+    let () = tester.run("overlay use spam.ntz")?;
     for command in between {
         let () = tester.run(command)?;
     }
-    let () = tester.run(r#""export def foo [] { 'new' }" | save -f spam.nu"#)?;
+    let () = tester.run(r#""export def foo [] { 'new' }" | save -f spam.ntz"#)?;
     let () = tester.run(again)?;
     tester.run(kept).expect_value_eq("new")?;
     tester
         .run(deleted)
-        .expect_error_code_eq("nu::shell::external_command")
+        .expect_error_code_eq("ntz::shell::external_command")
 }
 
 #[test]
 fn overlay_deleted_constant_goes_away_on_reload(playground: Playground) -> Result {
-    playground.file("spam.nu", "export const X = 'old'; export const Y = 'old'")?;
+    playground.file("spam.ntz", "export const X = 'old'; export const Y = 'old'")?;
 
     let mut tester = test().cwd(playground.path());
-    let () = tester.run("overlay use spam.nu")?;
+    let () = tester.run("overlay use spam.ntz")?;
     let () = tester.run("overlay hide spam")?;
-    let () = tester.run_with_data("save -f spam.nu", "export const Y = 'new'")?;
+    let () = tester.run_with_data("save -f spam.ntz", "export const Y = 'new'")?;
     let () = tester.run("overlay use spam")?;
     tester.run("$Y").expect_value_eq("new")?;
     tester
         .run("$X")
-        .expect_error_code_eq("nu::parser::variable_not_found")
+        .expect_error_code_eq("ntz::parser::variable_not_found")
 }
 
 #[rstest]
 #[case::reload(&[], "overlay use --reload spam")]
-#[case::hidden_path(&["overlay hide spam"], "overlay use spam.nu")]
+#[case::hidden_path(&["overlay hide spam"], "overlay use spam.ntz")]
 #[case::hidden_name(&["overlay hide spam"], "overlay use spam")]
 fn overlay_deleted_submodule_goes_away_on_reload(
     #[case] before_the_edit: &[&str],
@@ -1811,39 +1811,39 @@ fn overlay_deleted_submodule_goes_away_on_reload(
     #[ignore] playground: Playground,
 ) -> Result {
     playground.file(
-        "spam.nu",
+        "spam.ntz",
         "export module sub { export def x [] { 'old' } }; export def foo [] { 'old' }",
     )?;
 
     let mut tester = test().cwd(playground.path());
-    let () = tester.run("overlay use spam.nu")?;
+    let () = tester.run("overlay use spam.ntz")?;
     let () = tester.run("use sub")?;
     for command in before_the_edit {
         let () = tester.run(*command)?;
     }
-    let () = tester.run_with_data("save -f spam.nu", "export def foo [] { 'new' }")?;
+    let () = tester.run_with_data("save -f spam.ntz", "export def foo [] { 'new' }")?;
     let () = tester.run(again)?;
     tester.run("foo").expect_value_eq("new")?;
     tester
         .run("use sub")
-        .expect_error_code_eq("nu::parser::module_not_found")
+        .expect_error_code_eq("ntz::parser::module_not_found")
 }
 
 #[test]
 fn overlay_prefixed_deleted_command_goes_away_on_reload(playground: Playground) -> Result {
     playground.file(
-        "spam.nu",
+        "spam.ntz",
         "export def foo [] { 'old' }; export def bar [] { 'bar' }",
     )?;
 
     let mut tester = test().cwd(playground.path());
-    let () = tester.run("overlay use --prefix spam.nu")?;
-    let () = tester.run(r#""export def foo [] { 'new' }" | save -f spam.nu"#)?;
-    let () = tester.run("overlay use --prefix spam.nu")?;
+    let () = tester.run("overlay use --prefix spam.ntz")?;
+    let () = tester.run(r#""export def foo [] { 'new' }" | save -f spam.ntz"#)?;
+    let () = tester.run("overlay use --prefix spam.ntz")?;
     tester.run("spam foo").expect_value_eq("new")?;
     tester
         .run("spam bar")
-        .expect_error_code_eq("nu::shell::external_command")
+        .expect_error_code_eq("ntz::shell::external_command")
 }
 
 // What you defined inside the overlay isn't the module's, so a reload leaves it alone.
@@ -1857,14 +1857,14 @@ fn overlay_reload_keeps_your_own_definitions(
     #[ignore] playground: Playground,
 ) -> Result {
     playground.file(
-        "spam.nu",
+        "spam.ntz",
         "export def foo [] { 'old' }; export def bar [] { 'bar' }",
     )?;
 
     let mut tester = test().cwd(playground.path());
-    let () = tester.run("overlay use spam.nu")?;
+    let () = tester.run("overlay use spam.ntz")?;
     let () = tester.run(definition)?;
-    let () = tester.run(r#""export def foo [] { 'new' }" | save -f spam.nu"#)?;
-    let () = tester.run("overlay use spam.nu")?;
+    let () = tester.run(r#""export def foo [] { 'new' }" | save -f spam.ntz"#)?;
+    let () = tester.run("overlay use spam.ntz")?;
     tester.run(call).expect_value_eq(expected)
 }

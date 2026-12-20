@@ -5,7 +5,7 @@ mod custom_values;
 mod date_zones;
 mod env;
 mod formats;
-mod nu_plugin_nu_example;
+mod ntz_plugin_ntz_example;
 mod register;
 mod registry_file;
 mod stream;

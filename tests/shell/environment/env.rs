@@ -1,4 +1,4 @@
-use nu_test_support::prelude::*;
+use ntz_test_support::prelude::*;
 use pretty_assertions::assert_eq;
 use rstest::rstest;
 
@@ -84,28 +84,28 @@ fn env_assignment_with_match() -> Result {
 fn mutate_env_file_pwd_env_var_fails() -> Result {
     test()
         .run("$env.FILE_PWD = 'foo'")
-        .expect_error_code_eq("nu::compile::automatic_env_var_set_manually")
+        .expect_error_code_eq("ntz::compile::automatic_env_var_set_manually")
 }
 
 #[test]
 fn load_env_file_pwd_env_var_fails() -> Result {
     test()
         .run("load-env { FILE_PWD : 'foo' }")
-        .expect_error_code_eq("nu::shell::automatic_env_var_set_manually")
+        .expect_error_code_eq("ntz::shell::automatic_env_var_set_manually")
 }
 
 #[test]
 fn load_env_pwd_env_var_fails() -> Result {
     test()
         .run("load-env { PWD : 'foo' }")
-        .expect_error_code_eq("nu::shell::automatic_env_var_set_manually")
+        .expect_error_code_eq("ntz::shell::automatic_env_var_set_manually")
 }
 
 #[test]
 fn automatic_env_assignment_is_case_insensitive() -> Result {
     test()
         .run("$env.PwD = 'bad'")
-        .expect_error_code_eq("nu::compile::automatic_env_var_set_manually")
+        .expect_error_code_eq("ntz::compile::automatic_env_var_set_manually")
 }
 
 #[rstest]
@@ -115,7 +115,7 @@ fn automatic_env_assignment_is_case_insensitive() -> Result {
 fn automatic_env_commands_are_case_insensitive(#[case] code: &str) -> Result {
     test()
         .run(code)
-        .expect_error_code_eq("nu::shell::automatic_env_var_set_manually")
+        .expect_error_code_eq("ntz::shell::automatic_env_var_set_manually")
 }
 
 #[rstest]
@@ -127,8 +127,8 @@ fn protected_env_names_are_checked_before_mutation(#[case] command: &str) -> Res
 }
 
 #[rstest]
-#[case::hide_env("hide-env CoNfIg", "nu::shell::cannot_hide_config_env_var")]
-#[case::load_env("load-env { CoNfIg: 'bad' }", "nu::shell::invalid_config")]
+#[case::hide_env("hide-env CoNfIg", "ntz::shell::cannot_hide_config_env_var")]
+#[case::load_env("load-env { CoNfIg: 'bad' }", "ntz::shell::invalid_config")]
 fn config_env_validation_errors(#[case] code: &str, #[case] error_code: &str) -> Result {
     test().run(code).expect_error_code_eq(error_code)
 }
@@ -200,7 +200,7 @@ fn passes_with_env_env_var_to_external_process() -> Result {
 fn hides_environment_from_child() -> Result {
     let result: CompleteResult = test()
         .env("TEST", 1)
-        .run(r#"nu -c 'hide-env TEST; nu -c "$env.TEST"' | complete"#)?;
+        .run(r#"ntz -c 'hide-env TEST; ntz -c "$env.TEST"' | complete"#)?;
 
     assert!(result.stdout.is_empty());
     assert!(result.stderr.contains("env_variable_not_found"));
@@ -210,61 +210,61 @@ fn hides_environment_from_child() -> Result {
 #[test]
 #[deps(NU)]
 fn has_file_pwd(playground: Playground) -> Result {
-    playground.file("spam.nu", "$env.FILE_PWD")?;
+    playground.file("spam.ntz", "$env.FILE_PWD")?;
 
     test()
         .cwd(playground.path())
-        .run("nu spam.nu | to text | str trim")
+        .run("ntz spam.ntz | to text | str trim")
         .expect_value_eq(playground.path().to_string_lossy())
 }
 
 #[test]
 #[deps(NU)]
 fn has_file_loc(playground: Playground) -> Result {
-    playground.file("spam.nu", "$env.CURRENT_FILE")?;
+    playground.file("spam.ntz", "$env.CURRENT_FILE")?;
 
     let actual: String = test()
         .cwd(playground.path())
-        .run("nu spam.nu | to text | str trim")?;
+        .run("ntz spam.ntz | to text | str trim")?;
 
-    assert!(actual.ends_with("spam.nu"));
+    assert!(actual.ends_with("spam.ntz"));
     Ok(())
 }
 
 // A file that loads another keeps its own `FILE_PWD` and `CURRENT_FILE` afterwards, and its
 // caller doesn't get them, even when the loaded file activates an overlay.
 #[rstest]
-#[case::use_("use mods/spam.nu")]
-#[case::export_use("export use mods/spam.nu")]
-#[case::overlay_use("overlay use mods/spam.nu")]
-#[case::overlay_use_then_hide("overlay use mods/spam.nu\noverlay hide spam")]
-#[case::source_env("source-env mods/spam.nu")]
-#[case::source_overlay_new("source mods/new_overlay.nu")]
-#[case::source_overlay_hide("overlay new foo\nsource mods/hide_foo.nu")]
-#[case::source_overlay_hide_then_use("overlay new foo\nsource mods/hide_foo.nu\noverlay use foo")]
+#[case::use_("use mods/spam.ntz")]
+#[case::export_use("export use mods/spam.ntz")]
+#[case::overlay_use("overlay use mods/spam.ntz")]
+#[case::overlay_use_then_hide("overlay use mods/spam.ntz\noverlay hide spam")]
+#[case::source_env("source-env mods/spam.ntz")]
+#[case::source_overlay_new("source mods/new_overlay.ntz")]
+#[case::source_overlay_hide("overlay new foo\nsource mods/hide_foo.ntz")]
+#[case::source_overlay_hide_then_use("overlay new foo\nsource mods/hide_foo.ntz\noverlay use foo")]
 fn file_vars_return_to_the_loading_file(
     #[case] load: &str,
     #[ignore] playground: Playground,
 ) -> Result {
     playground.file(
-        "scripts/mods/spam.nu",
+        "scripts/mods/spam.ntz",
         "export-env { $env.SEEN = $env.FILE_PWD }",
     )?;
-    playground.file("scripts/mods/new_overlay.nu", "overlay new foo")?;
-    playground.file("scripts/mods/hide_foo.nu", "overlay hide foo")?;
+    playground.file("scripts/mods/new_overlay.ntz", "overlay new foo")?;
+    playground.file("scripts/mods/hide_foo.ntz", "overlay hide foo")?;
     playground.file(
-        "scripts/outer.nu",
+        "scripts/outer.ntz",
         format!("{load}\n$env.OUTER = [$env.FILE_PWD $env.CURRENT_FILE]"),
     )?;
 
     // Join one component at a time: `playground.file` keeps the `/` in its returned path,
-    // while nu reports `CURRENT_FILE` with the platform separator.
+    // while ntz reports `CURRENT_FILE` with the platform separator.
     let scripts = playground.path().join("scripts");
     let mut tester = test().cwd(playground.path());
-    let () = tester.run("source scripts/outer.nu")?;
+    let () = tester.run("source scripts/outer.ntz")?;
     tester
         .run("$env.OUTER")
-        .expect_value_eq([scripts.clone(), scripts.join("outer.nu")])?;
+        .expect_value_eq([scripts.clone(), scripts.join("outer.ntz")])?;
     tester
         .run("[$env.FILE_PWD? $env.CURRENT_FILE?]")
         .expect_value_eq([(), ()])
@@ -281,11 +281,11 @@ fn hides_env_in_block() -> Result {
 
     test()
         .run(pipelines.join("; "))
-        .expect_error_code_eq("nu::shell::env_variable_not_found")?;
+        .expect_error_code_eq("ntz::shell::env_variable_not_found")?;
 
     test()
         .run_multiple(pipelines)
-        .expect_error_code_eq("nu::shell::env_variable_not_found")
+        .expect_error_code_eq("ntz::shell::env_variable_not_found")
 }
 
 #[rstest]
@@ -357,7 +357,7 @@ fn std_log_env_vars_are_not_overridden() -> Result {
         .env("NU_LOG_DATE_FORMAT", "%Y")
         .run(
             r#"
-                nu -n -c '
+                ntz -n -c '
                     use std/log
                     print -e $env.NU_LOG_FORMAT
                     print -e $env.NU_LOG_DATE_FORMAT
@@ -375,7 +375,7 @@ fn std_log_env_vars_are_not_overridden() -> Result {
 fn std_log_env_vars_have_defaults() -> Result {
     let result: CompleteResult = test().run(
         "
-                nu -n -c '
+                ntz -n -c '
                     use std/log
                     print -e $env.NU_LOG_FORMAT
                     print -e $env.NU_LOG_DATE_FORMAT
@@ -393,7 +393,7 @@ fn std_log_env_vars_have_defaults() -> Result {
 fn env_shlvl_commandstring_does_not_increment() -> Result {
     test()
         .env("SHLVL", 5)
-        .run("nu -c '$env.SHLVL | to text | str trim'")
+        .run("ntz -c '$env.SHLVL | to text | str trim'")
         .expect_value_eq("5")
 }
 
@@ -412,7 +412,7 @@ fn env_shlvl_commandstring_does_not_increment() -> Result {
 fn env_shlvl_in_repl() -> Result {
     let out: String = test()
         .env("SHLVL", 5)
-        .run(r#"nu --no-std-lib -n -e 'print $"SHLVL:($env.SHLVL)"; exit' | to text"#)?;
+        .run(r#"ntz --no-std-lib -n -e 'print $"SHLVL:($env.SHLVL)"; exit' | to text"#)?;
 
     assert!(out.trim_end().ends_with("SHLVL:6"));
     Ok(())
@@ -422,7 +422,7 @@ fn env_shlvl_in_repl() -> Result {
 #[deps(NU)]
 fn env_shlvl_in_exec_repl() -> Result {
     let out: String = test().env("SHLVL", 29).run(
-        r#"nu -c 'exec nu --no-std-lib -n -e `print $"SHLVL:($env.SHLVL)"; exit`' | to text"#,
+        r#"ntz -c 'exec ntz --no-std-lib -n -e `print $"SHLVL:($env.SHLVL)"; exit`' | to text"#,
     )?;
 
     assert!(out.trim_end().ends_with("SHLVL:30"));
@@ -433,7 +433,7 @@ fn env_shlvl_in_exec_repl() -> Result {
 #[deps(NU)]
 fn path_is_a_list_in_repl() -> Result {
     test()
-        .run("nu --no-std-lib -n -c `print $'path:($env.pATh | describe)'; exit`")
+        .run("ntz --no-std-lib -n -c `print $'path:($env.pATh | describe)'; exit`")
         .expect_value_eq("path:list<string>")
 }
 
@@ -441,18 +441,18 @@ fn path_is_a_list_in_repl() -> Result {
 #[deps(NU)]
 fn path_is_a_list() -> Result {
     test()
-        .run("nu -c '$env.path | describe' | to text | str trim")
+        .run("ntz -c '$env.path | describe' | to text | str trim")
         .expect_value_eq("list<string>")
 }
 
 #[test]
 #[deps(NU)]
 fn path_is_a_list_in_script(playground: Playground) -> Result {
-    playground.file("checkpath.nu", "$env.path | describe")?;
+    playground.file("checkpath.ntz", "$env.path | describe")?;
 
     test()
         .cwd(playground.path())
-        .run("nu checkpath.nu | to text | str trim")
+        .run("ntz checkpath.ntz | to text | str trim")
         .expect_value_eq("list<string>")
 }
 

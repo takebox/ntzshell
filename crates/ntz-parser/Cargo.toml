@@ -1,0 +1,36 @@
+[package]
+authors.workspace = true
+description = "Ntzshell's parser"
+repository = "https://github.com/takebox/ntzshell/tree/main/crates/ntz-parser"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+name = "ntz-parser"
+version.workspace = true
+exclude = ["/fuzz"]
+
+[lib]
+bench = false
+
+[lints]
+workspace = true
+
+[dependencies]
+ntz-engine.workspace = true
+ntz-path.workspace = true
+ntz-plugin-engine = { workspace = true, optional = true }
+ntz-protocol.workspace = true
+ntz-utils.workspace = true
+ntz-experimental.workspace = true
+
+jiff = { workspace = true }
+itertools = { workspace = true }
+log = { workspace = true }
+memchr = { workspace = true }
+rustc-hash = { workspace = true }
+
+[dev-dependencies]
+rstest = { workspace = true, default-features = false }
+
+[features]
+plugin = ["ntz-plugin-engine", "ntz-engine/plugin"]

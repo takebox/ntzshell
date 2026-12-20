@@ -4,8 +4,8 @@ These are benchmarks using [tango](https://github.com/bazhenov/tango), a benchma
 
 The easiest way to start is to run:
 
-```nushell
-use toolkit.nu
+```ntzshell
+use toolkit.ntz
 # To compare the current branch to main
 toolkit benchmark-compare
 # or to compare a target git-revision against a reference git-revision

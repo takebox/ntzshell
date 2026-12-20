@@ -1,7 +1,7 @@
 use miette::IntoDiagnostic;
-use nu_cli::NuCompleter;
-use nu_parser::{FlatShape, flatten_block, parse};
-use nu_protocol::{
+use ntz_cli::NuCompleter;
+use ntz_parser::{FlatShape, flatten_block, parse};
+use ntz_protocol::{
     DeclId, ShellError, Span, Value, VarId,
     engine::{EngineState, Stack, StateWorkingSet},
     report_shell_error,
@@ -83,7 +83,7 @@ pub fn check(
 ) -> Result<(), ShellError> {
     let cwd = std::env::current_dir().expect("Could not get current working directory.");
     engine_state.add_env_var("PWD".into(), Value::test_string(cwd.to_string_lossy()));
-    engine_state.generate_nu_constant();
+    engine_state.generate_ntz_constant();
 
     let mut working_set = StateWorkingSet::new(engine_state);
     let contents = std::fs::read(file_path).map_err(|err| {

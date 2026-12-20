@@ -1,13 +1,13 @@
 use itertools::Itertools;
-use nu_test_support::prelude::*;
+use ntz_test_support::prelude::*;
 use pretty_assertions::{assert_eq, assert_matches};
 use rstest::rstest;
 
-const NU_RUNNER: &str = "let commands = $in; nu -n -c $commands | complete";
+const NU_RUNNER: &str = "let commands = $in; ntz -n -c $commands | complete";
 
 #[test]
 #[deps(TESTBIN_CHOP, TESTBIN_COCOCO)]
-fn takes_rows_of_nu_value_strings_and_pipes_it_to_stdin_of_external() -> Result {
+fn takes_rows_of_ntz_value_strings_and_pipes_it_to_stdin_of_external() -> Result {
     let code = r###"
         [
             [name rusty_luck origin];
@@ -28,7 +28,7 @@ fn takes_rows_of_nu_value_strings_and_pipes_it_to_stdin_of_external() -> Result 
 #[test]
 fn treats_dot_dot_as_path_not_range(playground: Playground) -> Result {
     playground.file(
-        "nu_times.csv",
+        "ntz_times.csv",
         indoc::indoc! {"
         name,rusty_luck,origin
         Jason,1,Canada
@@ -38,7 +38,7 @@ fn treats_dot_dot_as_path_not_range(playground: Playground) -> Result {
     let code = "
         mkdir temp
         cd temp
-        let name = (open ../nu_times.csv).name.0
+        let name = (open ../ntz_times.csv).name.0
         cd ..
         rm temp
         $name
@@ -76,7 +76,7 @@ fn for_loop() -> Result {
 #[deps(TESTBIN_CHOP)]
 fn subexpression_handles_dot(playground: Playground) -> Result {
     playground.file(
-        "nu_times.csv",
+        "ntz_times.csv",
         indoc::indoc! {"
         name,rusty_luck,origin
         Jason,1,Canada
@@ -87,7 +87,7 @@ fn subexpression_handles_dot(playground: Playground) -> Result {
     )?;
 
     let code = "
-        echo (open nu_times.csv)
+        echo (open ntz_times.csv)
         | get name
         | each { |it| chop $it }
         | get 3
@@ -242,7 +242,7 @@ fn let_variable() -> Result {
 fn let_doesnt_leak() -> Result {
     test()
         .run("do { let x = 5 }; echo $x")
-        .expect_error_code_eq("nu::parser::variable_not_found")
+        .expect_error_code_eq("ntz::parser::variable_not_found")
 }
 
 #[test]
@@ -306,7 +306,7 @@ fn unlet_env_variable() -> Result {
 fn unlet_nonexistent_variable() -> Result {
     test()
         .run("hide-env NONEXISTENT_VARIABLE")
-        .expect_error_code_eq("nu::shell::env_variable_not_found")
+        .expect_error_code_eq("ntz::shell::env_variable_not_found")
 }
 
 #[test]
@@ -477,7 +477,7 @@ fn proper_shadow_load_env_aliases() -> Result {
 #[test]
 #[deps(NU)]
 fn load_env_can_hide_var_envs() -> Result {
-    let runner = "let commands = $in; nu -n -c $commands | complete";
+    let runner = "let commands = $in; ntz -n -c $commands | complete";
     let code = r#"
         $env.DEBUG = "1"
         echo $env.DEBUG
@@ -529,7 +529,7 @@ fn proper_shadow_let_aliases() -> Result {
 fn block_params_override() -> Result {
     test()
         .run("[1, 2, 3] | each { |a| echo $it }")
-        .expect_error_code_eq("nu::parser::variable_not_found")
+        .expect_error_code_eq("ntz::parser::variable_not_found")
 }
 
 #[test]
@@ -614,8 +614,8 @@ fn argument_subexpression_reports_errors() -> Result {
 #[deps(TESTBIN_CHOP)]
 fn can_process_one_row_from_internal_and_pipes_it_to_stdin_of_external() -> Result {
     test()
-        .run(r#""nushelll" | chop"#)
-        .expect_value_eq("nushell")
+        .run(r#""ntzshelll" | chop"#)
+        .expect_value_eq("ntzshell")
 }
 
 #[test]
@@ -629,7 +629,7 @@ fn bad_operator() -> Result {
 fn index_out_of_bounds() -> Result {
     test()
         .run("let foo = [1, 2, 3]; echo $foo.5")
-        .expect_error_code_eq("nu::shell::access_beyond_end")
+        .expect_error_code_eq("ntz::shell::access_beyond_end")
 }
 
 #[test]
@@ -764,7 +764,7 @@ fn filesize_math(#[case] code: &str, #[case] filesize: u32) -> Result {
 fn cannot_divide_by_filesize() -> Result {
     test()
         .run("100 / 10kB")
-        .expect_error_code_eq("nu::parser::operator_incompatible_types")
+        .expect_error_code_eq("ntz::parser::operator_incompatible_types")
 }
 
 #[test]
@@ -898,7 +898,7 @@ fn hide_alias_hides_alias() -> Result {
 }
 
 mod parse {
-    use nu_test_support::prelude::*;
+    use ntz_test_support::prelude::*;
     use pretty_assertions::assert_matches;
 
     /*
@@ -941,12 +941,12 @@ mod parse {
     fn ensure_backticks_are_bareword_command() -> Result {
         test()
             .run("`8abc123`")
-            .expect_error_code_eq("nu::shell::external_command")
+            .expect_error_code_eq("ntz::shell::external_command")
     }
 }
 
 mod tilde_expansion {
-    use nu_test_support::prelude::*;
+    use ntz_test_support::prelude::*;
 
     #[test]
     #[should_panic]
@@ -963,7 +963,7 @@ mod tilde_expansion {
 }
 
 mod variable_scoping {
-    use nu_test_support::prelude::*;
+    use ntz_test_support::prelude::*;
     use rstest::rstest;
 
     #[rustfmt::skip]

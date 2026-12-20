@@ -1,17 +1,17 @@
 //! Lexing with bracket tables ([`StateWorkingSet::lex_once`]) must not change what the parser
 //! produces.
 //!
-//! Every `.nu` file of the standard library, the default config files and the toolkit is parsed
+//! Every `.ntz` file of the standard library, the default config files and the toolkit is parsed
 //! twice in the shell's engine, with [`StateWorkingSet::lex_once`] off and on, and everything
 //! the parse produced is compared. The lexer itself is compared on hand-written inputs and
-//! variants of them by the tests in `crates/nu-parser/src/lex_once.rs`.
+//! variants of them by the tests in `crates/ntz-parser/src/lex_once.rs`.
 
-use nu_parser::{FlatShape, flatten_block};
-use nu_protocol::{DeclId, Span, VarId, ast::Block, engine::StateWorkingSet};
-use nu_test_support::{prelude::*, tester::parse_file};
+use ntz_parser::{FlatShape, flatten_block};
+use ntz_protocol::{DeclId, Span, VarId, ast::Block, engine::StateWorkingSet};
+use ntz_test_support::{prelude::*, tester::parse_file};
 
 /// The smallest file that gets a bracket table (`BRACKET_TABLE_LEN` in
-/// `crates/nu-parser/src/lex_once.rs`). Smaller inputs are padded to it with trailing spaces,
+/// `crates/ntz-parser/src/lex_once.rs`). Smaller inputs are padded to it with trailing spaces,
 /// which lex the same with and without tables.
 const MIN_TABLE_LEN: usize = 1024;
 
@@ -97,28 +97,28 @@ fn lex_once_parses_like_scanning() -> Result {
     let engine_state = test().engine_state;
     let mut files = vec![];
     for dir in [
-        "crates/nu-std/std",
-        "crates/nu-config/default_files",
+        "crates/ntz-std/std",
+        "crates/ntz-config/default_files",
         "toolkit",
     ] {
-        let mut found = nu_glob::glob_with_parent(
-            "**/*.nu",
-            nu_glob::MatchOptions::default(),
+        let mut found = ntz_glob::glob_with_parent(
+            "**/*.ntz",
+            ntz_glob::MatchOptions::default(),
             &WORKSPACE_ROOT.join(dir),
-            nu_glob::Uninterruptible,
+            ntz_glob::Uninterruptible,
         )
         .expect("valid glob pattern")
-        .map(|entry| entry.map_err(nu_glob::GlobError::into_error))
+        .map(|entry| entry.map_err(ntz_glob::GlobError::into_error))
         .collect::<std::io::Result<Vec<_>>>()?;
         found.retain(|path| !path.is_dir());
         found.sort();
-        assert!(!found.is_empty(), "no .nu files under {dir}");
+        assert!(!found.is_empty(), "no .ntz files under {dir}");
         files.extend(found);
     }
 
     for path in files {
         // Every input is at least as large as the smallest file that gets a bracket table, so the
-        // parse with `lex_once` on records and uses one (a unit test of `lex_file` in nu-parser
+        // parse with `lex_once` on records and uses one (a unit test of `lex_file` in ntz-parser
         // checks that it does).
         let mut source = std::fs::read(&path).expect("file is readable");
         if source.len() < MIN_TABLE_LEN {

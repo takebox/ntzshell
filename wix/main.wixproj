@@ -1,10 +1,10 @@
 <Project Sdk="WixToolset.Sdk/6.0.0">
   <PropertyGroup>
     <OutputType>Package</OutputType>
-    <OutputName>nu-$(Platform)</OutputName>
+    <OutputName>ntz-$(Platform)</OutputName>
     <UpgradeCode>82D756D2-19FA-4F09-B10F-64942E89F364</UpgradeCode>
     <DefineConstants>
-      SourceDir=$(MSBuildProjectDirectory)\nu;
+      SourceDir=$(MSBuildProjectDirectory)\ntz;
     </DefineConstants>
     <SuppressValidation>true</SuppressValidation>
     <SuppressIces>ICE80</SuppressIces>
@@ -27,7 +27,7 @@
 
   <ItemGroup>
     <BindPath Include="." />
-    <Content Include="nu.ico" />
+    <Content Include="ntz.ico" />
     <Content Include="README.txt" />
     <Content Include="License.rtf" />
     <Content Include="windows-terminal-profile.json" />

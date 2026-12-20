@@ -1,21 +1,21 @@
-//! Config path resolution and `$nu.*` path fields.
+//! Config path resolution and `$ntz.*` path fields.
 //!
 //! # Layers under test
 //!
 //! 1. **Pure history helpers** — [`HistoryConfig::file_path`] with an explicit
 //!    `config_home` (no process spawn).
-//! 2. **In-process engine** — [`NuTester`] with injected [`NushellConfigDirs`]
-//!    to verify `$nu` reflects resolved dirs (no `nu` binary).
-//! 3. **CLI / env subprocess** — real `nu` binary via playground / process when
+//! 2. **In-process engine** — [`NuTester`] with injected [`NtzshellConfigDirs`]
+//!    to verify `$ntz` reflects resolved dirs (no `ntz` binary).
+//! 3. **CLI / env subprocess** — real `ntz` binary via playground / process when
 //!    startup path resolution or CLI flags must be exercised.
 //!
 //! Prefer (1) and (2). Use (3) only for end-to-end startup behavior.
 
-use nu_config::{
-    CliOverrides, ConfigPath, ConfigWarning, NushellConfigDirs, SystemEnv, resolve_paths,
+use ntz_config::{
+    CliOverrides, ConfigPath, ConfigWarning, NtzshellConfigDirs, SystemEnv, resolve_paths,
 };
-use nu_protocol::{Config, HistoryConfig, HistoryFileFormat, HistoryPath};
-use nu_test_support::prelude::*;
+use ntz_protocol::{Config, HistoryConfig, HistoryFileFormat, HistoryPath};
+use ntz_test_support::prelude::*;
 use pretty_assertions::assert_eq;
 use std::fs;
 use std::path::PathBuf;
@@ -120,17 +120,17 @@ fn history_uses_injected_config_home_not_env() {
     );
 }
 
-// ─── 2. In-process $nu path tests (NuTester) ──────────────────────────────
+// ─── 2. In-process $ntz path tests (NuTester) ──────────────────────────────
 
 #[test]
-fn nu_constant_reflects_resolved_config_dirs(playground: Playground) -> Result {
-    let home = playground.path().join("nu-test-cfg-home");
+fn ntz_constant_reflects_resolved_config_dirs(playground: Playground) -> Result {
+    let home = playground.path().join("ntz-test-cfg-home");
     fs::create_dir_all(&home)?;
 
-    let dirs = NushellConfigDirs {
+    let dirs = NtzshellConfigDirs {
         config_home: home.clone(),
-        config_file: ConfigPath::Default(home.join("config.nu")),
-        env_file: ConfigPath::Default(home.join("env.nu")),
+        config_file: ConfigPath::Default(home.join("config.ntz")),
+        env_file: ConfigPath::Default(home.join("env.ntz")),
         data_home: home.join("data"),
         cache_home: home.join("cache"),
         home_dir: home.clone(),
@@ -147,27 +147,27 @@ fn nu_constant_reflects_resolved_config_dirs(playground: Playground) -> Result {
         tester.engine_state.plugin_path =
             Some(tester.engine_state.config_dirs.plugin_file.to_path_buf());
     }
-    tester.engine_state.generate_nu_constant();
+    tester.engine_state.generate_ntz_constant();
 
-    let default_dir: String = tester.run("$nu.default-config-dir")?;
+    let default_dir: String = tester.run("$ntz.default-config-dir")?;
     assert!(
-        default_dir.contains("nu-test-cfg-home") || default_dir.ends_with("nu-test-cfg-home"),
+        default_dir.contains("ntz-test-cfg-home") || default_dir.ends_with("ntz-test-cfg-home"),
         "default-config-dir={default_dir}"
     );
 
-    let config_path: String = tester.run("$nu.config-path")?;
+    let config_path: String = tester.run("$ntz.config-path")?;
     assert!(
-        config_path.ends_with("config.nu") || config_path.contains("config.nu"),
+        config_path.ends_with("config.ntz") || config_path.contains("config.ntz"),
         "config-path={config_path}"
     );
 
-    let env_path: String = tester.run("$nu.env-path")?;
+    let env_path: String = tester.run("$ntz.env-path")?;
     assert!(
-        env_path.ends_with("env.nu") || env_path.contains("env.nu"),
+        env_path.ends_with("env.ntz") || env_path.contains("env.ntz"),
         "env-path={env_path}"
     );
 
-    let history_path: String = tester.run("$nu.history-path")?;
+    let history_path: String = tester.run("$ntz.history-path")?;
     assert!(
         history_path.contains("history"),
         "history-path={history_path}"
@@ -177,16 +177,16 @@ fn nu_constant_reflects_resolved_config_dirs(playground: Playground) -> Result {
 }
 
 #[test]
-fn nu_constant_config_file_override(playground: Playground) -> Result {
-    let home = playground.path().join("nu-test-cfg-override-home");
-    let custom = playground.path().join("nu-test-custom-config.nu");
+fn ntz_constant_config_file_override(playground: Playground) -> Result {
+    let home = playground.path().join("ntz-test-cfg-override-home");
+    let custom = playground.path().join("ntz-test-custom-config.ntz");
     fs::create_dir_all(&home)?;
-    // File need not exist for $nu path reporting (canonicalize falls back).
+    // File need not exist for $ntz path reporting (canonicalize falls back).
 
-    let dirs = NushellConfigDirs {
+    let dirs = NtzshellConfigDirs {
         config_home: home.clone(),
         config_file: ConfigPath::Override(custom.clone()),
-        env_file: ConfigPath::Default(home.join("env.nu")),
+        env_file: ConfigPath::Default(home.join("env.ntz")),
         data_home: home.join("data"),
         cache_home: home.join("cache"),
         home_dir: home,
@@ -203,24 +203,24 @@ fn nu_constant_config_file_override(playground: Playground) -> Result {
         tester.engine_state.plugin_path =
             Some(tester.engine_state.config_dirs.plugin_file.to_path_buf());
     }
-    tester.engine_state.generate_nu_constant();
-    let config_path: String = tester.run("$nu.config-path")?;
+    tester.engine_state.generate_ntz_constant();
+    let config_path: String = tester.run("$ntz.config-path")?;
     assert!(
-        config_path.contains("nu-test-custom-config.nu"),
+        config_path.contains("ntz-test-custom-config.ntz"),
         "config-path={config_path}"
     );
     Ok(())
 }
 
 #[test]
-fn nu_constant_history_follows_config_home(playground: Playground) -> Result {
-    let home = playground.path().join("nu-hist-config-home");
+fn ntz_constant_history_follows_config_home(playground: Playground) -> Result {
+    let home = playground.path().join("ntz-hist-config-home");
     fs::create_dir_all(&home)?;
 
-    let dirs = NushellConfigDirs {
+    let dirs = NtzshellConfigDirs {
         config_home: home.clone(),
-        config_file: ConfigPath::Default(home.join("config.nu")),
-        env_file: ConfigPath::Default(home.join("env.nu")),
+        config_file: ConfigPath::Default(home.join("config.ntz")),
+        env_file: ConfigPath::Default(home.join("env.ntz")),
         data_home: home.join("data"),
         cache_home: home.join("cache"),
         home_dir: home.clone(),
@@ -237,10 +237,10 @@ fn nu_constant_history_follows_config_home(playground: Playground) -> Result {
         tester.engine_state.plugin_path =
             Some(tester.engine_state.config_dirs.plugin_file.to_path_buf());
     }
-    tester.engine_state.generate_nu_constant();
-    let history_path: String = tester.run("$nu.history-path")?;
+    tester.engine_state.generate_ntz_constant();
+    let history_path: String = tester.run("$ntz.history-path")?;
     assert!(
-        history_path.contains("nu-hist-config-home") && history_path.contains("history"),
+        history_path.contains("ntz-hist-config-home") && history_path.contains("history"),
         "history-path={history_path}"
     );
     Ok(())
@@ -259,38 +259,38 @@ fn test_default_config_path() -> Result {
         tester.engine_state.plugin_path =
             Some(tester.engine_state.config_dirs.plugin_file.to_path_buf());
     }
-    tester.engine_state.generate_nu_constant();
+    tester.engine_state.generate_ntz_constant();
 
-    // This test reads the real home directory. `$nu` reports each path canonicalized
+    // This test reads the real home directory. `$ntz` reports each path canonicalized
     // when it exists and as given otherwise, so a symlinked config (home-manager, a
     // dotfiles repo) shows up as its target rather than the path it was resolved at.
     let canonical =
-        |path: PathBuf| nu_path::canonicalize_with(&path, WORKSPACE_ROOT.as_path()).unwrap_or(path);
+        |path: PathBuf| ntz_path::canonicalize_with(&path, WORKSPACE_ROOT.as_path()).unwrap_or(path);
 
     tester
-        .run("$nu.default-config-dir")
+        .run("$ntz.default-config-dir")
         .expect_value_eq(canonical(dirs.config_home.clone()))?;
 
     tester
-        .run("$nu.config-path")
+        .run("$ntz.config-path")
         .expect_value_eq(canonical(dirs.config_file.to_path_buf()))?;
 
     tester
-        .run("$nu.env-path")
+        .run("$ntz.env-path")
         .expect_value_eq(canonical(dirs.env_file.to_path_buf()))?;
 
     tester
-        .run("$nu.history-path")
+        .run("$ntz.history-path")
         .expect_value_eq(canonical(dirs.config_home.join("history.txt")))?;
 
     tester
-        .run("$nu.loginshell-path")
-        .expect_value_eq(canonical(dirs.config_home.join("login.nu")))?;
+        .run("$ntz.loginshell-path")
+        .expect_value_eq(canonical(dirs.config_home.join("login.ntz")))?;
 
     #[cfg(feature = "plugin")]
     {
         tester
-            .run("$nu.plugin-path")
+            .run("$ntz.plugin-path")
             .expect_value_eq(canonical(dirs.plugin_file.to_path_buf()))?;
     }
 
@@ -299,14 +299,14 @@ fn test_default_config_path() -> Result {
 
 #[test]
 fn test_alternate_config_path() -> Result {
-    let config_file = "crates/nu-config/default_files/scaffold_config.nu";
-    let env_file = "crates/nu-config/default_files/scaffold_env.nu";
+    let config_file = "crates/ntz-config/default_files/scaffold_config.ntz";
+    let env_file = "crates/ntz-config/default_files/scaffold_env.ntz";
     let cwd = WORKSPACE_ROOT.as_path();
 
-    let config_path = nu_path::canonicalize_with(config_file, cwd)?;
-    let env_path = nu_path::canonicalize_with(env_file, cwd)?;
+    let config_path = ntz_path::canonicalize_with(config_file, cwd)?;
+    let env_path = ntz_path::canonicalize_with(env_file, cwd)?;
 
-    let dirs = NushellConfigDirs {
+    let dirs = NtzshellConfigDirs {
         config_home: cwd.join("test-home"),
         config_file: ConfigPath::Override(config_path.clone()),
         env_file: ConfigPath::Override(env_path.clone()),
@@ -326,20 +326,20 @@ fn test_alternate_config_path() -> Result {
         tester.engine_state.plugin_path =
             Some(tester.engine_state.config_dirs.plugin_file.to_path_buf());
     }
-    tester.engine_state.generate_nu_constant();
-    tester.run("$nu.config-path").expect_value_eq(config_path)?;
+    tester.engine_state.generate_ntz_constant();
+    tester.run("$ntz.config-path").expect_value_eq(config_path)?;
 
-    tester.run("$nu.env-path").expect_value_eq(env_path)?;
+    tester.run("$ntz.env-path").expect_value_eq(env_path)?;
 
     Ok(())
 }
 
 #[test]
-fn nu_home_dir_is_an_error_without_home() -> Result {
+fn ntz_home_dir_is_an_error_without_home() -> Result {
     let mut tester = test();
     tester.engine_state.config_dirs.home_dir = PathBuf::new();
-    tester.engine_state.generate_nu_constant();
-    let err = tester.run("$nu.home-dir").expect_shell_error()?;
+    tester.engine_state.generate_ntz_constant();
+    let err = tester.run("$ntz.home-dir").expect_shell_error()?;
     assert!(err.to_string().contains("home-dir"), "{err}");
 
     Ok(())
@@ -347,14 +347,14 @@ fn nu_home_dir_is_an_error_without_home() -> Result {
 
 #[test]
 fn use_last_config_path() -> Result {
-    let config_file = "crates/nu-config/default_files/scaffold_config.nu";
-    let env_file = "crates/nu-config/default_files/scaffold_env.nu";
+    let config_file = "crates/ntz-config/default_files/scaffold_config.ntz";
+    let env_file = "crates/ntz-config/default_files/scaffold_env.ntz";
     let cwd = WORKSPACE_ROOT.as_path();
 
-    let config_path = nu_path::canonicalize_with(config_file, cwd)?;
-    let env_path = nu_path::canonicalize_with(env_file, cwd)?;
+    let config_path = ntz_path::canonicalize_with(config_file, cwd)?;
+    let env_path = ntz_path::canonicalize_with(env_file, cwd)?;
 
-    let dirs = NushellConfigDirs {
+    let dirs = NtzshellConfigDirs {
         config_home: cwd.join("test-home"),
         config_file: ConfigPath::Override(config_path.clone()),
         env_file: ConfigPath::Override(env_path.clone()),
@@ -374,10 +374,10 @@ fn use_last_config_path() -> Result {
         tester.engine_state.plugin_path =
             Some(tester.engine_state.config_dirs.plugin_file.to_path_buf());
     }
-    tester.engine_state.generate_nu_constant();
-    tester.run("$nu.config-path").expect_value_eq(config_path)?;
+    tester.engine_state.generate_ntz_constant();
+    tester.run("$ntz.config-path").expect_value_eq(config_path)?;
 
-    tester.run("$nu.env-path").expect_value_eq(env_path)?;
+    tester.run("$ntz.env-path").expect_value_eq(env_path)?;
 
     Ok(())
 }
@@ -390,10 +390,10 @@ fn test_xdg_config_empty() -> Result {
 
     let mut tester = test();
     tester.engine_state.config_dirs = dirs.clone();
-    tester.engine_state.generate_nu_constant();
+    tester.engine_state.generate_ntz_constant();
 
     tester
-        .run("$nu.default-config-dir")
+        .run("$ntz.default-config-dir")
         .expect_value_eq(dirs.config_home)?;
     Ok(())
 }
@@ -414,9 +414,9 @@ fn test_xdg_config_bad() -> Result {
 
     let mut tester = test();
     tester.engine_state.config_dirs = dirs.clone();
-    tester.engine_state.generate_nu_constant();
+    tester.engine_state.generate_ntz_constant();
     tester
-        .run("$nu.default-config-dir")
+        .run("$ntz.default-config-dir")
         .expect_value_eq(dirs.config_home)?;
 
     #[cfg(not(windows))]
@@ -424,7 +424,7 @@ fn test_xdg_config_bad() -> Result {
         let result: CompleteResult = test()
             .env("XDG_CONFIG_HOME", xdg_config_home)
             .inherit_env_if_set("HOME")
-            .run("nu -i -c 'echo $nu.is-interactive' | complete")?;
+            .run("ntz -i -c 'echo $ntz.is-interactive' | complete")?;
         assert_contains("xdg_config_home_invalid", result.stderr);
     }
 
@@ -445,7 +445,7 @@ fn test_xdg_config_symlink(playground: Playground) -> Result {
             playground.path().join(config_link).display().to_string(),
         )
         .inherit_env_if_set("HOME")
-        .run("nu -i -c 'echo $nu.is-interactive' | complete")?;
+        .run("ntz -i -c 'echo $ntz.is-interactive' | complete")?;
     assert_contains_not("xdg_config_home_invalid", result.stderr);
     Ok(())
 }
@@ -454,7 +454,7 @@ fn test_xdg_config_symlink(playground: Playground) -> Result {
 #[deps(NU)]
 fn no_config_does_not_load_env_files() -> Result {
     let result: CompleteResult = test()
-        .run(r#"nu -n -c "view files | where filename =~ 'env\\.nu$' | length" | complete"#)?;
+        .run(r#"ntz -n -c "view files | where filename =~ 'env\\.ntz$' | length" | complete"#)?;
     assert_eq!(result.exit_code, 0);
     assert_eq!(result.stdout.trim(), "0");
     assert_eq!(result.stderr, "");
@@ -465,7 +465,7 @@ fn no_config_does_not_load_env_files() -> Result {
 #[deps(NU)]
 fn no_config_does_not_load_config_files() -> Result {
     let result: CompleteResult = test()
-        .run(r#"nu -n -c "view files | where filename =~ 'config\\.nu$' | length" | complete"#)?;
+        .run(r#"ntz -n -c "view files | where filename =~ 'config\\.ntz$' | length" | complete"#)?;
     assert_eq!(result.exit_code, 0);
     assert_eq!(result.stdout.trim(), "0");
     assert_eq!(result.stderr, "");
@@ -476,7 +476,7 @@ fn no_config_does_not_load_config_files() -> Result {
 #[deps(NU)]
 fn commandstring_does_not_load_config_files() -> Result {
     let result: CompleteResult = test()
-        .run(r#"nu -c "view files | where filename =~ 'config\\.nu$' | length" | complete"#)?;
+        .run(r#"ntz -c "view files | where filename =~ 'config\\.ntz$' | length" | complete"#)?;
     assert_eq!(result.exit_code, 0);
     assert_eq!(result.stdout.trim(), "0");
     assert_eq!(result.stderr, "");
@@ -487,7 +487,7 @@ fn commandstring_does_not_load_config_files() -> Result {
 #[deps(NU)]
 fn commandstring_does_not_load_user_env() -> Result {
     let result: CompleteResult = test()
-        .run(r#"nu -c "view files | where filename =~ '[^_]env\\.nu$' | length" | complete"#)?;
+        .run(r#"ntz -c "view files | where filename =~ '[^_]env\\.ntz$' | length" | complete"#)?;
     assert_eq!(result.exit_code, 0);
     assert_eq!(result.stdout.trim(), "0");
     assert_eq!(result.stderr, "");
@@ -498,7 +498,7 @@ fn commandstring_does_not_load_user_env() -> Result {
 #[deps(NU)]
 fn commandstring_loads_default_env() -> Result {
     let result: CompleteResult = test()
-        .run(r#"nu -c "view files | where filename =~ 'default_env\\.nu$' | length" | complete"#)?;
+        .run(r#"ntz -c "view files | where filename =~ 'default_env\\.ntz$' | length" | complete"#)?;
     assert_eq!(result.exit_code, 0);
     assert_eq!(result.stdout.trim(), "1");
     assert_eq!(result.stderr, "");
@@ -509,7 +509,7 @@ fn commandstring_loads_default_env() -> Result {
 #[deps(NU)]
 fn commandstring_loads_default_prompts() -> Result {
     let result: CompleteResult = test().run(
-        r#"nu -c "[$env.config.prompt.left $env.config.prompt.right] | each { describe } | str join ' '" | complete"#,
+        r#"ntz -c "[$env.config.prompt.left $env.config.prompt.right] | each { describe } | str join ' '" | complete"#,
     )?;
     assert_eq!(result.exit_code, 0);
     assert_eq!(result.stdout.trim(), "closure closure");
@@ -522,7 +522,7 @@ fn commandstring_loads_default_prompts() -> Result {
 #[deps(NU)]
 fn default_prompt_source_is_viewable() -> Result {
     let result: CompleteResult = test().run(
-        r#"nu -c "view source $env.config.prompt.left | str contains 'path relative-to'" | complete"#,
+        r#"ntz -c "view source $env.config.prompt.left | str contains 'path relative-to'" | complete"#,
     )?;
     assert_eq!(result.exit_code, 0);
     assert_eq!(result.stdout.trim(), "true");
@@ -534,7 +534,7 @@ fn default_prompt_source_is_viewable() -> Result {
 #[deps(NU)]
 fn no_config_file_skips_default_prompts() -> Result {
     let result: CompleteResult =
-        test().run(r#"nu -n -c "$env.config.prompt.left | describe" | complete"#)?;
+        test().run(r#"ntz -n -c "$env.config.prompt.left | describe" | complete"#)?;
     assert_eq!(result.exit_code, 0);
     assert_eq!(result.stdout.trim(), "nothing");
     assert_eq!(result.stderr, "");
@@ -548,7 +548,7 @@ fn no_config_file_skips_default_prompts() -> Result {
 #[deps(NU)]
 fn config_default_has_the_default_prompts() -> Result {
     let result: CompleteResult = test().run(
-        r#"nu -c "$env.config.prompt.left = 'mine'; $env.config.prompt = (config default).prompt; [$env.config.prompt.left $env.config.prompt.right] | each { describe } | str join ' '" | complete"#,
+        r#"ntz -c "$env.config.prompt.left = 'mine'; $env.config.prompt = (config default).prompt; [$env.config.prompt.left $env.config.prompt.right] | each { describe } | str join ' '" | complete"#,
     )?;
     assert_eq!(result.exit_code, 0);
     assert_eq!(result.stdout.trim(), "closure closure");
@@ -560,7 +560,7 @@ fn config_default_has_the_default_prompts() -> Result {
 #[deps(NU)]
 fn config_default_has_no_prompts_without_config_files() -> Result {
     let result: CompleteResult =
-        test().run(r#"nu -n -c "(config default).prompt.left | describe" | complete"#)?;
+        test().run(r#"ntz -n -c "(config default).prompt.left | describe" | complete"#)?;
     assert_eq!(result.exit_code, 0);
     assert_eq!(result.stdout.trim(), "nothing");
     assert_eq!(result.stderr, "");
@@ -571,7 +571,7 @@ fn config_default_has_no_prompts_without_config_files() -> Result {
 #[deps(NU)]
 fn commandstring_populates_config_record() -> Result {
     let result: CompleteResult =
-        test().run("nu --no-std-lib -n -c '$env.config.show_banner' | complete")?;
+        test().run("ntz --no-std-lib -n -c '$env.config.show_banner' | complete")?;
     assert_eq!(result.exit_code, 0);
     assert_eq!(result.stdout.trim(), "true");
     assert_eq!(result.stderr, "");
@@ -580,13 +580,13 @@ fn commandstring_populates_config_record() -> Result {
 
 #[test]
 fn history_path_disabled_null(playground: Playground) -> Result {
-    let home = playground.path().join("nu-history-null-home");
+    let home = playground.path().join("ntz-history-null-home");
     fs::create_dir_all(&home)?;
 
-    let dirs = NushellConfigDirs {
+    let dirs = NtzshellConfigDirs {
         config_home: home.clone(),
-        config_file: ConfigPath::Default(home.join("config.nu")),
-        env_file: ConfigPath::Default(home.join("env.nu")),
+        config_file: ConfigPath::Default(home.join("config.ntz")),
+        env_file: ConfigPath::Default(home.join("env.ntz")),
         data_home: home.join("data"),
         cache_home: home.join("cache"),
         home_dir: home.clone(),
@@ -603,7 +603,7 @@ fn history_path_disabled_null(playground: Playground) -> Result {
         tester.engine_state.plugin_path =
             Some(tester.engine_state.config_dirs.plugin_file.to_path_buf());
     }
-    tester.engine_state.generate_nu_constant();
+    tester.engine_state.generate_ntz_constant();
     tester.engine_state.set_config(Config {
         history: HistoryConfig {
             path: HistoryPath::Disabled,
@@ -611,23 +611,23 @@ fn history_path_disabled_null(playground: Playground) -> Result {
         },
         ..Default::default()
     });
-    tester.engine_state.generate_nu_constant();
+    tester.engine_state.generate_ntz_constant();
 
-    tester.run("$nu.history-path").expect_value_eq("")?;
+    tester.run("$ntz.history-path").expect_value_eq("")?;
 
     Ok(())
 }
 
 #[test]
 fn history_path_custom_string(playground: Playground) -> Result {
-    let home = playground.path().join("nu-history-custom-home");
+    let home = playground.path().join("ntz-history-custom-home");
     fs::create_dir_all(&home)?;
     let custom_file = home.join("my_history.txt");
 
-    let dirs = NushellConfigDirs {
+    let dirs = NtzshellConfigDirs {
         config_home: home.clone(),
-        config_file: ConfigPath::Default(home.join("config.nu")),
-        env_file: ConfigPath::Default(home.join("env.nu")),
+        config_file: ConfigPath::Default(home.join("config.ntz")),
+        env_file: ConfigPath::Default(home.join("env.ntz")),
         data_home: home.join("data"),
         cache_home: home.join("cache"),
         home_dir: home.clone(),
@@ -644,7 +644,7 @@ fn history_path_custom_string(playground: Playground) -> Result {
         tester.engine_state.plugin_path =
             Some(tester.engine_state.config_dirs.plugin_file.to_path_buf());
     }
-    tester.engine_state.generate_nu_constant();
+    tester.engine_state.generate_ntz_constant();
     tester.engine_state.set_config(Config {
         history: HistoryConfig {
             path: HistoryPath::Custom(custom_file.clone()),
@@ -652,10 +652,10 @@ fn history_path_custom_string(playground: Playground) -> Result {
         },
         ..Default::default()
     });
-    tester.engine_state.generate_nu_constant();
+    tester.engine_state.generate_ntz_constant();
 
     tester
-        .run("$nu.history-path")
+        .run("$ntz.history-path")
         .expect_value_eq(custom_file)?;
 
     Ok(())
@@ -665,7 +665,7 @@ fn history_path_custom_string(playground: Playground) -> Result {
 #[deps(NU)]
 fn history_path_default_shows_in_config() -> Result {
     let result: CompleteResult =
-        test().run("nu --no-std-lib -n -c '$env.config.history.path' | complete")?;
+        test().run("ntz --no-std-lib -n -c '$env.config.history.path' | complete")?;
     assert_eq!(result.exit_code, 0);
     assert_eq!(result.stdout.trim(), "");
     assert_eq!(result.stderr, "");
@@ -677,10 +677,10 @@ fn config_home_cli_affects_default_config_dir(playground: Playground) -> Result 
     let alt_home = playground.path().join("alt-config-home");
     std::fs::create_dir_all(&alt_home)?;
 
-    let dirs = NushellConfigDirs {
+    let dirs = NtzshellConfigDirs {
         config_home: alt_home.clone(),
-        config_file: ConfigPath::Default(alt_home.join("config.nu")),
-        env_file: ConfigPath::Default(alt_home.join("env.nu")),
+        config_file: ConfigPath::Default(alt_home.join("config.ntz")),
+        env_file: ConfigPath::Default(alt_home.join("env.ntz")),
         data_home: alt_home.join("data"),
         cache_home: alt_home.join("cache"),
         home_dir: alt_home.clone(),
@@ -697,12 +697,12 @@ fn config_home_cli_affects_default_config_dir(playground: Playground) -> Result 
         tester.engine_state.plugin_path =
             Some(tester.engine_state.config_dirs.plugin_file.to_path_buf());
     }
-    tester.engine_state.generate_nu_constant();
-    let expected = nu_path::AbsolutePath::try_new(&alt_home)
+    tester.engine_state.generate_ntz_constant();
+    let expected = ntz_path::AbsolutePath::try_new(&alt_home)
         .expect("config home is absolute")
         .canonicalize()?;
     tester
-        .run("$nu.default-config-dir")
+        .run("$ntz.default-config-dir")
         .expect_value_eq(expected.as_std_path())?;
 
     Ok(())
@@ -713,10 +713,10 @@ fn config_home_cli_affects_history_path(playground: Playground) -> Result {
     let alt_home = playground.path().join("alt-hist-home");
     std::fs::create_dir_all(&alt_home)?;
 
-    let dirs = NushellConfigDirs {
+    let dirs = NtzshellConfigDirs {
         config_home: alt_home.clone(),
-        config_file: ConfigPath::Default(alt_home.join("config.nu")),
-        env_file: ConfigPath::Default(alt_home.join("env.nu")),
+        config_file: ConfigPath::Default(alt_home.join("config.ntz")),
+        env_file: ConfigPath::Default(alt_home.join("env.ntz")),
         data_home: alt_home.join("data"),
         cache_home: alt_home.join("cache"),
         home_dir: alt_home.clone(),
@@ -733,8 +733,8 @@ fn config_home_cli_affects_history_path(playground: Playground) -> Result {
         tester.engine_state.plugin_path =
             Some(tester.engine_state.config_dirs.plugin_file.to_path_buf());
     }
-    tester.engine_state.generate_nu_constant();
-    let history_path: String = tester.run("$nu.history-path")?;
+    tester.engine_state.generate_ntz_constant();
+    let history_path: String = tester.run("$ntz.history-path")?;
 
     assert!(
         history_path.contains("alt-hist-home") && history_path.contains("history"),
@@ -763,16 +763,16 @@ fn system_resolve_paths_smoke() {
 
 // ─── Broken / dangling config symlinks (#18710) ───────────────────────────
 
-/// Default `config.nu` as a dangling symlink must not block startup: use
+/// Default `config.ntz` as a dangling symlink must not block startup: use
 /// built-in defaults, warn on stderr, and never remove the symlink.
 #[cfg(not(windows))]
 #[test]
 #[deps(NU)]
-fn dangling_config_nu_uses_defaults_with_warning(playground: Playground) -> Result {
+fn dangling_config_ntz_uses_defaults_with_warning(playground: Playground) -> Result {
     let xdg = playground.path().join("xdg");
-    let nu_dir = xdg.join("nushell");
-    fs::create_dir_all(&nu_dir)?;
-    playground.symlink("/nonexistent/moved-repo/config.nu", "xdg/nushell/config.nu")?;
+    let ntz_dir = xdg.join("ntzshell");
+    fs::create_dir_all(&ntz_dir)?;
+    playground.symlink("/nonexistent/moved-repo/config.ntz", "xdg/ntzshell/config.ntz")?;
 
     let output = Command::new(NU.path())
         .current_dir(playground.path())
@@ -784,7 +784,7 @@ fn dangling_config_nu_uses_defaults_with_warning(playground: Playground) -> Resu
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
         output.status.success(),
-        "nu should start with dangling config.nu; stderr={stderr}"
+        "ntz should start with dangling config.ntz; stderr={stderr}"
     );
     assert!(
         stdout.contains("ok"),
@@ -796,21 +796,21 @@ fn dangling_config_nu_uses_defaults_with_warning(playground: Playground) -> Resu
     );
     // Never delete or replace the user's symlink.
     assert!(
-        nu_dir.join("config.nu").is_symlink(),
-        "dangling config.nu symlink must be left in place"
+        ntz_dir.join("config.ntz").is_symlink(),
+        "dangling config.ntz symlink must be left in place"
     );
     Ok(())
 }
 
-/// Default `env.nu` as a dangling symlink: same recovery as config.nu.
+/// Default `env.ntz` as a dangling symlink: same recovery as config.ntz.
 #[cfg(not(windows))]
 #[test]
 #[deps(NU)]
-fn dangling_env_nu_uses_defaults_with_warning(playground: Playground) -> Result {
+fn dangling_env_ntz_uses_defaults_with_warning(playground: Playground) -> Result {
     let xdg = playground.path().join("xdg");
-    let nu_dir = xdg.join("nushell");
-    fs::create_dir_all(&nu_dir)?;
-    playground.symlink("/nonexistent/moved-repo/env.nu", "xdg/nushell/env.nu")?;
+    let ntz_dir = xdg.join("ntzshell");
+    fs::create_dir_all(&ntz_dir)?;
+    playground.symlink("/nonexistent/moved-repo/env.ntz", "xdg/ntzshell/env.ntz")?;
 
     let output = Command::new(NU.path())
         .current_dir(playground.path())
@@ -822,7 +822,7 @@ fn dangling_env_nu_uses_defaults_with_warning(playground: Playground) -> Result 
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
         output.status.success(),
-        "nu should start with dangling env.nu; stderr={stderr}"
+        "ntz should start with dangling env.ntz; stderr={stderr}"
     );
     assert!(stdout.contains("ok"), "stdout={stdout}");
     assert!(
@@ -830,8 +830,8 @@ fn dangling_env_nu_uses_defaults_with_warning(playground: Playground) -> Result 
         "expected broken-symlink warning, stderr={stderr}"
     );
     assert!(
-        nu_dir.join("env.nu").is_symlink(),
-        "dangling env.nu symlink must be left in place"
+        ntz_dir.join("env.ntz").is_symlink(),
+        "dangling env.ntz symlink must be left in place"
     );
     Ok(())
 }
@@ -841,8 +841,8 @@ fn dangling_env_nu_uses_defaults_with_warning(playground: Playground) -> Result 
 #[test]
 #[deps(NU)]
 fn dangling_config_cli_override_still_errors(playground: Playground) -> Result {
-    playground.symlink("/nonexistent/custom-config.nu", "broken-config.nu")?;
-    let broken = playground.path().join("broken-config.nu");
+    playground.symlink("/nonexistent/custom-config.ntz", "broken-config.ntz")?;
+    let broken = playground.path().join("broken-config.ntz");
 
     let output = Command::new(NU.path())
         .current_dir(playground.path())

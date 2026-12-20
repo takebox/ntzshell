@@ -2,8 +2,8 @@ use std::collections::HashMap;
 
 use crate::repl::tests::{TestResult, fail_test, run_test, run_test_contains};
 use miette::Diagnostic;
-use nu_experimental::ENFORCE_RUNTIME_ANNOTATIONS;
-use nu_test_support::prelude::*;
+use ntz_experimental::ENFORCE_RUNTIME_ANNOTATIONS;
+use ntz_test_support::prelude::*;
 use rstest::rstest;
 
 #[test]
@@ -20,7 +20,7 @@ fn type_in_list_of_this_type() -> TestResult {
 fn type_in_list_of_non_this_type() -> TestResult {
     fail_test(
         "'hello' in [41 42 43]",
-        "nu::parser::operator_incompatible_types",
+        "ntz::parser::operator_incompatible_types",
     )
 }
 
@@ -50,7 +50,7 @@ fn date_minus_duration() -> TestResult {
 fn duration_minus_date_not_supported() -> TestResult {
     fail_test(
         "2day - 2023-04-22",
-        "nu::parser::operator_incompatible_types",
+        "ntz::parser::operator_incompatible_types",
     )
 }
 
@@ -268,7 +268,7 @@ fn for_loop_incorrect_type_raises_error() -> Result {
     ";
     let err = test().run(code).expect_shell_error()?;
 
-    assert_eq!(err.code().unwrap().to_string(), "nu::shell::type_mismatch");
+    assert_eq!(err.code().unwrap().to_string(), "ntz::shell::type_mismatch");
 
     let labels = err
         .labels()
@@ -291,17 +291,17 @@ fn for_loop_incorrect_type_raises_error() -> Result {
     type Cfg = record<a: int, b: int, c: list<int>, d: list<string>, e: list<string>, f: list<string>, g: int, h: int>
     let x: Cfg = ('{"a": 1, "b": 3, "c": [], "d": [], "e": [], "f": [], "g": 3}' | from json)
     "#,
-    "nu::shell::type_mismatch",
+    "ntz::shell::type_mismatch",
     Some("missing field `h: int`")
 )]
 #[case::nested_field(
     r#"let x: record<config: record<chapter: int>> = ('{"config": {"chapter": "one"}}' | from json)"#,
-    "nu::shell::type_mismatch",
+    "ntz::shell::type_mismatch",
     Some("field `config.chapter`: expected int, got string")
 )]
 #[case::table_row(
     r#"let t: table<name: string, size: int> = ('[{"name": "a", "size": 1}, {"name": "b"}]' | from json)"#,
-    "nu::shell::type_mismatch",
+    "ntz::shell::type_mismatch",
     Some("missing field `1.size: int`")
 )]
 // The path starts at the assigned value, as the error's label does.
@@ -310,12 +310,12 @@ fn for_loop_incorrect_type_raises_error() -> Result {
     mut x: record<a: record<b: int>> = {a: {b: 1}}
     $x.a = ('{"b": "s"}' | from json)
     "#,
-    "nu::shell::type_mismatch",
+    "ntz::shell::type_mismatch",
     Some("field `b`: expected int, got string")
 )]
 #[case::scalar_has_no_help(
     r#"let x: int = ('"a"' | from json)"#,
-    "nu::shell::type_mismatch",
+    "ntz::shell::type_mismatch",
     None
 )]
 #[case::command_parameter(
@@ -323,7 +323,7 @@ fn for_loop_incorrect_type_raises_error() -> Result {
     def f [x: record<a: int, b: string, tags: list<string>>] { $x }
     f ('{"a": "1", "tags": ["x", 3]}' | from json)
     "#,
-    "nu::shell::cant_convert",
+    "ntz::shell::cant_convert",
     Some(
         "field `a`: expected int, got string\nmissing field `b: string`\nitem `tags.1`: expected string, got int"
     )
@@ -333,7 +333,7 @@ fn for_loop_incorrect_type_raises_error() -> Result {
     let c = {|x: record<a: string>| $x }
     [('{"a": 1}' | from json)] | each $c
     "#,
-    "nu::shell::cant_convert",
+    "ntz::shell::cant_convert",
     Some("field `a`: expected string, got int")
 )]
 #[case::spread_flag(
@@ -342,12 +342,12 @@ fn for_loop_incorrect_type_raises_error() -> Result {
     let r = ('{"cfg": {"a": "x"}}' | from json)
     f ...$r
     "#,
-    "nu::shell::cant_convert",
+    "ntz::shell::cant_convert",
     Some(
         "spread field `cfg` does not match the type of `--cfg`\nfield `a`: expected int, got string"
     )
 )]
-#[nu_test_support::test]
+#[ntz_test_support::test]
 #[exp(ENFORCE_RUNTIME_ANNOTATIONS)]
 fn runtime_mismatch_names_failing_fields(
     #[case] code: &str,
@@ -387,7 +387,7 @@ fn in_variable_expression_wrong_output_type() -> TestResult {
 fn pipeline_input_on_rhs_is_type_checked() -> TestResult {
     fail_test(
         r#"def test []: int -> any { "x" + $in }; 3 | test"#,
-        "nu::parser::operator_incompatible_types",
+        "ntz::parser::operator_incompatible_types",
     )
 }
 
@@ -410,7 +410,7 @@ fn in_oneof_block_expected_block() -> TestResult {
 
 #[test]
 fn pipeline_multiple_types() -> TestResult {
-    // https://github.com/nushell/nushell/issues/15485
+    // https://github.com/ntzshell/ntzshell/issues/15485
     run_test_contains("{year: 2019} | into datetime | date humanize", "years ago")
 }
 
@@ -471,7 +471,7 @@ fn pipeline_multiple_types_propagate_error() -> TestResult {
 fn array_of_wrong_types() -> TestResult {
     fail_test(
         "0..128 | each {} | into string | bytes collect",
-        "nu::shell::only_supports_this_input_type",
+        "ntz::shell::only_supports_this_input_type",
     )
 }
 

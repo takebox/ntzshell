@@ -1,6 +1,6 @@
 use crate::repl::tests::{TestResult, fail_test, run_test, run_test_contains};
-use nu_protocol::{ParseError, ShellError};
-use nu_test_support::prelude::*;
+use ntz_protocol::{ParseError, ShellError};
+use ntz_test_support::prelude::*;
 use pretty_assertions::assert_matches;
 use rstest::rstest;
 
@@ -464,7 +464,7 @@ fn default_value12() -> TestResult {
 
 #[test]
 fn default_value_glob() -> TestResult {
-    run_test("def foo [--x:glob = *.nu] { $x | describe }; foo", "glob")
+    run_test("def foo [--x:glob = *.ntz] { $x | describe }; foo", "glob")
 }
 
 #[test]
@@ -626,14 +626,14 @@ fn shadowed_variables_still_referenced(#[case] sources: &[&str]) -> TestResult {
 /// `source` of a file it already read binds the file's names to the same variables again, so
 /// cleanup keeps a variable that was shadowed and then bound again.
 #[rstest]
-#[case::same_source(&["source f.nu; let y = 'mid'; source f.nu"])]
-#[case::later_source(&["source f.nu", "let y = 'mid'; source f.nu"])]
-#[case::new_overlay(&["overlay new o; source f.nu; let y = 'mid'; source f.nu"])]
+#[case::same_source(&["source f.ntz; let y = 'mid'; source f.ntz"])]
+#[case::later_source(&["source f.ntz", "let y = 'mid'; source f.ntz"])]
+#[case::new_overlay(&["overlay new o; source f.ntz; let y = 'mid'; source f.ntz"])]
 fn shadowed_variable_bound_again(
     #[ignore] playground: Playground,
     #[case] sources: &[&str],
 ) -> TestResult {
-    playground.file("f.nu", r#"let y = "from-file""#)?;
+    playground.file("f.ntz", r#"let y = "from-file""#)?;
     let mut tester = test().cwd(playground.path());
     for source in sources {
         let () = tester.run(source)?;

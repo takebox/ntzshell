@@ -1,4 +1,4 @@
-use nu_test_support::prelude::*;
+use ntz_test_support::prelude::*;
 use rstest::rstest;
 
 #[test]
@@ -57,7 +57,7 @@ fn call_custom_command() -> Result {
 #[case::return_("return")]
 #[case::try_("try")]
 #[case::while_("while")]
-#[nu_test_support::test]
+#[ntz_test_support::test]
 #[deps(NU_PLUGIN_EXAMPLE)]
 fn call_compiled_keyword_is_an_error(#[case] keyword: &str) -> Result {
     let err = test()

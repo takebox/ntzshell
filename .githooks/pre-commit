@@ -1,5 +1,5 @@
-#!/usr/bin/env nu
+#!/usr/bin/env ntz
 
-use ../toolkit.nu fmt
+use ../toolkit.ntz fmt
 
 fmt --check --verbose

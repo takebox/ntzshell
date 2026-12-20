@@ -1,5 +1,5 @@
 use crate::repl::tests::{TestResult, run_test};
-use nu_test_support::prelude::*;
+use ntz_test_support::prelude::*;
 use rstest::rstest;
 
 #[rstest]
@@ -27,7 +27,7 @@ fn can_get_help(#[case] exp_result: &str) -> TestResult {
     )
 }
 
-// Code in backticks that isn't highlighted as Nushell is italic and underlined in the theme's
+// Code in backticks that isn't highlighted as Ntzshell is italic and underlined in the theme's
 // `shape_external` color, never the faint style that is unreadable on some dark terminals. Only
 // the color is taken, so `cyan_bold` and a bold record draw no bold, and a record without `fg`
 // leaves the terminal's default color, as flag names do. `color` is the color's SGR parameter
@@ -74,7 +74,7 @@ fn help_code_fallback_uses_shape_external(
     Ok(())
 }
 
-// nu-highlight treats the end of a snippet as the cursor. A snippet in backticks that ends in a
+// ntz-highlight treats the end of a snippet as the cursor. A snippet in backticks that ends in a
 // bracket keeps its theme color, without the matching-bracket underline, which would read as the
 // fallback style.
 #[test]

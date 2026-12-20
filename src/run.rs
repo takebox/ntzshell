@@ -4,35 +4,35 @@ use crate::{
 };
 use log::trace;
 #[cfg(feature = "plugin")]
-use nu_cli::read_plugin_file;
-use nu_cli::{EvaluateCommandsOpts, evaluate_commands, evaluate_file, evaluate_repl};
-use nu_config::ConfigFileKind;
-use nu_engine::exit::kill_jobs_and_exit;
-use nu_protocol::{
+use ntz_cli::read_plugin_file;
+use ntz_cli::{EvaluateCommandsOpts, evaluate_commands, evaluate_file, evaluate_repl};
+use ntz_config::ConfigFileKind;
+use ntz_engine::exit::kill_jobs_and_exit;
+use ntz_protocol::{
     PipelineData, ShellError,
     engine::{EngineState, Stack},
     report_shell_error,
 };
-use nu_utils::perf;
-use nu_utils::time::Instant;
+use ntz_utils::perf;
+use ntz_utils::time::Instant;
 
 pub(crate) fn run_commands(
     engine_state: &mut EngineState,
     mut stack: Stack,
     parsed_cli: command::ParsedCli,
     use_color: bool,
-    commands: &nu_protocol::Spanned<String>,
+    commands: &ntz_protocol::Spanned<String>,
     input: PipelineData,
 ) {
     trace!("run_commands");
 
     let command::ParsedCli {
-        nu: parsed_nu_cli_args,
+        ntz: parsed_ntz_cli_args,
         args_to_script,
         ..
     } = parsed_cli;
 
-    let start_time = nu_utils::time::Instant::now();
+    let start_time = ntz_utils::time::Instant::now();
     let create_scaffold = !engine_state.config_dirs.config_home.exists();
 
     // if the --no-config-file(-n) option is NOT passed, load the plugin file,
@@ -40,20 +40,20 @@ pub(crate) fn run_commands(
     // and maybe a custom config file
     //
     // if the --no-config-file(-n) flag is passed, do not load plugin, env, or config files
-    if parsed_nu_cli_args.no_config_file.is_none() {
+    if parsed_ntz_cli_args.no_config_file.is_none() {
         #[cfg(feature = "plugin")]
         read_plugin_file(
             engine_state,
-            parsed_nu_cli_args.plugin_file.as_ref().map(|s| s.span),
+            parsed_ntz_cli_args.plugin_file.as_ref().map(|s| s.span),
         );
 
         perf!("read plugins", start_time, use_color);
 
         let start_time = Instant::now();
-        nu_cli::eval_default_prompts(engine_state, &mut stack);
+        ntz_cli::eval_default_prompts(engine_state, &mut stack);
         // If we have an env file override *OR* we have a login shell parameter, read the env file
         if engine_state.config_dirs.env_file.is_override()
-            || parsed_nu_cli_args.login_shell.is_some()
+            || parsed_ntz_cli_args.login_shell.is_some()
         {
             config_files::read_config_file(
                 engine_state,
@@ -61,19 +61,19 @@ pub(crate) fn run_commands(
                 ConfigFileKind::Env,
                 create_scaffold,
                 true,
-                parsed_nu_cli_args.env_file.as_ref(),
+                parsed_ntz_cli_args.env_file.as_ref(),
             );
         } else {
             config_files::read_default_env_file(engine_state, &mut stack)
         }
 
-        perf!("read env.nu", start_time, use_color);
+        perf!("read env.ntz", start_time, use_color);
 
         let start_time = Instant::now();
 
         // If we have a config file override *OR* we have a login shell parameter, read the config file
         if engine_state.config_dirs.config_file.is_override()
-            || parsed_nu_cli_args.login_shell.is_some()
+            || parsed_ntz_cli_args.login_shell.is_some()
         {
             config_files::read_config_file(
                 engine_state,
@@ -81,19 +81,19 @@ pub(crate) fn run_commands(
                 ConfigFileKind::Config,
                 create_scaffold,
                 true,
-                parsed_nu_cli_args.config_file.as_ref(),
+                parsed_ntz_cli_args.config_file.as_ref(),
             );
         }
 
-        perf!("read config.nu", start_time, use_color);
+        perf!("read config.ntz", start_time, use_color);
 
         // If we have a login shell parameter, read the login file
         let start_time = Instant::now();
-        if parsed_nu_cli_args.login_shell.is_some() {
+        if parsed_ntz_cli_args.login_shell.is_some() {
             config_files::read_loginshell_file(engine_state, &mut stack, false);
         }
 
-        perf!("read login.nu", start_time, use_color);
+        perf!("read login.ntz", start_time, use_color);
     }
 
     // Startup ends when the commands start running.
@@ -107,9 +107,9 @@ pub(crate) fn run_commands(
         input,
         args_to_script,
         EvaluateCommandsOpts {
-            table_mode: parsed_nu_cli_args.table_mode,
-            error_style: parsed_nu_cli_args.error_style,
-            no_newline: parsed_nu_cli_args.no_newline.is_some(),
+            table_mode: parsed_ntz_cli_args.table_mode,
+            error_style: parsed_ntz_cli_args.error_style,
+            no_newline: parsed_ntz_cli_args.no_newline.is_some(),
         },
     );
     perf!("evaluate_commands", start_time, use_color);
@@ -135,7 +135,7 @@ pub(crate) fn run_file(
     trace!("run_file");
 
     let command::ParsedCli {
-        nu: parsed_nu_cli_args,
+        ntz: parsed_ntz_cli_args,
         script_name,
         args_to_script,
     } = parsed_cli;
@@ -145,18 +145,18 @@ pub(crate) fn run_file(
     // and maybe a custom config file
     //
     // if the --no-config-file(-n) flag is passed, do not load plugin, env, or config files
-    if parsed_nu_cli_args.no_config_file.is_none() {
+    if parsed_ntz_cli_args.no_config_file.is_none() {
         let start_time = Instant::now();
         let create_scaffold = !engine_state.config_dirs.config_home.exists();
         #[cfg(feature = "plugin")]
         read_plugin_file(
             engine_state,
-            parsed_nu_cli_args.plugin_file.as_ref().map(|s| s.span),
+            parsed_ntz_cli_args.plugin_file.as_ref().map(|s| s.span),
         );
         perf!("read plugins", start_time, use_color);
 
         let start_time = Instant::now();
-        nu_cli::eval_default_prompts(engine_state, &mut stack);
+        ntz_cli::eval_default_prompts(engine_state, &mut stack);
         // only want to load config and env if relative argument is provided.
         if engine_state.config_dirs.env_file.is_override() {
             config_files::read_config_file(
@@ -165,12 +165,12 @@ pub(crate) fn run_file(
                 ConfigFileKind::Env,
                 create_scaffold,
                 true,
-                parsed_nu_cli_args.env_file.as_ref(),
+                parsed_ntz_cli_args.env_file.as_ref(),
             );
         } else {
             config_files::read_default_env_file(engine_state, &mut stack)
         }
-        perf!("read env.nu", start_time, use_color);
+        perf!("read env.ntz", start_time, use_color);
 
         let start_time = Instant::now();
         if engine_state.config_dirs.config_file.is_override() {
@@ -180,17 +180,17 @@ pub(crate) fn run_file(
                 ConfigFileKind::Config,
                 create_scaffold,
                 true,
-                parsed_nu_cli_args.config_file.as_ref(),
+                parsed_ntz_cli_args.config_file.as_ref(),
             );
         }
-        perf!("read config.nu", start_time, use_color);
+        perf!("read config.ntz", start_time, use_color);
     }
 
     // Startup ends when the script starts running.
     engine_state.finish_startup();
 
     // Apply --table-mode / -m CLI flag override before evaluating the file
-    if let Some(ref t_mode) = parsed_nu_cli_args.table_mode
+    if let Some(ref t_mode) = parsed_ntz_cli_args.table_mode
         && let Ok(s) = t_mode.coerce_str()
         && let Ok(mode) = s.parse()
     {
@@ -223,10 +223,10 @@ pub(crate) fn run_file(
 pub(crate) fn run_repl(
     engine_state: &mut EngineState,
     mut stack: Stack,
-    parsed_nu_cli_args: command::NushellCliArgs,
+    parsed_ntz_cli_args: command::NtzshellCliArgs,
 ) -> Result<(), miette::ErrReport> {
     trace!("run_repl");
-    let start_time = nu_utils::time::Instant::now();
+    let start_time = ntz_utils::time::Instant::now();
 
     // Create the history session id before the startup config is evaluated so
     // that `history session` reports the real id during initialization (#18321).
@@ -234,11 +234,11 @@ pub(crate) fn run_repl(
         engine_state.history_session_id = session_id.into();
     }
 
-    if parsed_nu_cli_args.no_config_file.is_none() {
+    if parsed_ntz_cli_args.no_config_file.is_none() {
         setup_config(
             engine_state,
             &mut stack,
-            parsed_nu_cli_args.login_shell.is_some(),
+            parsed_ntz_cli_args.login_shell.is_some(),
         );
     }
 
@@ -250,7 +250,7 @@ pub(crate) fn run_repl(
     perf!("setup_config", start_time, use_color);
 
     // Apply --table-mode / -m CLI flag override before starting the REPL
-    if let Some(ref t_mode) = parsed_nu_cli_args.table_mode
+    if let Some(ref t_mode) = parsed_ntz_cli_args.table_mode
         && let Ok(s) = t_mode.coerce_str()
         && let Ok(mode) = s.parse()
     {
@@ -263,8 +263,8 @@ pub(crate) fn run_repl(
     let ret_val = evaluate_repl(
         engine_state,
         stack,
-        parsed_nu_cli_args.execute,
-        parsed_nu_cli_args.no_std_lib,
+        parsed_ntz_cli_args.execute,
+        parsed_ntz_cli_args.no_std_lib,
     );
     perf!("evaluate_repl", start_time, use_color);
 
@@ -274,12 +274,12 @@ pub(crate) fn run_repl(
 #[cfg(feature = "lsp")]
 pub(crate) fn run_lsp(
     mut engine_state: EngineState,
-    parsed_nu_cli_args: command::NushellCliArgs,
+    parsed_ntz_cli_args: command::NtzshellCliArgs,
     use_color: bool,
-    start_time: nu_utils::time::Instant,
+    start_time: ntz_utils::time::Instant,
 ) -> Result<(), miette::ErrReport> {
-    if parsed_nu_cli_args.no_config_file.is_none() {
-        let mut stack = nu_protocol::engine::Stack::new();
+    if parsed_ntz_cli_args.no_config_file.is_none() {
+        let mut stack = ntz_protocol::engine::Stack::new();
         config_files::setup_config(&mut engine_state, &mut stack, false);
         // The server discards this stack and evaluates on new ones.
         engine_state.clear_runtime_overlays();
@@ -287,5 +287,5 @@ pub(crate) fn run_lsp(
 
     engine_state.finish_startup();
     perf!("lsp starting", start_time, use_color);
-    nu_lsp::LanguageServer::initialize_stdio_connection(engine_state)?.serve_requests()
+    ntz_lsp::LanguageServer::initialize_stdio_connection(engine_state)?.serve_requests()
 }

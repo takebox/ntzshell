@@ -1,7 +1,7 @@
-use nu_test_support::prelude::*;
+use ntz_test_support::prelude::*;
 use pretty_assertions::assert_eq;
 
-// Note: These tests might slightly overlap with crates/nu-command/tests/commands/help.rs
+// Note: These tests might slightly overlap with crates/ntz-command/tests/commands/help.rs
 
 #[test]
 fn scope_shows_alias() -> Result {
@@ -66,7 +66,7 @@ fn scope_doesnt_show_hidden_command() -> Result {
 }
 
 // same problem as 'which' command
-#[ignore = "See https://github.com/nushell/nushell/issues/4837"]
+#[ignore = "See https://github.com/ntzshell/ntzshell/issues/4837"]
 #[test]
 fn correctly_report_of_shadowed_alias() -> Result {
     let code = "
@@ -100,10 +100,10 @@ fn correct_scope_modules_fields(playground: Playground) -> Result {
 
         export-env { $env.SPAM = 'spam' }
     ";
-    playground.file("spam.nu", module_setup)?;
+    playground.file("spam.ntz", module_setup)?;
 
     let mut tester = test().cwd(playground.path());
-    let () = tester.run("use spam.nu")?;
+    let () = tester.run("use spam.ntz")?;
     #[rustfmt::skip]
     let () = tester.run("
         let module = scope modules
@@ -145,9 +145,9 @@ fn correct_scope_modules_fields(playground: Playground) -> Result {
 #[test]
 fn scope_modules_ignores_leading_shebang_in_module_description(playground: Playground) -> Result {
     playground.file(
-        "spam.nu",
+        "spam.ntz",
         "\
-                #!/usr/bin/env nu
+                #!/usr/bin/env ntz
                 
                 # module_line1
                 #
@@ -159,7 +159,7 @@ fn scope_modules_ignores_leading_shebang_in_module_description(playground: Playg
 
     let mut tester = test().cwd(playground.path());
     let description: String =
-        tester.run("use spam.nu *; scope modules | where name == spam | get 0.description")?;
+        tester.run("use spam.ntz *; scope modules | where name == spam | get 0.description")?;
     assert_eq!(description, "module_line1");
     Ok(())
 }
@@ -170,10 +170,10 @@ fn correct_scope_aliases_fields(playground: Playground) -> Result {
         # nice alias
         export alias xaz = print
     ";
-    playground.file("spam.nu", module_setup)?;
+    playground.file("spam.ntz", module_setup)?;
 
     let mut tester = test().cwd(playground.path());
-    let () = tester.run("use spam.nu")?;
+    let () = tester.run("use spam.ntz")?;
     #[rustfmt::skip]
     let () = tester.run("
         let alias = scope aliases
@@ -210,10 +210,10 @@ fn correct_scope_externs_fields(playground: Playground) -> Result {
         # nice extern
         export extern git []
     ";
-    playground.file("spam.nu", module_setup)?;
+    playground.file("spam.ntz", module_setup)?;
 
     let mut tester = test().cwd(playground.path());
-    let () = tester.run("use spam.nu")?;
+    let () = tester.run("use spam.ntz")?;
     #[rustfmt::skip]
     let () = tester.run("
         let extern = scope externs
@@ -466,11 +466,11 @@ fn scope_aliases_shows_local_alias_in_closure() -> Result {
 
 #[test]
 fn scope_modules_shows_local_use_in_closure(playground: Playground) -> Result {
-    playground.file("spam.nu", "export def foo [] { 'foo' }")?;
+    playground.file("spam.ntz", "export def foo [] { 'foo' }")?;
 
     let code = "
         do {
-            use spam.nu
+            use spam.ntz
             scope modules | where name == 'spam' | length
         }
     ";
@@ -544,11 +544,11 @@ fn scope_externs_shows_local_extern_in_closure() -> Result {
 
 #[test]
 fn scope_modules_shows_local_use_in_if_block(playground: Playground) -> Result {
-    playground.file("spam.nu", "export def foo [] { 'foo' }")?;
+    playground.file("spam.ntz", "export def foo [] { 'foo' }")?;
 
     let code = "
         if true {
-            use spam.nu
+            use spam.ntz
             scope modules | where name == 'spam' | length
         }
     ";

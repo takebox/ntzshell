@@ -1,0 +1,21 @@
+[package]
+authors.workspace = true
+description = "Support for the NUON format."
+repository = "https://github.com/takebox/ntzshell/tree/main/crates/ntzson"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+name = "ntzson"
+version.workspace = true
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+ntz-parser.workspace = true
+ntz-protocol.workspace = true
+ntz-engine.workspace = true
+ntz-utils.workspace = true
+unicode-width = { workspace = true }
+
+[lints]
+workspace = true

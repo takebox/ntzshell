@@ -1,5 +1,5 @@
-use nu_path::absolute_with;
-use nu_test_support::prelude::*;
+use ntz_path::absolute_with;
+use ntz_test_support::prelude::*;
 use pretty_assertions::assert_eq;
 
 #[test]
@@ -156,7 +156,7 @@ fn absolute_path_with_many_double_dots_relative_to(playground: Playground) {
 
 #[test]
 fn absolute_ndots2(playground: Playground) -> Result {
-    // This test will fail if you have the nushell repo on the root partition
+    // This test will fail if you have the ntzshell repo on the root partition
     // So, let's start in a nested folder before trying to absolute_with "..."
     let cwd = playground.dir("aaa/bbb/ccc")?;
 

@@ -2,34 +2,34 @@ use crate::repl::tests::{TestResult, fail_test, run_test};
 
 #[test]
 fn illegal_column_duplication() -> TestResult {
-    fail_test("[[lang, lang]; [nu, 100]]", "column_defined_twice")
+    fail_test("[[lang, lang]; [ntz, 100]]", "column_defined_twice")
 }
 
 #[test]
 fn cell_path_subexpr1() -> TestResult {
-    run_test("([[lang, gems]; [nu, 100]]).lang | get 0", "nu")
+    run_test("([[lang, gems]; [ntz, 100]]).lang | get 0", "ntz")
 }
 
 #[test]
 fn cell_path_subexpr2() -> TestResult {
-    run_test("([[lang, gems]; [nu, 100]]).lang.0", "nu")
+    run_test("([[lang, gems]; [ntz, 100]]).lang.0", "ntz")
 }
 
 #[test]
 fn cell_path_var1() -> TestResult {
-    run_test("let x = [[lang, gems]; [nu, 100]]; $x.lang | get 0", "nu")
+    run_test("let x = [[lang, gems]; [ntz, 100]]; $x.lang | get 0", "ntz")
 }
 
 #[test]
 fn cell_path_var2() -> TestResult {
-    run_test("let x = [[lang, gems]; [nu, 100]]; $x.lang.0", "nu")
+    run_test("let x = [[lang, gems]; [ntz, 100]]; $x.lang.0", "ntz")
 }
 
 #[test]
 fn flatten_simple_list() -> TestResult {
     run_test(
         "[[N, u, s, h, e, l, l]] | flatten | str join (char nl)",
-        "N\nu\ns\nh\ne\nl\nl",
+        "N\ntz\ns\nh\ne\nl\nl",
     )
 }
 
@@ -49,7 +49,7 @@ fn flatten_table_get() -> TestResult {
 #[test]
 fn flatten_table_column_get_last() -> TestResult {
     run_test(
-        "[[origin, crate, versions]; [World, ([[name]; ['nu-cli']]), ['0.21', '0.22']]] | flatten versions --all | last | get versions",
+        "[[origin, crate, versions]; [World, ([[name]; ['ntz-cli']]), ['0.21', '0.22']]] | flatten versions --all | last | get versions",
         "0.22",
     )
 }
@@ -57,16 +57,16 @@ fn flatten_table_column_get_last() -> TestResult {
 #[test]
 fn flatten_should_just_flatten_one_level() -> TestResult {
     run_test(
-        "[[origin, crate, versions]; [World, ([[name]; ['nu-cli']]), ['0.21', '0.22']]] | flatten crate | get crate.name.0",
-        "nu-cli",
+        "[[origin, crate, versions]; [World, ([[name]; ['ntz-cli']]), ['0.21', '0.22']]] | flatten crate | get crate.name.0",
+        "ntz-cli",
     )
 }
 
 #[test]
 fn flatten_nest_table_when_all_provided() -> TestResult {
     run_test(
-        "[[origin, crate, versions]; [World, ([[name]; ['nu-cli']]), ['0.21', '0.22']]] | flatten crate --all | get name.0",
-        "nu-cli",
+        "[[origin, crate, versions]; [World, ([[name]; ['ntz-cli']]), ['0.21', '0.22']]] | flatten crate --all | get name.0",
+        "ntz-cli",
     )
 }
 
@@ -94,10 +94,10 @@ fn flatten_should_flatten_inner_table() -> TestResult {
 #[test]
 fn command_filter_reject_1() -> TestResult {
     run_test(
-        "[[lang, gems]; [nu, 100]] | reject gems | to json",
+        "[[lang, gems]; [ntz, 100]] | reject gems | to json",
         r#"[
   {
-    "lang": "nu"
+    "lang": "ntz"
   }
 ]"#,
     )
@@ -106,10 +106,10 @@ fn command_filter_reject_1() -> TestResult {
 #[test]
 fn command_filter_reject_2() -> TestResult {
     run_test(
-        "[[lang, gems, grade]; [nu, 100, a]] | reject gems grade | to json",
+        "[[lang, gems, grade]; [ntz, 100, a]] | reject gems grade | to json",
         r#"[
   {
-    "lang": "nu"
+    "lang": "ntz"
   }
 ]"#,
     )
@@ -118,10 +118,10 @@ fn command_filter_reject_2() -> TestResult {
 #[test]
 fn command_filter_reject_3() -> TestResult {
     run_test(
-        "[[lang, gems, grade]; [nu, 100, a]] | reject grade gems | to json",
+        "[[lang, gems, grade]; [ntz, 100, a]] | reject grade gems | to json",
         r#"[
   {
-    "lang": "nu"
+    "lang": "ntz"
   }
 ]"#,
     )
@@ -131,18 +131,18 @@ fn command_filter_reject_3() -> TestResult {
 #[rustfmt::skip]
 fn command_filter_reject_4() -> TestResult {
     run_test(
-        "[[lang, gems, grade]; [nu, 100, a]] | reject gems | to json -r",
-        r#"[{"lang":"nu","grade":"a"}]"#,
+        "[[lang, gems, grade]; [ntz, 100, a]] | reject gems | to json -r",
+        r#"[{"lang":"ntz","grade":"a"}]"#,
     )
 }
 
 #[test]
 fn command_drop_column_1() -> TestResult {
     run_test(
-        "[[lang, gems, grade]; [nu, 100, a]] | drop column 2 | to json",
+        "[[lang, gems, grade]; [ntz, 100, a]] | drop column 2 | to json",
         r#"[
   {
-    "lang": "nu"
+    "lang": "ntz"
   }
 ]"#,
     )
@@ -285,7 +285,7 @@ fn length_defaulted_columns() -> TestResult {
 fn nullify_errors() -> TestResult {
     run_test("([{a:1} {a:2} {a:3}] | get foo? | length) == 3", "true")?;
     run_test(
-        "([{a:1} {a:2} {a:3}] | get foo? | to nuon) == '[null, null, null]'",
+        "([{a:1} {a:2} {a:3}] | get foo? | to ntzson) == '[null, null, null]'",
         "true",
     )
 }
@@ -293,7 +293,7 @@ fn nullify_errors() -> TestResult {
 #[test]
 fn nullify_holes() -> TestResult {
     run_test(
-        "([{a:1} {b:2} {a:3}] | get a? | to nuon) == '[1, null, 3]'",
+        "([{a:1} {b:2} {a:3}] | get a? | to ntzson) == '[1, null, 3]'",
         "true",
     )
 }
@@ -312,25 +312,25 @@ fn ignore_case_flag() -> TestResult {
         r#"
             [
                 [Origin, Crate, Versions];
-                [World, {Name: "nu-cli"}, ['0.21', '0.22']]
+                [World, {Name: "ntz-cli"}, ['0.21', '0.22']]
             ]
             | get --ignore-case crate.name.0
         "#,
-        "nu-cli",
+        "ntz-cli",
     )?;
     run_test(
         r#"
             [
                 [Origin, Crate, Versions];
-                [World, {Name: "nu-cli"}, ['0.21', '0.22']]
+                [World, {Name: "ntz-cli"}, ['0.21', '0.22']]
             ]
             | select --ignore-case origin
-            | to nuon --raw
+            | to ntzson --raw
         "#,
         "[[origin];[World]]",
     )?;
     run_test(
-        "{A: {B: 3, C: 5}} | reject --ignore-case a.b | to nuon --raw",
+        "{A: {B: 3, C: 5}} | reject --ignore-case a.b | to ntzson --raw",
         "{A:{C:5}}",
     )
 }

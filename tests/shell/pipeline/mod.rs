@@ -2,7 +2,7 @@ mod commands;
 #[cfg(unix)]
 mod foreground;
 
-use nu_test_support::prelude::*;
+use ntz_test_support::prelude::*;
 
 #[test]
 fn doesnt_break_on_utf8() -> Result {

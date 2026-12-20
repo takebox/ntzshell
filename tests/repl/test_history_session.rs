@@ -1,7 +1,7 @@
 //! The history session id reported while the startup config is evaluated (#18321).
 #![cfg(not(windows))]
 
-use nu_test_support::prelude::*;
+use ntz_test_support::prelude::*;
 use std::process::{Command, Stdio};
 
 /// Regression test for #18321: the history session id is created when the
@@ -16,7 +16,7 @@ use std::process::{Command, Stdio};
 fn history_session_id_reported_during_startup_config(playground: Playground) -> Result {
     let xdg = playground.dir("xdg")?;
     let config = playground.file(
-        "config.nu",
+        "config.ntz",
         "$env.config.history.isolation = true\nprint (history session)\n",
     )?;
 

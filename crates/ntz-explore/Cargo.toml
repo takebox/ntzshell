@@ -1,0 +1,47 @@
+[package]
+authors.workspace = true
+description = "Ntzshell table pager"
+repository = "https://github.com/takebox/ntzshell/tree/main/crates/ntz-explore"
+edition.workspace = true
+license.workspace = true
+name = "ntz-explore"
+rust-version.workspace = true
+version.workspace = true
+
+[lib]
+bench = false
+
+[lints]
+workspace = true
+
+[dependencies]
+ntz-protocol = { workspace = true, features = ["os"] }
+ntz-path.workspace = true
+ntz-parser.workspace = true
+ntz-color-config.workspace = true
+ntz-engine = { workspace = true, features = ["os"] }
+ntz-table.workspace = true
+ntz-utils.workspace = true
+ntz-config.workspace = true
+nu-ansi-term.workspace = true
+ntz-pretty-hex.workspace = true
+
+ansi-str = { workspace = true }
+anyhow = { workspace = true }
+crossterm = { workspace = true }
+fancy-regex = { workspace = true }
+log = { workspace = true }
+lscolors = { workspace = true, default-features = false, features = [
+    "nu-ansi-term",
+] }
+ratatui = { workspace = true }
+serde_json = { workspace = true, features = ["preserve_order"] }
+strip-ansi-escapes = { workspace = true }
+edtui = { version = "0.11.2", default-features = false, features = [
+    "system-editor",
+] }
+tui-tree-widget = "0.24"
+unicode-width = { workspace = true }
+
+[target.'cfg(any(windows, target_os = "macos", target_os = "linux"))'.dependencies]
+edtui = { version = "0.11.2", default-features = false, features = ["system-editor", "arboard"] }

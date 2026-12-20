@@ -1,5 +1,5 @@
 use crate::repl::tests::{TestResult, fail_test, run_test};
-use nu_test_support::prelude::*;
+use ntz_test_support::prelude::*;
 use rstest::rstest;
 
 #[test]
@@ -217,9 +217,9 @@ fn lt() -> TestResult {
 // the behaviour they would choose if they were starting from scratch.
 #[test]
 fn lt_null() -> TestResult {
-    run_test("3 < null | to nuon", "null").unwrap();
-    run_test("null < 3 | to nuon", "null").unwrap();
-    run_test("null < null | to nuon", "null")
+    run_test("3 < null | to ntzson", "null").unwrap();
+    run_test("null < 3 | to ntzson", "null").unwrap();
+    run_test("null < null | to ntzson", "null")
 }
 
 #[test]
@@ -231,9 +231,9 @@ fn lte() -> TestResult {
 
 #[test]
 fn lte_null() -> TestResult {
-    run_test("3 <= null | to nuon", "null").unwrap();
-    run_test("null <= 3 | to nuon", "null").unwrap();
-    run_test("null <= null | to nuon", "null")
+    run_test("3 <= null | to ntzson", "null").unwrap();
+    run_test("null <= 3 | to ntzson", "null").unwrap();
+    run_test("null <= null | to ntzson", "null")
 }
 
 #[test]
@@ -245,9 +245,9 @@ fn gt() -> TestResult {
 
 #[test]
 fn gt_null() -> TestResult {
-    run_test("3 > null | to nuon", "null").unwrap();
-    run_test("null > 3 | to nuon", "null").unwrap();
-    run_test("null > null | to nuon", "null")
+    run_test("3 > null | to ntzson", "null").unwrap();
+    run_test("null > 3 | to ntzson", "null").unwrap();
+    run_test("null > null | to ntzson", "null")
 }
 
 #[test]
@@ -259,7 +259,7 @@ fn gte() -> TestResult {
 
 #[test]
 fn gte_null() -> TestResult {
-    run_test("3 >= null | to nuon", "null").unwrap();
-    run_test("null >= 3 | to nuon", "null").unwrap();
-    run_test("null >= null | to nuon", "null")
+    run_test("3 >= null | to ntzson", "null").unwrap();
+    run_test("null >= 3 | to ntzson", "null").unwrap();
+    run_test("null >= null | to ntzson", "null")
 }

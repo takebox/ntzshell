@@ -1,6 +1,6 @@
-#!/usr/bin/env nu
+#!/usr/bin/env ntz
 
-use ../toolkit.nu [fmt, clippy]
+use ../toolkit.ntz [fmt, clippy]
 
 fmt --check --verbose
 clippy --verbose

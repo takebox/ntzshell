@@ -1,6 +1,6 @@
-use nu_cmd_base::hook::eval_hook;
-use nu_protocol::{PipelineData, Span};
-use nu_test_support::prelude::*;
+use ntz_cmd_base::hook::eval_hook;
+use ntz_protocol::{PipelineData, Span};
+use ntz_test_support::prelude::*;
 
 #[test]
 fn env_change_define_command() -> Result {
@@ -236,7 +236,7 @@ fn env_change_block_dont_preserve_command() -> Result {
 
     tester
         .run_with_hooks::<Value>("foo")
-        .expect_error_code_eq("nu::shell::external_command")
+        .expect_error_code_eq("ntz::shell::external_command")
 }
 
 #[test]
@@ -245,7 +245,7 @@ fn env_change_block_condition_pwd() -> Result {
         $env.config.hooks.env_change.PWD = [
             {
                 condition: {|before, after| ($after | path basename) == samples }
-                code: 'source-env .nu-env'
+                code: 'source-env .ntz-env'
             }
         ]
     ";
@@ -262,7 +262,7 @@ fn env_change_block_condition_pwd_is_case_insensitive() -> Result {
         $env.config.hooks.env_change.pWD = [
             {
                 condition: {|before, after| ($after | path basename) == samples }
-                code: 'source-env .nu-env'
+                code: 'source-env .ntz-env'
             }
         ]
     ";
@@ -302,7 +302,7 @@ fn env_change_dont_panic_with_many_args() -> Result {
 
     tester
         .run_with_hooks::<Value>("")
-        .expect_error_code_eq("nu::shell::incompatible_parameters")
+        .expect_error_code_eq("ntz::shell::incompatible_parameters")
 }
 
 // A failing env_change hook runs once per change, as one that succeeds does, rather than again
@@ -334,7 +334,7 @@ fn err_hook_wrong_env_type_1() -> Result {
 
     test()
         .run_with_hooks::<Value>(code)
-        .expect_error_code_eq("nu::shell::invalid_config")
+        .expect_error_code_eq("ntz::shell::invalid_config")
 }
 
 #[test]
@@ -349,7 +349,7 @@ fn err_hook_wrong_env_type_2() -> Result {
 
     test()
         .run_with_hooks::<Value>(code)
-        .expect_error_code_eq("nu::shell::invalid_config")
+        .expect_error_code_eq("ntz::shell::invalid_config")
 }
 
 #[test]
@@ -368,7 +368,7 @@ fn err_hook_wrong_env_type_3() -> Result {
 
     test()
         .run_with_hooks::<Value>(code)
-        .expect_error_code_eq("nu::shell::invalid_config")
+        .expect_error_code_eq("ntz::shell::invalid_config")
 }
 
 #[test]
@@ -388,7 +388,7 @@ fn err_hook_non_boolean_condition_output() -> Result {
 
     test()
         .run_with_hooks::<Value>(code)
-        .expect_error_code_eq("nu::shell::invalid_config")
+        .expect_error_code_eq("ntz::shell::invalid_config")
 }
 
 #[test]
@@ -408,7 +408,7 @@ fn err_hook_non_condition_not_a_block() -> Result {
 
     test()
         .run_with_hooks::<Value>(code)
-        .expect_error_code_eq("nu::shell::invalid_config")
+        .expect_error_code_eq("ntz::shell::invalid_config")
 }
 
 #[test]
@@ -508,7 +508,7 @@ fn hook_exit_code_reaches_repl(#[case] hook_config: &str, #[case] expected: i64)
 #[case::string_ending_in_external("'fail 42'")]
 #[case::string("'fail 42; null'")]
 #[case::record_string("{code: 'fail 42; null'}")]
-#[nu_test_support::test]
+#[ntz_test_support::test]
 #[deps(TESTBIN_FAIL)]
 fn uncaught_hook_failure_sets_last_exit_code(#[case] hook: &str) -> Result {
     let mut tester = test();
@@ -554,7 +554,7 @@ fn hook_gets_its_input(#[case] hook: &str) -> Result {
 #[case::closure("{|| cococo from-hook }")]
 #[case::record_string("{code: 'cococo from-hook'}")]
 #[case::record_closure("{code: {|| cococo from-hook }}")]
-#[nu_test_support::test]
+#[ntz_test_support::test]
 #[deps(TESTBIN_COCOCO)]
 fn hook_does_not_collect_external_output(#[case] hook: &str) -> Result {
     let mut tester = test();

@@ -4,12 +4,12 @@
 A:plugin-polars:
   - changed-files:
     - any-glob-to-any-file:
-      - crates/nu_plugin_polars/**
+      - crates/ntz_plugin_polars/**
 
 A:std-library:
   - changed-files:
     - any-glob-to-any-file:
-      - crates/nu-std/**
+      - crates/ntz-std/**
 
 A:ci:
   - changed-files:
@@ -20,21 +20,21 @@ A:ci:
 A:LSP:
   - changed-files:
     - any-glob-to-any-file:
-      - crates/nu-lsp/**
+      - crates/ntz-lsp/**
 
 A:parser:
   - changed-files:
     - any-glob-to-any-file:
-      - crates/nu-parser/**
+      - crates/ntz-parser/**
 
 A:plugins:
   - changed-files:
     - any-glob-to-any-file:
       # plugins API
-      - crates/nu-plugin/**
-      - crates/nu-plugin-core/**
-      - crates/nu-plugin-engine/**
-      - crates/nu-plugin-protocol/**
-      - crates/nu-plugin-test-support/**
+      - crates/ntz-plugin/**
+      - crates/ntz-plugin-core/**
+      - crates/ntz-plugin-engine/**
+      - crates/ntz-plugin-protocol/**
+      - crates/ntz-plugin-test-support/**
       # specific plugins (like polars)
-      - crates/nu_plugin_*/**
+      - crates/ntz_plugin_*/**

@@ -1,10 +1,10 @@
-# Nushell core libraries and plugins
+# Ntzshell core libraries and plugins
 
 These sub-crates form both the foundation for Nu and a set of plugins which extend Nu with additional functionality.
 
 Foundational libraries are split into two kinds of crates:
 
-* Core crates - those crates that work together to build the Nushell language engine
+* Core crates - those crates that work together to build the Ntzshell language engine
 * Support crates - a set of crates that support the engine with additional features like JSON support, ANSI support, and more.
 
 Plugins are likewise also split into two types:

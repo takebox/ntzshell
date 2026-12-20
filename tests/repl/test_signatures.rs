@@ -1,5 +1,5 @@
-use nu_protocol::Type;
-use nu_test_support::prelude::*;
+use ntz_protocol::Type;
+use ntz_test_support::prelude::*;
 use pretty_assertions::assert_matches;
 
 use crate::repl::tests::{TestResult, fail_test, run_test};
@@ -57,7 +57,7 @@ fn list_annotations_nested() -> TestResult {
 
 #[test]
 fn list_annotations_unknown_inner_type() -> TestResult {
-    let input = "def my_run [list: list<str>] {$list | length}; my_run ['nushell' 'nunu' 'nana']";
+    let input = "def my_run [list: list<str>] {$list | length}; my_run ['ntzshell' 'nunu' 'nana']";
     let expected = "unknown type";
     fail_test(input, expected)
 }
@@ -65,14 +65,14 @@ fn list_annotations_unknown_inner_type() -> TestResult {
 #[test]
 fn list_annotations_nested_unknown_inner() -> TestResult {
     let input =
-        "def my_run [list: list<list<str>>] {$list | length}; my_run [ [nushell] [nunu] [nana]]";
+        "def my_run [list: list<list<str>>] {$list | length}; my_run [ [ntzshell] [nunu] [nana]]";
     let expected = "unknown type";
     fail_test(input, expected)
 }
 
 #[test]
 fn list_annotations_unterminated() -> TestResult {
-    let input = "def my_run [list: list<string] {$list | length}; my_run [nu she ll]";
+    let input = "def my_run [list: list<string] {$list | length}; my_run [ntz she ll]";
     let expected = "expected `>`";
     fail_test(input, expected)
 }
@@ -156,28 +156,28 @@ fn record_annotations() -> TestResult {
 
 #[test]
 fn record_annotations_two_types() -> TestResult {
-    let input = "def my_run [rec: record<name: string age: int>] { $rec }; my_run {name: nushell age: 3} | describe";
+    let input = "def my_run [rec: record<name: string age: int>] { $rec }; my_run {name: ntzshell age: 3} | describe";
     let expected = "record<name: string, age: int>";
     run_test(input, expected)
 }
 
 #[test]
 fn record_annotations_two_types_comma_sep() -> TestResult {
-    let input = "def my_run [rec: record<name: string, age: int>] { $rec }; my_run {name: nushell age: 3} | describe";
+    let input = "def my_run [rec: record<name: string, age: int>] { $rec }; my_run {name: ntzshell age: 3} | describe";
     let expected = "record<name: string, age: int>";
     run_test(input, expected)
 }
 
 #[test]
 fn record_annotations_key_with_no_type() -> TestResult {
-    let input = "def my_run [rec: record<name>] { $rec }; my_run {name: nushell} | describe";
+    let input = "def my_run [rec: record<name>] { $rec }; my_run {name: ntzshell} | describe";
     let expected = "record<name: string>";
     run_test(input, expected)
 }
 
 #[test]
 fn record_annotations_two_types_one_with_no_type() -> TestResult {
-    let input = "def my_run [rec: record<name: string, age>] { $rec }; my_run {name: nushell age: 3} | describe";
+    let input = "def my_run [rec: record<name: string, age>] { $rec }; my_run {name: ntzshell age: 3} | describe";
     let expected = "record<name: string, age: int>";
     run_test(input, expected)
 }
@@ -185,7 +185,7 @@ fn record_annotations_two_types_one_with_no_type() -> TestResult {
 #[test]
 fn record_annotations_two_types_both_with_no_types() -> TestResult {
     let input =
-        "def my_run [rec: record<name age>] { $rec }; my_run {name: nushell age: 3} | describe";
+        "def my_run [rec: record<name age>] { $rec }; my_run {name: ntzshell age: 3} | describe";
     let expected = "record<name: string, age: int>";
     run_test(input, expected)
 }
@@ -251,7 +251,7 @@ fn record_annotations_no_type_after_colon() -> TestResult {
 
 #[test]
 fn record_annotations_type_mismatch_key() -> TestResult {
-    let input = "def my_run [rec: record<name: string>] { $rec }; my_run {nme: nushell}";
+    let input = "def my_run [rec: record<name: string>] { $rec }; my_run {nme: ntzshell}";
     let expected = "expected record<name: string>, found record<nme: string>";
     fail_test(input, expected)
 }
@@ -282,11 +282,11 @@ fn table_annotations(
     #[values(true, false)] list_annotation: bool,
     #[values(
         ("age: int", "age: int", "[[age]; [3]]"  ),
-        ("name: string age: int", "name: string, age: int", "[[name, age]; [nushell, 3]]"  ),
-        ("name: string, age: int", "name: string, age: int", "[[name, age]; [nushell, 3]]"  ),
-        ("name", "name: string", "[[name]; [nushell]]"),
-        ("name: string, age", "name: string, age: int", "[[name, age]; [nushell, 3]]"),
-        ("name, age", "name: string, age: int", "[[name, age]; [nushell, 3]]"),
+        ("name: string age: int", "name: string, age: int", "[[name, age]; [ntzshell, 3]]"  ),
+        ("name: string, age: int", "name: string, age: int", "[[name, age]; [ntzshell, 3]]"  ),
+        ("name", "name: string", "[[name]; [ntzshell]]"),
+        ("name: string, age", "name: string, age: int", "[[name, age]; [ntzshell, 3]]"),
+        ("name, age", "name: string, age: int", "[[name, age]; [ntzshell, 3]]"),
         ("age: any", "age: duration", "[[age]; [2wk]]"),
         ("size", "size: filesize", "[[size]; [2mb]]")
     )]
@@ -326,7 +326,7 @@ fn table_annotations_no_type_after_colon() -> TestResult {
 
 #[test]
 fn table_annotations_type_mismatch_column() -> TestResult {
-    let input = "def my_run [t: table<name: string>] { $t }; my_run [[nme]; [nushell]]";
+    let input = "def my_run [t: table<name: string>] { $t }; my_run [[nme]; [ntzshell]]";
     let expected = "expected table<name: string>, found table<nme: string>";
     fail_test(input, expected)
 }
@@ -476,7 +476,7 @@ fn closure_param_list_not_terminated(#[case] input: &str) -> TestResult {
 fn positional_after_rest(#[case] code: &str) -> Result {
     test()
         .run(code)
-        .expect_error_code_eq("nu::parser::positional_after_rest")
+        .expect_error_code_eq("ntz::parser::positional_after_rest")
 }
 
 #[test]
@@ -499,7 +499,7 @@ fn flag_after_rest() -> Result {
 fn duplicate_parameters(#[case] code: &str) -> Result {
     test()
         .run(code)
-        .expect_error_code_eq("nu::parser::duplicate_parameter")
+        .expect_error_code_eq("ntz::parser::duplicate_parameter")
 }
 
 /// `_` may name several parameters, to ignore those arguments.

@@ -90,10 +90,10 @@ fn not_regex_backtrack_limit_fails() -> TestResult {
 
 #[test]
 fn regex_on_int_fails() -> TestResult {
-    fail_test("33 =~ foo", "nu::parser::operator_unsupported_type")
+    fail_test("33 =~ foo", "ntz::parser::operator_unsupported_type")
 }
 
 #[test]
 fn not_regex_on_int_fails() -> TestResult {
-    fail_test("33 !~ foo", "nu::parser::operator_unsupported_type")
+    fail_test("33 !~ foo", "ntz::parser::operator_unsupported_type")
 }

@@ -2,9 +2,9 @@
   "profiles": [
     {
       "guid": "{47302f9c-1ac4-566c-aa3e-8cf29889d6ab}",
-      "name": "Nushell",
-      "commandline": "nu.exe",
-      "icon": "nu.ico",
+      "name": "Ntzshell",
+      "commandline": "ntz.exe",
+      "icon": "ntz.ico",
       "startingDirectory": "%USERPROFILE%"
     }
   ]

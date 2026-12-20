@@ -1,12 +1,12 @@
 use pretty_assertions::assert_matches;
 use rstest::rstest;
 
-use nu_experimental::{CELL_PATH_TYPES, ENFORCE_RUNTIME_ANNOTATIONS};
-use nu_protocol::{
+use ntz_experimental::{CELL_PATH_TYPES, ENFORCE_RUNTIME_ANNOTATIONS};
+use ntz_protocol::{
     ParseError, ShellError, Type,
     ast::{Comparison, Operator},
 };
-use nu_test_support::prelude::*;
+use ntz_test_support::prelude::*;
 
 #[test]
 fn env_shorthand() -> Result {
@@ -104,7 +104,7 @@ fn large_float_literal() -> Result {
         .expect_value_eq(2f64.powi(63))
 }
 
-/// The special floats are spelled `inf`, `nan` or `NaN` (what `to nuon` writes). Other
+/// The special floats are spelled `inf`, `nan` or `NaN` (what `to ntzson` writes). Other
 /// spellings that Rust would accept are bare words.
 #[rstest]
 #[case::inf("[inf -inf] | describe", "list<float>")]
@@ -361,7 +361,7 @@ fn assignment_with_no_var(#[case] code: &str, #[case] expected_name: &str) -> Re
     Ok(())
 }
 
-// Test for https://github.com/nushell/nushell/issues/9072
+// Test for https://github.com/ntzshell/ntzshell/issues/9072
 #[rstest]
 #[case::five_params("def a [b: bool, c: bool, d: float, e: float, f: float] {}; a true true 1 1")]
 #[case::six_params(
@@ -416,11 +416,11 @@ fn quotes_with_equals() -> Result {
     test()
         .run(
             r#"
-                let query_prefix = "https://api.github.com/search/issues?q=repo:nushell/"
+                let query_prefix = "https://api.github.com/search/issues?q=repo:ntzshell/"
                 $query_prefix
             "#,
         )
-        .expect_value_eq("https://api.github.com/search/issues?q=repo:nushell/")
+        .expect_value_eq("https://api.github.com/search/issues?q=repo:ntzshell/")
 }
 
 #[test]
@@ -428,11 +428,11 @@ fn string_interp_with_equals() -> Result {
     test()
         .run(
             r#"
-                let query_prefix = $"https://api.github.com/search/issues?q=repo:nushell/"
+                let query_prefix = $"https://api.github.com/search/issues?q=repo:ntzshell/"
                 $query_prefix
             "#,
         )
-        .expect_value_eq("https://api.github.com/search/issues?q=repo:nushell/")
+        .expect_value_eq("https://api.github.com/search/issues?q=repo:ntzshell/")
 }
 
 #[test]
@@ -440,11 +440,11 @@ fn raw_string_with_equals() -> Result {
     test()
         .run(
             "
-            let query_prefix = r#'https://api.github.com/search/issues?q=repo:nushell/'#
+            let query_prefix = r#'https://api.github.com/search/issues?q=repo:ntzshell/'#
             $query_prefix
         ",
         )
-        .expect_value_eq("https://api.github.com/search/issues?q=repo:nushell/")
+        .expect_value_eq("https://api.github.com/search/issues?q=repo:ntzshell/")
 }
 
 #[test]
@@ -457,8 +457,8 @@ fn raw_string_with_hashtag() -> Result {
 #[test]
 fn list_quotes_with_equals() -> Result {
     test()
-        .run(r#"["https://api.github.com/search/issues?q=repo:nushell/"] | get 0"#)
-        .expect_value_eq("https://api.github.com/search/issues?q=repo:nushell/")
+        .run(r#"["https://api.github.com/search/issues?q=repo:ntzshell/"] | get 0"#)
+        .expect_value_eq("https://api.github.com/search/issues?q=repo:ntzshell/")
 }
 
 #[test]
@@ -502,7 +502,7 @@ fn bare_word_names() -> Result {
 fn duplicate_literal_names(#[case] code: &str) -> Result {
     test()
         .run(code)
-        .expect_error_code_eq("nu::parser::column_defined_twice")
+        .expect_error_code_eq("ntz::parser::column_defined_twice")
 }
 
 /// A key only known at runtime is still checked when the record is built.
@@ -510,7 +510,7 @@ fn duplicate_literal_names(#[case] code: &str) -> Result {
 fn duplicate_runtime_name() -> Result {
     test()
         .run("let k = 'a'; {a: 1, $k: 2}")
-        .expect_error_code_eq("nu::shell::column_defined_twice")
+        .expect_error_code_eq("ntz::shell::column_defined_twice")
 }
 
 /// An extra `]` after a list is unbalanced, as an extra `}` or `)` is.
@@ -521,7 +521,7 @@ fn duplicate_runtime_name() -> Result {
 fn list_extra_closing_bracket(#[case] code: &str) -> Result {
     test()
         .run(code)
-        .expect_error_code_eq("nu::parser::unbalanced_delimiter")
+        .expect_error_code_eq("ntz::parser::unbalanced_delimiter")
 }
 
 /// A word that isn't a list may have a `]` after its first bracket group closes, as glob and
@@ -651,8 +651,8 @@ fn doc_comments_from_crlf_source(#[case] code: &str, #[case] expected: &str) -> 
 #[test]
 fn equals_separates_long_flag() -> Result {
     test()
-        .run("'nushell' | fill --alignment right --width=10 --character='-'")
-        .expect_value_eq("---nushell")
+        .run("'ntzshell' | fill --alignment right --width=10 --character='-'")
+        .expect_value_eq("---ntzshell")
 }
 
 #[test]
@@ -690,7 +690,7 @@ fn append_assign_takes_pipeline() -> Result {
 #[rstest]
 #[case::bare("cococo")]
 #[case::quoted("`cococo`")]
-#[nu_test_support::test]
+#[ntz_test_support::test]
 #[deps(TESTBIN_COCOCO)]
 fn assign_external_fails(#[case] external: &str) -> Result {
     let code = format!("$env.FOO = {external}");
@@ -708,7 +708,7 @@ fn assign_external_fails(#[case] external: &str) -> Result {
 #[rstest]
 #[case::with_caret("^cococo")]
 #[case::quoted_with_caret("^`cococo`")]
-#[nu_test_support::test]
+#[ntz_test_support::test]
 #[deps(TESTBIN_COCOCO)]
 fn assign_external_works(#[case] external: &str) -> Result {
     let code = format!("$env.FOO = {external}; $env.FOO");
@@ -778,10 +778,10 @@ fn plain_help_keeps_alias_resolution_behavior() -> Result {
 }
 
 #[rstest]
-#[case::unknown_command("%nu --version")]
+#[case::unknown_command("%ntz --version")]
 #[case::custom_command("def foo [] { 'ok' }; %foo")]
 #[case::alias_to_internal("def foo [] { 'ok' }; alias bar = foo; %bar")]
-#[case::alias_to_external("alias ext = ^nu --version; %ext")]
+#[case::alias_to_external("alias ext = ^ntz --version; %ext")]
 fn percent_requires_builtin(#[case] code: &str) -> Result {
     let err = test().run(code).expect_parse_error()?;
     match err {
@@ -923,20 +923,20 @@ fn percent_dynamic_dispatch_shows_help(#[case] args: &str) -> Result {
 }
 
 #[rstest]
-#[case::unknown_flag("sort", "--bogus", "nu::parser::unknown_flag")]
-#[case::unknown_short_flag("sort", "-x", "nu::parser::unknown_flag")]
-#[case::extra_positional("sort", "foo", "nu::parser::extra_positional")]
+#[case::unknown_flag("sort", "--bogus", "ntz::parser::unknown_flag")]
+#[case::unknown_short_flag("sort", "-x", "ntz::parser::unknown_flag")]
+#[case::extra_positional("sort", "foo", "ntz::parser::extra_positional")]
 // Only a bare word is a flag, as in a direct call, so a quoted one or one in a variable is a
 // positional argument.
-#[case::quoted_flag("sort", r#""--reverse""#, "nu::parser::extra_positional")]
-#[case::flag_in_a_variable("sort", "$flag", "nu::parser::extra_positional")]
-#[case::unknown_record_key("sort", "...{bogus: true}", "nu::shell::error")]
-#[case::bad_switch_value("sort", "--reverse=5", "nu::shell::cant_convert")]
-#[case::missing_flag_value("fill", "--width", "nu::parser::missing_flag_param")]
-#[case::missing_positional("str replace", "a", "nu::parser::missing_positional")]
+#[case::quoted_flag("sort", r#""--reverse""#, "ntz::parser::extra_positional")]
+#[case::flag_in_a_variable("sort", "$flag", "ntz::parser::extra_positional")]
+#[case::unknown_record_key("sort", "...{bogus: true}", "ntz::shell::error")]
+#[case::bad_switch_value("sort", "--reverse=5", "ntz::shell::cant_convert")]
+#[case::missing_flag_value("fill", "--width", "ntz::parser::missing_flag_param")]
+#[case::missing_positional("str replace", "a", "ntz::parser::missing_positional")]
 // As in a direct call, `--help` shows help only once the other arguments check out.
-#[case::help_with_an_extra_positional("sort", "foo --help", "nu::parser::extra_positional")]
-#[case::help_with_an_unknown_flag("sort", "--help --bogus", "nu::parser::unknown_flag")]
+#[case::help_with_an_extra_positional("sort", "foo --help", "ntz::parser::extra_positional")]
+#[case::help_with_an_unknown_flag("sort", "--help --bogus", "ntz::parser::unknown_flag")]
 fn percent_dynamic_dispatch_rejects_arguments_the_builtin_does_not(
     #[case] builtin: &str,
     #[case] args: &str,
@@ -1188,11 +1188,11 @@ fn point_in_time_operators(#[case] code: &str, #[case] expected: bool) -> Result
 
 #[test]
 fn older_than_filters_rows_with_untyped_dates() -> Result {
-    // `from nuon` hides the column type from the parser, like `ls | where modified ...` does.
+    // `from ntzson` hides the column type from the parser, like `ls | where modified ...` does.
     let code = "
         [[name, modified]; [old, 2020-01-01], [new, ((date now) - 1day)]]
-        | to nuon
-        | from nuon
+        | to ntzson
+        | from ntzson
         | where modified older-than 2wk
         | get name
     ";
@@ -1204,7 +1204,7 @@ fn older_than_filters_rows_with_untyped_dates() -> Result {
 fn older_than_skips_rows_without_a_date() -> Result {
     let code = "
         '[[name, modified]; [none, null], [old, 2020-01-01]]'
-        | from nuon
+        | from ntzson
         | where modified older-than 2wk
         | get name
     ";
@@ -1216,7 +1216,7 @@ fn older_than_skips_rows_without_a_date() -> Result {
 fn older_than_null_on_untyped_column_parses() -> Result {
     // An `any` column against `nothing` types as `bool`, as `where a < null` does, so the row
     // condition is accepted.
-    let code = "'[[a]; [2020-01-01]]' | from nuon | where a older-than null | length";
+    let code = "'[[a]; [2020-01-01]]' | from ntzson | where a older-than null | length";
 
     test().run(code).expect_value_eq(0)
 }
@@ -1262,11 +1262,11 @@ fn date_duration_parse_error_help(#[case] code: &str, #[case] expected: &str) ->
 
 #[rstest]
 #[case::ordering(
-    "'[[d]; [2020-01-01]]' | from nuon | where d < 2wk",
+    "'[[d]; [2020-01-01]]' | from ntzson | where d < 2wk",
     "`$date older-than 2wk`"
 )]
 #[case::duration_first(
-    "'[[d]; [1wk]]' | from nuon | where d older-than 2wk",
+    "'[[d]; [1wk]]' | from ntzson | where d older-than 2wk",
     "the datetime goes on the left"
 )]
 fn date_duration_runtime_error_help(#[case] code: &str, #[case] expected: &str) -> Result {
@@ -1308,7 +1308,7 @@ fn older_than_rejects_non_date_operand_at_parse_time(#[case] code: &str) -> Resu
 fn newer_than_rejects_non_date_operand_at_runtime() -> Result {
     let code = "
         '[[modified]; [yesterday]]'
-        | from nuon
+        | from ntzson
         | where modified newer-than 2wk
     ";
 
@@ -1429,10 +1429,10 @@ fn performance_nested_modules() -> Result {
         module foo { module foo { module foo { module foo {
         module foo { module foo { module foo { module foo {
         module foo { module foo { module foo { module foo {
-        use bar.nu }}}}}}}}}}}}}}}}}}}}}}}}}}}}
+        use bar.ntz }}}}}}}}}}}}}}}}}}}}}}}}}}}}
     ";
     let err = test().run(code).expect_parse_error()?;
-    assert_matches!(err, ParseError::ModuleNotFound(_, module) if module == "bar.nu");
+    assert_matches!(err, ParseError::ModuleNotFound(_, module) if module == "bar.ntz");
     Ok(())
 }
 
@@ -1722,7 +1722,7 @@ fn invalid_zoned_date_literal(#[case] code: &str, #[case] expected: &str) -> Res
 #[test]
 fn date_literal_without_seconds() -> Result {
     test()
-        .run("[2024-01-15T10:00] | first | to nuon")
+        .run("[2024-01-15T10:00] | first | to ntzson")
         .expect_value_eq("2024-01-15T10:00:00+00:00")
 }
 
@@ -1804,7 +1804,7 @@ mod plugin_tests {
     #[test]
     fn plugin_use_with_string_literal() -> Result {
         let err = test()
-            .run("plugin use 'nu-plugin-math'")
+            .run("plugin use 'ntz-plugin-math'")
             .expect_parse_error()?;
         assert_matches!(
             err,
@@ -1816,7 +1816,7 @@ mod plugin_tests {
     #[test]
     fn plugin_use_with_string_constant() -> Result {
         let input = "
-            const file = 'nu-plugin-math'
+            const file = 'ntz-plugin-math'
             plugin use $file
         ";
         // should not fail with `not a constant`
@@ -1831,7 +1831,7 @@ mod plugin_tests {
     #[test]
     fn plugin_use_with_string_variable() -> Result {
         let input = "
-            let file = 'nu-plugin-math'
+            let file = 'ntz-plugin-math'
             plugin use $file
         ";
         let err = test().run(input).expect_parse_error()?;
@@ -1886,7 +1886,7 @@ fn extern_with_reserved_variable_name_1() -> Result {
 #[test]
 fn extern_with_reserved_variable_name_2() -> Result {
     test()
-        .run("export extern cmd (in, --env, ...nu)")
+        .run("export extern cmd (in, --env, ...ntz)")
         .expect_value_eq(())
 }
 
@@ -1998,8 +1998,8 @@ fn unit_literal_scaled_out_of_range(#[case] code: &str) -> Result {
 #[case::largest_duration("9223372036854775807ns | into int", i64::MAX)]
 #[case::largest_filesize("9223372036854775807b | into int", i64::MAX)]
 #[case::smallest_duration("-9223372036854775808ns | into int", i64::MIN)]
-#[case::nuon_round_trip(
-    "9223372036854775807 | into duration | to nuon | from nuon | into int",
+#[case::ntzson_round_trip(
+    "9223372036854775807 | into duration | to ntzson | from ntzson | into int",
     i64::MAX
 )]
 fn unit_literal_limits(#[case] code: &str, #[case] expected: i64) -> Result {
@@ -2093,7 +2093,7 @@ fn let_variable_record_runtime_mismatch() -> Result {
 
     // This conversion should fail due to a key mismatch
     let err = err.into_labeled()?;
-    assert_eq!(err.code.as_deref(), Some("nu::shell::type_mismatch"));
+    assert_eq!(err.code.as_deref(), Some("ntz::shell::type_mismatch"));
     let labels = err
         .labels
         .iter()
@@ -2108,7 +2108,7 @@ fn let_variable_record_runtime_mismatch() -> Result {
 #[case::string_int("a.0", "record<b: int>")]
 #[case::string_int_string("a.0.b", "int")]
 #[case::string_string_int("a.b.0", "int")]
-#[nu_test_support::test]
+#[ntz_test_support::test]
 #[exp(CELL_PATH_TYPES)]
 fn let_assign_record_cell_path_to_wrong_type(
     #[case] cell_path: &str,
@@ -2137,7 +2137,7 @@ fn let_assign_record_cell_path_to_wrong_type(
 #[case::string_string("a.b", "list<list<int>>")]
 #[case::string_string_int("a.b.0", "list<int>")]
 #[case::string_string_int_int("a.b.0.0", "int")]
-#[nu_test_support::test]
+#[ntz_test_support::test]
 #[exp(CELL_PATH_TYPES)]
 fn let_assign_list_cell_path_to_wrong_type(
     #[case] cell_path: &str,
@@ -2166,7 +2166,7 @@ fn let_assign_list_cell_path_to_wrong_type(
 #[case::string_string("a.b", "list<list<int>>")]
 #[case::string_string_int("a.b.0", "list<int>")]
 #[case::string_string_int_int("a.b.0.0", "int")]
-#[nu_test_support::test]
+#[ntz_test_support::test]
 #[exp(CELL_PATH_TYPES)]
 fn let_assign_table_cell_path_to_wrong_type(
     #[case] cell_path: &str,
@@ -2188,7 +2188,7 @@ fn let_assign_table_cell_path_to_wrong_type(
 #[case::int("5?", "oneof<record<a: record<b: list<int>>>, nothing>")]
 #[case::int_string("0?.a", "oneof<record<b: list<int>>, nothing>")]
 #[case::last_member("0.a.b.5?", "oneof<int, nothing>")]
-#[nu_test_support::test]
+#[ntz_test_support::test]
 #[exp(CELL_PATH_TYPES)]
 fn optional_cell_path_type_includes_nothing(
     #[case] cell_path: &str,
@@ -2210,7 +2210,7 @@ fn optional_cell_path_type_includes_nothing(
 #[case::let_nothing("let l = [1]; let x: nothing = $l.5?; $x", ())]
 #[case::nothing_param("def f [x: nothing] { 'ok' }; let l = [1]; f $l.5?", "ok")]
 #[case::let_element_type("let l = [1]; let x: int = $l.0?; $x", 1)]
-#[nu_test_support::test]
+#[ntz_test_support::test]
 #[exp(CELL_PATH_TYPES)]
 fn optional_cell_path_fits_nothing_or_element_type(
     #[case] code: &str,
@@ -2521,14 +2521,14 @@ fn not_panic_with_recursive_call() -> Result {
 
     let result: CompleteResult = test()
         .cwd("tests/parsing/samples")
-        .run("nu recursive_func_with_alias.nu | complete")?;
+        .run("ntz recursive_func_with_alias.ntz | complete")?;
     assert_eq!(result.exit_code, 0);
     assert_eq!(result.stderr, "");
 
     Ok(())
 }
 
-// https://github.com/nushell/nushell/issues/16040
+// https://github.com/ntzshell/ntzshell/issues/16040
 #[test]
 #[deps(TESTBIN_COCOCO)]
 fn external_argument_with_subexpressions() -> Result {
@@ -2547,13 +2547,13 @@ fn external_argument_with_subexpressions() -> Result {
     Ok(())
 }
 
-// https://github.com/nushell/nushell/issues/16332
+// https://github.com/ntzshell/ntzshell/issues/16332
 #[test]
 fn quote_escape_but_not_env_shorthand() -> Result {
     test().run(r#""\"=foo""#).expect_value_eq("\"=foo")
 }
 
-// https://github.com/nushell/nushell/issues/16586
+// https://github.com/ntzshell/ntzshell/issues/16586
 // Shadowing the `def` keyword used to panic in the REPL; it is now rejected cleanly.
 #[rstest]
 #[case("def def (=a|s)>")]
@@ -2608,15 +2608,15 @@ fn table_literal_column_var_shell_err() -> Result {
 }
 
 #[rstest]
-#[case::piped_let_assignment("null | let nu: nothing")]
+#[case::piped_let_assignment("null | let ntz: nothing")]
 #[case::piped_let_assignment("null | let $in")]
 #[case::const_assignment("const env: nothing = null")]
-#[case::mut_assignment("mut nu = null")]
-#[case::for_loop("for nu in [] {}")]
+#[case::mut_assignment("mut ntz = null")]
+#[case::for_loop("for ntz in [] {}")]
 #[case::for_loop_with_type("for $in: int in [] {}")]
 #[case::match_pattern_list("match [1] {[$in] => $in}")]
 #[case::match_pattern_list_rest("match [1] {[..$env] => $in}")]
-#[case::match_pattern_record("{a: {b: 3}} | match $in {{a: { $nu }} => 10 }")]
+#[case::match_pattern_record("{a: {b: 3}} | match $in {{a: { $ntz }} => 10 }")]
 fn reserved_variable_name_checking(#[case] code: &str) -> Result {
     let err = test().run(code).expect_parse_error()?;
     assert_matches!(err, ParseError::NameIsBuiltinVar(_, _));
@@ -2632,7 +2632,7 @@ fn allow_it_as_variable_name() -> Result {
 
 #[test]
 fn keep_variable_it_after_where() -> Result {
-    // Test for https://github.com/nushell/nushell/issues/17380
+    // Test for https://github.com/ntzshell/ntzshell/issues/17380
     test()
         .run("let it = 3; [1 2 3 4] | where $it > 2; $it")
         .expect_value_eq(3)
@@ -2642,7 +2642,7 @@ fn keep_variable_it_after_where() -> Result {
 #[deps(NU)]
 fn external_arg_correctness(playground: Playground) -> Result {
     playground.file(
-        "script.nu",
+        "script.ntz",
         "
             def main [
                 --flag: external_arg
@@ -2663,20 +2663,20 @@ fn external_arg_correctness(playground: Playground) -> Result {
                     [arg3 $arg3 ($arg3 | describe)]
                     [rest $rest ($rest | describe)]
                 ]
-                | to nuon
+                | to ntzson
             }
             ",
     )?;
 
     let code = "
             (
-                nu script.nu
+                ntz script.ntz
                     --flag=false
                     --flag2=0001
                     --flag3='{fake: null}'
                     false 0001 '{fake: null}' false 0001 '{fake: null}'
             )
-            | from nuon
+            | from ntzson
         ";
 
     test()

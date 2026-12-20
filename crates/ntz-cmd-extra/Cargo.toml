@@ -1,0 +1,54 @@
+[package]
+authors.workspace = true
+description = "Ntzshell's extra commands that are not part of the 1.0 api standard."
+edition.workspace = true
+license.workspace = true
+name = "ntz-cmd-extra"
+repository = "https://github.com/takebox/ntzshell/tree/main/crates/ntz-cmd-extra"
+rust-version.workspace = true
+version.workspace = true
+autotests = false
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+bench = false
+harness = false
+
+[lints]
+workspace = true
+
+[[test]]
+name = "tests"
+path = "tests/main.rs"
+harness = false
+
+[dependencies]
+ntz-cmd-base.workspace = true
+ntz-engine.workspace = true
+ntz-heavy-utils = { workspace = true, features = ["endian"] }
+ntz-pretty-hex.workspace = true
+ntz-protocol.workspace = true
+ntz-utils.workspace = true
+
+# Potential dependencies for extras
+heck = { workspace = true }
+num-traits = { workspace = true }
+nu-ansi-term = { workspace = true }
+fancy-regex = { workspace = true }
+serde = { workspace = true }
+serde_urlencoded = { workspace = true }
+v_htmlescape = { workspace = true }
+itertools = { workspace = true }
+mime = { workspace = true }
+
+[dev-dependencies]
+# "os" feature required for testing examples
+ntz-cmd-lang = { workspace = true, features = ["os"] }
+ntz-command = { workspace = true, features = ["os"] }
+ntz-test-support = { path = "../ntz-test-support" }
+
+[build-dependencies]
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+quote = { workspace = true }

@@ -1,0 +1,73 @@
+[package]
+authors.workspace = true
+description = "CLI-related functionality for Ntzshell"
+repository = "https://github.com/takebox/ntzshell/tree/main/crates/ntz-cli"
+edition.workspace = true
+license.workspace = true
+name = "ntz-cli"
+rust-version.workspace = true
+version.workspace = true
+autotests = false
+
+[lib]
+bench = false
+harness = false
+
+[[test]]
+name = "tests"
+path = "tests/main.rs"
+harness = false
+
+[dev-dependencies]
+indoc = { workspace = true }
+ntz-cmd-lang = { workspace = true, features = ["os"] }
+ntz-command = { workspace = true, features = ["os"] }
+ntz-std.workspace = true
+ntz-test-support = { path = "../ntz-test-support", features = ["os"] }
+rstest = { workspace = true, default-features = false }
+tempfile = { workspace = true }
+
+[target.'cfg(unix)'.dev-dependencies]
+libc.workspace = true
+
+[dependencies]
+ntz-cmd-base.workspace = true
+ntz-command = { workspace = true, features = ["os"] }
+ntz-engine = { workspace = true, features = ["os"] }
+ntz-glob.workspace = true
+ntz-path.workspace = true
+ntz-parser.workspace = true
+ntz-plugin-engine = { workspace = true, optional = true }
+ntz-protocol = { workspace = true, features = ["os"] }
+ntz-utils.workspace = true
+ntz-color-config.workspace = true
+ntz-experimental.workspace = true
+nu-ansi-term.workspace = true
+reedline = { workspace = true, features = ["bashisms"] }
+
+crossterm = { workspace = true }
+fancy-regex = { workspace = true }
+is_executable = { workspace = true }
+jiff = { workspace = true }
+log = { workspace = true }
+lru = { workspace = true }
+lscolors = { workspace = true, default-features = false, features = ["nu-ansi-term"] }
+miette = { workspace = true, features = ["fancy-no-backtrace"] }
+nucleo-matcher = { workspace = true }
+parking_lot = { workspace = true }
+percent-encoding = { workspace = true }
+sysinfo = { workspace = true }
+strum = { workspace = true }
+unicode-segmentation = { workspace = true }
+unicode-width = { workspace = true }
+url = { workspace = true }
+uuid = { workspace = true, features = ["v4"] }
+which = { workspace = true }
+
+[features]
+plugin = ["ntz-plugin-engine"]
+system-clipboard = ["reedline/system_clipboard"]
+sqlite = ["reedline/sqlite", "ntz-protocol/sqlite", "ntz-command/sqlite"]
+
+[lints]
+workspace = true

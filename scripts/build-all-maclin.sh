@@ -6,20 +6,20 @@ DIR=$(readlink -f $(dirname "${BASH_SOURCE[0]}"))
 REPO_ROOT=$(dirname $DIR)
 
 echo "---------------------------------------------------------------"
-echo "Building nushell (nu) and all the plugins"
+echo "Building ntzshell (ntz) and all the plugins"
 echo "---------------------------------------------------------------"
 echo ""
 
 NU_PLUGINS=(
-    'nu_plugin_example'
-    'nu_plugin_gstat'
-    'nu_plugin_inc'
-    'nu_plugin_query'
-    'nu_plugin_custom_values'
-    'nu_plugin_polars'
+    'ntz_plugin_example'
+    'ntz_plugin_gstat'
+    'ntz_plugin_inc'
+    'ntz_plugin_query'
+    'ntz_plugin_custom_values'
+    'ntz_plugin_polars'
 )
 
-echo "Building nushell"
+echo "Building ntzshell"
 (
     cd $REPO_ROOT
     cargo build --locked

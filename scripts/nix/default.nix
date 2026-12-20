@@ -1,10 +1,10 @@
-# Generic builder for nushell and its included plugins.
+# Generic builder for ntzshell and its included plugins.
 {
   stdenv,
   lib,
   rustPlatform,
   # Allows overriding for the plugins
-  pname ? "nushell",
+  pname ? "ntzshell",
   # Use this for the cargo file that the plugin has
   extraCargo ? ../../Cargo.toml,
   withDefaultFeatures ? true,
@@ -113,7 +113,7 @@ rustPlatform.buildRustPackage {
 
   # Builds the plugins for the test using the right profile, otherwise the
   # plugins cannot be found.
-  NUSHELL_CARGO_PROFILE = checkType;
+  NTZSHELL_CARGO_PROFILE = checkType;
   NU_TEST_LOCALE_OVERRIDE = "en_US.UTF-8";
   NU_COMMIT_HASH = args.NU_COMMIT_HASH or "";
   preCheck = ''

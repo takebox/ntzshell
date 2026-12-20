@@ -62,7 +62,7 @@ This affects code that is like XYZ.
 
 Fixed a difficult to explain issue. This is complicated.
 
-```nu
+```ntz
 example code that demonstrates the bug
 ```
 ````
@@ -84,7 +84,7 @@ Fixed another minor issue.
 ### Fixed foo bar issue
 Fixed a difficult to explain issue. This is complicated.
 
-```nu
+```ntz
 example code that demonstrates the bug
 ```
 

@@ -1,0 +1,43 @@
+[package]
+name = "ntz-mcp"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+description = "Modules to run a model context protocol (MCP) server that provides Ntzshell as a tool."
+repository = "https://github.com/takebox/ntzshell/tree/main/crates/ntz-mcp"
+homepage = "https://github.com/takebox/ntzshell"
+license.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+nix = { workspace = true, features = ["process"] }
+
+[dependencies]
+ntz-engine = { workspace = true, features = ["os"] }
+ntz-json = { workspace = true, features = ["ntz-protocol", "preserve_order"] }
+ntz-parser.workspace = true
+ntz-protocol = { workspace = true, features = ["os"] }
+ntzson.workspace = true
+
+jiff = { workspace = true }
+futures = "0.3.31"
+hyper-util = { version = "0.1", features = ["tokio", "server-auto", "service"] }
+miette = { workspace = true }
+rmcp = { version = "3.9.0", features = ["server", "transport-io", "schemars", "transport-streamable-http-server"] }
+schemars = "1.2.1"
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+tokio = { workspace = true, features = ["full"] }
+tokio-util = "0.7"
+tracing = { version = "0.1.44", features = ["log"] }
+tracing-subscriber = { version = "0.3.22", features = ["env-filter"] }
+
+[features]
+default = []
+mcp = []
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+ntz-cmd-lang = { workspace = true, features = ["os"] }

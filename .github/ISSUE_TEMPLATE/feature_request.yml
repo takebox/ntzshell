@@ -8,12 +8,12 @@ body:
       description: Thank you for your feature request.
       options:
         - label: I have done a basic search through the issue tracker to find similar or related issues.
-        - label: I have made myself familiar with the available features of Nushell for the particular area this enhancement request touches.
+        - label: I have made myself familiar with the available features of Ntzshell for the particular area this enhancement request touches.
   - type: textarea
     id: problem
     attributes:
       label: Related problem
-      description: "A clear and concise description of what *specifically* Nushell could do to improve."
+      description: "A clear and concise description of what *specifically* Ntzshell could do to improve."
       placeholder: |
         Example: I am trying to do [...] but [...]
     validations:

@@ -2,7 +2,7 @@ image: Visual Studio 2017
 
 environment:
   global:
-    PROJECT_NAME: nushell
+    PROJECT_NAME: ntzshell
     RUST_BACKTRACE: 1
   matrix:
     - TARGET: x86_64-pc-windows-msvc

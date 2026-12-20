@@ -3,8 +3,8 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use nu_protocol::{PluginRegistryFile, PluginRegistryItem, PluginRegistryItemData, Record};
-use nu_test_support::prelude::*;
+use ntz_protocol::{PluginRegistryFile, PluginRegistryItem, PluginRegistryItemData, Record};
+use ntz_test_support::prelude::*;
 use rstest::rstest;
 
 #[derive(Debug)]
@@ -18,8 +18,8 @@ impl EmptyConfigs {
     #[track_caller]
     fn new(root: impl AsRef<Path>) -> Self {
         let root = root.as_ref();
-        let config = root.join("config.nu");
-        let env = root.join("env.nu");
+        let config = root.join("config.ntz");
+        let env = root.join("env.ntz");
         let plugin = root.join("plugin.msgpackz");
         File::create(&config).unwrap();
         File::create(&env).unwrap();
@@ -31,12 +31,12 @@ impl EmptyConfigs {
         }
     }
 
-    fn nu(&self) -> String {
+    fn ntz(&self) -> String {
         format!(
             "
                 let commands = $in
                 (
-                    nu --no-std-lib
+                    ntz --no-std-lib
                        --config {config} 
                        --env-config {env} 
                        --plugin-config {plugin} 
@@ -52,22 +52,22 @@ impl EmptyConfigs {
 
 #[test]
 #[deps(NU, NU_PLUGIN_EXAMPLE)]
-fn plugin_add_then_restart_nu(playground: Playground) -> Result {
+fn plugin_add_then_restart_ntz(playground: Playground) -> Result {
     let configs = EmptyConfigs::new(playground.path());
-    let nu = configs.nu();
+    let ntz = configs.ntz();
     let commands = format!("plugin add {}", NU_PLUGIN_EXAMPLE.path().display());
-    test().run_with_data(&nu, commands).expect_value_eq("")?;
+    test().run_with_data(&ntz, commands).expect_value_eq("")?;
     let commands = "plugin list --engine | get name | str join ','";
     test()
-        .run_with_data(&nu, commands)
+        .run_with_data(&ntz, commands)
         .expect_value_eq("example")
 }
 
 #[test]
 #[deps(NU, NU_PLUGIN_EXAMPLE)]
-fn plugin_add_in_nu_plugin_dirs_consts(playground: Playground) -> Result {
+fn plugin_add_in_ntz_plugin_dirs_consts(playground: Playground) -> Result {
     let configs = EmptyConfigs::new(playground.path());
-    let nu = configs.nu();
+    let ntz = configs.ntz();
 
     let commands = format!(
         "
@@ -80,7 +80,7 @@ fn plugin_add_in_nu_plugin_dirs_consts(playground: Playground) -> Result {
     );
 
     let mut tester = test();
-    tester.run_with_data(&nu, commands).expect_value_eq("")?;
+    tester.run_with_data(&ntz, commands).expect_value_eq("")?;
     tester
         .run_with_data("open $in | get plugins.name ", configs.plugin.as_path())
         .expect_value_eq(["example"])
@@ -88,9 +88,9 @@ fn plugin_add_in_nu_plugin_dirs_consts(playground: Playground) -> Result {
 
 #[test]
 #[deps(NU, NU_PLUGIN_EXAMPLE)]
-fn plugin_add_in_nu_plugin_dirs_env(playground: Playground) -> Result {
+fn plugin_add_in_ntz_plugin_dirs_env(playground: Playground) -> Result {
     let configs = EmptyConfigs::new(playground.path());
-    let nu = configs.nu();
+    let ntz = configs.ntz();
 
     let commands = format!(
         "
@@ -102,7 +102,7 @@ fn plugin_add_in_nu_plugin_dirs_env(playground: Playground) -> Result {
     );
 
     let mut tester = test();
-    tester.run_with_data(&nu, commands).expect_value_eq("")?;
+    tester.run_with_data(&ntz, commands).expect_value_eq("")?;
     tester
         .run_with_data("open $in | get plugins.name ", configs.plugin.as_path())
         .expect_value_eq(["example"])
@@ -111,7 +111,7 @@ fn plugin_add_in_nu_plugin_dirs_env(playground: Playground) -> Result {
 #[rstest]
 #[case::unnested("test-plugin-file.msgpackz")]
 #[case::nested("nested/dirs/test-plugin-file.msgpackz")]
-#[nu_test_support::test]
+#[ntz_test_support::test]
 #[deps(NU_PLUGIN_EXAMPLE)]
 fn plugin_add_to_custom_path(
     #[ignore] playground: Playground,
@@ -132,9 +132,9 @@ fn plugin_add_to_custom_path(
 
 #[test]
 #[deps(NU, NU_PLUGIN_EXAMPLE, NU_PLUGIN_INC)]
-fn plugin_rm_then_restart_nu(playground: Playground) -> Result {
+fn plugin_rm_then_restart_ntz(playground: Playground) -> Result {
     let configs = EmptyConfigs::new(playground.path());
-    let nu = configs.nu();
+    let ntz = configs.ntz();
     let mut tester = test();
 
     // fill plugin config with something
@@ -151,12 +151,12 @@ fn plugin_rm_then_restart_nu(playground: Playground) -> Result {
 
     // remove the plugin
     tester
-        .run_with_data(&nu, "plugin rm example")
+        .run_with_data(&ntz, "plugin rm example")
         .expect_value_eq("")?;
 
     // verify plugin got removed
     tester
-        .run_with_data(&nu, "plugin list | get name | to json --raw")
+        .run_with_data(&ntz, "plugin list | get name | to json --raw")
         .expect_value_eq(r#"["inc"]"#)
 }
 
@@ -165,7 +165,7 @@ fn plugin_rm_then_restart_nu(playground: Playground) -> Result {
 fn plugin_rm_not_found(playground: Playground) -> Result {
     let configs = EmptyConfigs::new(playground.path());
     let outcome: Record =
-        test().run_with_data(format!("{} | complete", configs.nu()), "plugin rm example")?;
+        test().run_with_data(format!("{} | complete", configs.ntz()), "plugin rm example")?;
     assert_ne!(outcome["exit_code"], Value::test_int(0));
     assert_contains("example", outcome["stderr"].as_str().unwrap());
     Ok(())
@@ -206,7 +206,7 @@ fn plugin_rm_from_custom_path(
         .expect_value_eq(["inc"])
 }
 
-/// Running nu with a test plugin file that fails to parse on one plugin should just cause a warning
+/// Running ntz with a test plugin file that fails to parse on one plugin should just cause a warning
 /// but the others should be loaded
 #[test]
 #[deps(NU, NU_PLUGIN_EXAMPLE)]
@@ -225,7 +225,7 @@ fn warning_on_invalid_plugin_item(playground: Playground) -> Result {
     });
     registry.upsert_plugin(PluginRegistryItem {
         name: "badtest".into(),
-        filename: playground.path().join("nu_plugin_badtest"),
+        filename: playground.path().join("ntz_plugin_badtest"),
         shell: None,
         data: PluginRegistryItemData::Invalid,
     });
@@ -234,8 +234,8 @@ fn warning_on_invalid_plugin_item(playground: Playground) -> Result {
         .unwrap();
 
     let outcome: Record = test().run_with_data(
-        format!("{} | complete", configs.nu()),
-        "plugin list --engine | get name | to nuon --raw",
+        format!("{} | complete", configs.ntz()),
+        "plugin list --engine | get name | to ntzson --raw",
     )?;
 
     assert_eq!(outcome["exit_code"], Value::test_int(0));
@@ -257,7 +257,7 @@ fn plugin_use_error_not_found(playground: Playground) -> Result {
         .unwrap();
 
     let outcome: Record = test().run_with_data(
-        format!("{} | complete", configs.nu()),
+        format!("{} | complete", configs.ntz()),
         "plugin use custom_values",
     )?;
     assert_contains("Plugin not found", outcome["stderr"].as_str().unwrap());
@@ -270,11 +270,11 @@ fn plugin_use_error_not_found(playground: Playground) -> Result {
 fn plugin_shows_up_in_default_plugin_list_after_add(playground: Playground) -> Result {
     let configs = EmptyConfigs::new(playground.path());
     let commands = format!(
-        "plugin add '{}'; plugin list | get status | to nuon --raw",
+        "plugin add '{}'; plugin list | get status | to ntzson --raw",
         NU_PLUGIN_EXAMPLE.path().display()
     );
     test()
-        .run_with_data(configs.nu(), commands)
+        .run_with_data(configs.ntz(), commands)
         .expect_value_eq("[added]")
 }
 
@@ -292,8 +292,8 @@ fn plugin_shows_removed_after_removing(playground: Playground) -> Result {
 
     test()
         .run_with_data(
-            configs.nu(),
-            "plugin rm example; plugin list | get status | to nuon --raw",
+            configs.ntz(),
+            "plugin rm example; plugin list | get status | to ntzson --raw",
         )
         .expect_value_eq("[removed]")
 }
@@ -302,20 +302,20 @@ fn plugin_shows_removed_after_removing(playground: Playground) -> Result {
 #[deps(NU, NU_PLUGIN_EXAMPLE)]
 fn plugin_add_and_then_use(playground: Playground) -> Result {
     let configs = EmptyConfigs::new(playground.path());
-    let nu = configs.nu();
+    let ntz = configs.ntz();
     let mut tester = test();
 
     let plugin_add = format!("plugin add '{}'", NU_PLUGIN_EXAMPLE.path().display());
     test()
-        .run_with_data(configs.nu(), plugin_add)
+        .run_with_data(configs.ntz(), plugin_add)
         .expect_value_eq("")?;
 
     let plugin_use = "
         plugin use example
-        plugin list --engine | get name | to nuon --raw
+        plugin list --engine | get name | to ntzson --raw
     ";
     tester
-        .run_with_data(&nu, plugin_use)
+        .run_with_data(&ntz, plugin_use)
         .expect_value_eq("[example]")
 }
 
@@ -323,23 +323,23 @@ fn plugin_add_and_then_use(playground: Playground) -> Result {
 #[deps(NU, NU_PLUGIN_EXAMPLE)]
 fn plugin_add_and_then_use_by_filename(playground: Playground) -> Result {
     let configs = EmptyConfigs::new(playground.path());
-    let nu = configs.nu();
+    let ntz = configs.ntz();
     let mut tester = test();
 
     let plugin_add = format!("plugin add '{}'", NU_PLUGIN_EXAMPLE.path().display());
     test()
-        .run_with_data(configs.nu(), plugin_add)
+        .run_with_data(configs.ntz(), plugin_add)
         .expect_value_eq("")?;
 
     let plugin_use = format!(
         "
             plugin use '{}'
-            plugin list --engine | get name | to nuon --raw
+            plugin list --engine | get name | to ntzson --raw
         ",
         NU_PLUGIN_EXAMPLE.path().display()
     );
     tester
-        .run_with_data(&nu, plugin_use)
+        .run_with_data(&ntz, plugin_use)
         .expect_value_eq("[example]")
 }
 
@@ -347,7 +347,7 @@ fn plugin_add_and_then_use_by_filename(playground: Playground) -> Result {
 #[deps(NU, NU_PLUGIN_EXAMPLE)]
 fn plugin_add_then_use_with_custom_path(playground: Playground) -> Result {
     let configs = EmptyConfigs::new(playground.path());
-    let nu = configs.nu();
+    let ntz = configs.ntz();
     let mut tester = test();
 
     let plugin_add = format!(
@@ -356,17 +356,17 @@ fn plugin_add_then_use_with_custom_path(playground: Playground) -> Result {
         NU_PLUGIN_EXAMPLE.path().display()
     );
     test()
-        .run_with_data(configs.nu(), plugin_add)
+        .run_with_data(configs.ntz(), plugin_add)
         .expect_value_eq("")?;
 
     let plugin_use = format!(
         "
             plugin use --plugin-config '{0}' example
-            plugin list --engine | get name | to nuon --raw
+            plugin list --engine | get name | to ntzson --raw
         ",
         configs.plugin.display()
     );
     tester
-        .run_with_data(&nu, plugin_use)
+        .run_with_data(&ntz, plugin_use)
         .expect_value_eq("[example]")
 }

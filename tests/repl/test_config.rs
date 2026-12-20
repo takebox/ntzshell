@@ -1,7 +1,7 @@
 use crate::repl::tests::{TestResult, fail_test, run_test, run_test_std};
 
-/// Defaults for color_config, menus, and Nushell menu keybindings live on
-/// `Config::default()` so they are visible even under `nu -n` / without sourcing
+/// Defaults for color_config, menus, and Ntzshell menu keybindings live on
+/// `Config::default()` so they are visible even under `ntz -n` / without sourcing
 /// config files.
 #[test]
 fn default_config_color_menus_keybindings_viewable() -> TestResult {
@@ -24,7 +24,7 @@ fn default_config_color_menus_keybindings_viewable() -> TestResult {
 }
 
 #[test]
-fn mutate_nu_config() -> TestResult {
+fn mutate_ntz_config() -> TestResult {
     run_test_std(
         "$env.config.footer_mode = 30; $env.config.footer_mode",
         "30",
@@ -32,7 +32,7 @@ fn mutate_nu_config() -> TestResult {
 }
 
 #[test]
-fn mutate_nu_config_nested_ls() -> TestResult {
+fn mutate_ntz_config_nested_ls() -> TestResult {
     run_test_std(
         "$env.config.ls.clickable_links = false; $env.config.ls.clickable_links",
         "false",
@@ -40,7 +40,7 @@ fn mutate_nu_config_nested_ls() -> TestResult {
 }
 
 #[test]
-fn mutate_nu_config_nested_table() -> TestResult {
+fn mutate_ntz_config_nested_table() -> TestResult {
     run_test_std(
         "
             $env.config.table.trim.methodology = 'wrapping'
@@ -52,7 +52,7 @@ fn mutate_nu_config_nested_table() -> TestResult {
 }
 
 #[test]
-fn mutate_nu_config_nested_menu() -> TestResult {
+fn mutate_ntz_config_nested_menu() -> TestResult {
     run_test_std(
         r#"
             $env.config.menus = [
@@ -110,7 +110,7 @@ fn assigning_menus_replaces_appends_and_filters() -> TestResult {
 }
 
 #[test]
-fn mutate_nu_config_nested_keybindings() -> TestResult {
+fn mutate_ntz_config_nested_keybindings() -> TestResult {
     run_test_std(
         "
             $env.config.keybindings = [
@@ -150,7 +150,7 @@ fn assigning_keybindings_replaces_appends_and_filters() -> TestResult {
 }
 
 #[test]
-fn mutate_nu_config_nested_color_nested() -> TestResult {
+fn mutate_ntz_config_nested_color_nested() -> TestResult {
     run_test_std(
         "$env.config.color_config.shape_flag = 'cyan'; $env.config.color_config.shape_flag",
         "cyan",
@@ -158,7 +158,7 @@ fn mutate_nu_config_nested_color_nested() -> TestResult {
 }
 
 #[test]
-fn mutate_nu_config_nested_completion() -> TestResult {
+fn mutate_ntz_config_nested_completion() -> TestResult {
     run_test_std(
         "$env.config.completions.external.enable = false; $env.config.completions.external.enable",
         "false",
@@ -166,7 +166,7 @@ fn mutate_nu_config_nested_completion() -> TestResult {
 }
 
 #[test]
-fn mutate_nu_config_nested_auto_pairs() -> TestResult {
+fn mutate_ntz_config_nested_auto_pairs() -> TestResult {
     run_test_std(
         "$env.config.auto_pairs.enable = true; $env.config.auto_pairs.enable",
         "true",
@@ -174,12 +174,12 @@ fn mutate_nu_config_nested_auto_pairs() -> TestResult {
 }
 
 #[test]
-fn reject_nu_config_auto_pairs_non_record() -> TestResult {
+fn reject_ntz_config_auto_pairs_non_record() -> TestResult {
     fail_test("$env.config.auto_pairs = true", "Type mismatch")
 }
 
 #[test]
-fn default_nu_config_auto_pairs() -> TestResult {
+fn default_ntz_config_auto_pairs() -> TestResult {
     run_test(
         r#"
             [
@@ -192,20 +192,20 @@ fn default_nu_config_auto_pairs() -> TestResult {
 }
 
 #[test]
-fn round_trip_nu_config_auto_pairs() -> TestResult {
+fn round_trip_ntz_config_auto_pairs() -> TestResult {
     run_test(
         r#"
             $env.config.auto_pairs.pairs = ["()" "<>"]
             $env.config.auto_pairs.also.in_string = ["()"]
             $env.config = $env.config
-            $env.config.auto_pairs | to nuon
+            $env.config.auto_pairs | to ntzson
         "#,
         r#"{enable: false, pairs: ["()", <>], also: {in_string: ["()"], in_comment: [], after_word: [], before_text: []}}"#,
     )
 }
 
 #[test]
-fn keep_nu_config_auto_pairs_pairs_on_invalid_element() -> TestResult {
+fn keep_ntz_config_auto_pairs_pairs_on_invalid_element() -> TestResult {
     run_test(
         r#"
             try { $env.config.auto_pairs.pairs = ["<>" "("] }
@@ -216,7 +216,7 @@ fn keep_nu_config_auto_pairs_pairs_on_invalid_element() -> TestResult {
 }
 
 #[test]
-fn mutate_nu_config_auto_pairs_also_warning() -> TestResult {
+fn mutate_ntz_config_auto_pairs_also_warning() -> TestResult {
     fail_test(
         r#"$env.config.auto_pairs.pairs = ["()"]; $env.config.auto_pairs.also.in_string = ["<>"]"#,
         "this pair is not in auto_pairs.pairs",
@@ -232,7 +232,7 @@ fn mutate_nu_config_auto_pairs_also_warning() -> TestResult {
 }
 
 #[test]
-fn reject_nu_config_auto_pairs_pair_of_wrong_length() -> TestResult {
+fn reject_ntz_config_auto_pairs_pair_of_wrong_length() -> TestResult {
     fail_test(
         r#"$env.config.auto_pairs.pairs = ["()" "("]"#,
         "a string of two characters",
@@ -244,7 +244,7 @@ fn reject_nu_config_auto_pairs_pair_of_wrong_length() -> TestResult {
 }
 
 #[test]
-fn reject_nu_config_auto_pairs_non_string_pair() -> TestResult {
+fn reject_ntz_config_auto_pairs_non_string_pair() -> TestResult {
     fail_test(
         r#"$env.config.auto_pairs.pairs = ["()" 3]"#,
         "Type mismatch",
@@ -252,7 +252,7 @@ fn reject_nu_config_auto_pairs_non_string_pair() -> TestResult {
 }
 
 #[test]
-fn reject_nu_config_auto_pairs_pair_of_one_grapheme() -> TestResult {
+fn reject_ntz_config_auto_pairs_pair_of_one_grapheme() -> TestResult {
     fail_test(
         r#"$env.config.auto_pairs.pairs = ["e\u{301}"]"#,
         "a string of two characters",
@@ -264,7 +264,7 @@ fn reject_nu_config_auto_pairs_pair_of_one_grapheme() -> TestResult {
 }
 
 #[test]
-fn mutate_nu_config_auto_pairs_non_ascii_pair() -> TestResult {
+fn mutate_ntz_config_auto_pairs_non_ascii_pair() -> TestResult {
     run_test(
         r#"$env.config.auto_pairs.pairs = ["«»"]; $env.config.auto_pairs.pairs.0"#,
         "«»",
@@ -272,12 +272,12 @@ fn mutate_nu_config_auto_pairs_non_ascii_pair() -> TestResult {
 }
 
 #[test]
-fn reject_nu_config_auto_pairs_also_non_record() -> TestResult {
+fn reject_ntz_config_auto_pairs_also_non_record() -> TestResult {
     fail_test("$env.config.auto_pairs.also = []", "Type mismatch")
 }
 
 #[test]
-fn reject_nu_config_auto_pairs_unknown_also_key() -> TestResult {
+fn reject_ntz_config_auto_pairs_unknown_also_key() -> TestResult {
     fail_test(
         r#"$env.config.auto_pairs.also.in_word = ["()"]"#,
         "Unknown config option",
@@ -285,7 +285,7 @@ fn reject_nu_config_auto_pairs_unknown_also_key() -> TestResult {
 }
 
 #[test]
-fn mutate_nu_config_nested_history() -> TestResult {
+fn mutate_ntz_config_nested_history() -> TestResult {
     run_test_std(
         "$env.config.history.max_size = 100; $env.config.history.max_size",
         "100",
@@ -293,7 +293,7 @@ fn mutate_nu_config_nested_history() -> TestResult {
 }
 
 #[test]
-fn mutate_nu_config_nested_filesize() -> TestResult {
+fn mutate_ntz_config_nested_filesize() -> TestResult {
     run_test_std(
         "$env.config.filesize.unit = 'kB'; $env.config.filesize.unit",
         "kB",
@@ -301,7 +301,7 @@ fn mutate_nu_config_nested_filesize() -> TestResult {
 }
 
 #[test]
-fn mutate_nu_config_plugin() -> TestResult {
+fn mutate_ntz_config_plugin() -> TestResult {
     run_test_std(
         "
             $env.config.plugins = {
@@ -318,12 +318,12 @@ fn mutate_nu_config_plugin() -> TestResult {
 }
 
 #[test]
-fn reject_nu_config_plugin_non_record() -> TestResult {
+fn reject_ntz_config_plugin_non_record() -> TestResult {
     fail_test("$env.config.plugins = 5", "Type mismatch")
 }
 
 #[test]
-fn mutate_nu_config_plugin_gc_default_enabled() -> TestResult {
+fn mutate_ntz_config_plugin_gc_default_enabled() -> TestResult {
     run_test(
         "
             $env.config.plugin_gc.default.enabled = false
@@ -334,7 +334,7 @@ fn mutate_nu_config_plugin_gc_default_enabled() -> TestResult {
 }
 
 #[test]
-fn mutate_nu_config_plugin_gc_default_stop_after() -> TestResult {
+fn mutate_ntz_config_plugin_gc_default_stop_after() -> TestResult {
     run_test(
         "
             $env.config.plugin_gc.default.stop_after = 20sec
@@ -345,7 +345,7 @@ fn mutate_nu_config_plugin_gc_default_stop_after() -> TestResult {
 }
 
 #[test]
-fn mutate_nu_config_plugin_gc_default_stop_after_negative() -> TestResult {
+fn mutate_ntz_config_plugin_gc_default_stop_after_negative() -> TestResult {
     fail_test(
         "
             $env.config.plugin_gc.default.stop_after = -1sec
@@ -356,7 +356,7 @@ fn mutate_nu_config_plugin_gc_default_stop_after_negative() -> TestResult {
 }
 
 #[test]
-fn mutate_nu_config_plugin_gc_plugins() -> TestResult {
+fn mutate_ntz_config_plugin_gc_plugins() -> TestResult {
     run_test(
         "
             $env.config.plugin_gc.plugins.inc = {
@@ -370,7 +370,7 @@ fn mutate_nu_config_plugin_gc_plugins() -> TestResult {
 }
 
 #[test]
-fn mutate_nu_config_history_warning() -> TestResult {
+fn mutate_ntz_config_history_warning() -> TestResult {
     fail_test(
         r#"$env.config.history.file_format = "plaintext"; $env.config.history.isolation = true"#,
         "history isolation only compatible with SQLite format",
@@ -378,7 +378,7 @@ fn mutate_nu_config_history_warning() -> TestResult {
 }
 
 #[test]
-fn mutate_nu_config_history_ignore_space() -> TestResult {
+fn mutate_ntz_config_history_ignore_space() -> TestResult {
     run_test_std(
         "$env.config.history.ignore_space_prefixed = false; $env.config.history.ignore_space_prefixed",
         "false",

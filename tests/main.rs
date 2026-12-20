@@ -18,5 +18,5 @@ mod scope;
 mod shell;
 
 #[macro_use]
-extern crate nu_test_support;
-use nu_test_support::harness::main;
+extern crate ntz_test_support;
+use ntz_test_support::harness::main;

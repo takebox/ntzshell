@@ -1,5 +1,5 @@
-use nu_protocol::test_record;
-use nu_test_support::prelude::*;
+use ntz_protocol::test_record;
+use ntz_test_support::prelude::*;
 
 #[test]
 #[deps(NU_PLUGIN_EXAMPLE)]

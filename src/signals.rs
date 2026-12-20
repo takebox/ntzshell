@@ -1,5 +1,5 @@
-use nu_engine::exit::kill_all_jobs;
-use nu_protocol::{
+use ntz_engine::exit::kill_all_jobs;
+use ntz_protocol::{
     Handlers, SignalAction, Signals,
     engine::{EngineState, Jobs},
 };
@@ -45,7 +45,7 @@ fn handle_interrupt(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use nu_protocol::{
+    use ntz_protocol::{
         JobId,
         engine::{Job, ThreadJob},
     };

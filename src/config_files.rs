@@ -1,13 +1,13 @@
 use log::info;
 #[cfg(feature = "plugin")]
-use nu_cli::read_plugin_file;
-use nu_cli::{
+use ntz_cli::read_plugin_file;
+use ntz_cli::{
     StartupFileKind, StartupLoadContext, eval_config_contents_with_kind, eval_default_prompts,
     eval_source, report_startup_file_not_found,
 };
-use nu_config::ConfigFileKind;
-use nu_engine::exit::kill_jobs_and_exit;
-use nu_protocol::{
+use ntz_config::ConfigFileKind;
+use ntz_engine::exit::kill_jobs_and_exit;
+use ntz_protocol::{
     Config, PipelineData, Spanned,
     engine::{EngineState, Stack},
     report_shell_error,
@@ -20,7 +20,7 @@ use std::{
     path::Path,
 };
 
-const LOGINSHELL_FILE: &str = "login.nu";
+const LOGINSHELL_FILE: &str = "login.ntz";
 
 /// True when `path` is a symlink whose target does not currently exist.
 ///
@@ -212,7 +212,7 @@ pub(crate) fn read_default_env_file(engine_state: &mut EngineState, stack: &mut 
         engine_state,
         stack,
         config_file.as_bytes(),
-        "default_env.nu",
+        "default_env.ntz",
         PipelineData::empty(),
         false,
     );
@@ -257,7 +257,7 @@ pub(crate) fn read_vendor_autoload_files(engine_state: &mut EngineState, stack: 
     );
 
     // Read from the pre-resolved autoload directories (resolved in
-    // `nu_config::resolve_paths()` during startup). Vendor dirs are evaluated
+    // `ntz_config::resolve_paths()` during startup). Vendor dirs are evaluated
     // first, then user dirs, so users can override vendor autoload files.
     // Clone the dir lists to avoid borrowing engine_state twice (once for the
     // iter and again inside the closure for eval_config_contents).
@@ -279,7 +279,7 @@ pub(crate) fn read_vendor_autoload_files(engine_state: &mut EngineState, stack: 
                 let entries = read_and_sort_directory(autoload_dir);
                 if let Ok(entries) = entries {
                     for entry in entries {
-                        if !entry.ends_with(".nu") {
+                        if !entry.ends_with(".ntz") {
                             continue;
                         }
                         let path = autoload_dir.join(entry);

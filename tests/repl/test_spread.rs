@@ -1,6 +1,6 @@
 use miette::Diagnostic;
-use nu_protocol::{ParseError, ShellError};
-use nu_test_support::prelude::*;
+use ntz_protocol::{ParseError, ShellError};
+use ntz_test_support::prelude::*;
 use pretty_assertions::assert_matches;
 use rstest::rstest;
 
@@ -185,7 +185,7 @@ fn spread_external_args() -> Result {
 
     // exec doesn't have rest parameters but allows unknown arguments
     test()
-        .run(r#"nu -n -c 'exec cococo "foo" ...[5 6]'"#)
+        .run(r#"ntz -n -c 'exec cococo "foo" ...[5 6]'"#)
         .expect_value_eq("foo 5 6")
 }
 
@@ -694,7 +694,7 @@ fn spread_range(#[case] code: &str, #[case] expected: impl IntoValue) -> Result 
 fn spread_unbounded_range_errors(#[case] code: &str) -> Result {
     test()
         .run(code)
-        .expect_error_code_eq("nu::shell::incorrect_value")
+        .expect_error_code_eq("ntz::shell::incorrect_value")
 }
 
 // Outside a slice, a negative end is a plain number, so `0..-1` counts nothing, like a range

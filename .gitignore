@@ -10,8 +10,8 @@ crates/*/target
 debian/.debhelper/
 debian/debhelper-build-stamp
 debian/files
-debian/nu.substvars
-debian/nu/
+debian/ntz.substvars
+debian/ntz/
 
 # macOS junk
 .DS_Store
@@ -34,7 +34,7 @@ unstable_cargo_features.txt
 .helix
 wix/bin/
 wix/obj/
-wix/nu/
+wix/ntz/
 
 # Coverage tools
 lcov.info

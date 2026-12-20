@@ -55,14 +55,14 @@ jobs:
         $env:PATH = "$wixPath;$env:PATH"
         wix --version
 
-    - name: Setup Nushell
-      uses: hustcer/setup-nu@1b8faed9a8ff673c8ce0beae243e0b72d0787241 # v3.30
+    - name: Setup Ntzshell
+      uses: hustcer/setup-ntz@1b8faed9a8ff673c8ce0beae243e0b72d0787241 # v3.30
       with:
         version: 0.112.2
 
     - name: Release MSI Packages
-      id: nu
-      run: nu .github/workflows/release-msi.nu
+      id: ntz
+      run: ntz .github/workflows/release-msi.ntz
       env:
         OS: ${{ matrix.os }}
         REF: ${{ inputs.tag }}
@@ -75,7 +75,7 @@ jobs:
       uses: softprops/action-gh-release@69320dbe05506a9a39fc8ae11030b214ec2d1f87 # v2.0.5
       with:
         tag_name: ${{ inputs.tag }}
-        files: ${{ steps.nu.outputs.msi }}
+        files: ${{ steps.ntz.outputs.msi }}
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

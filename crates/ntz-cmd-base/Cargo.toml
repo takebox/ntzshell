@@ -1,0 +1,23 @@
+[package]
+authors.workspace = true
+description = "The foundation tools to build Ntzshell commands."
+edition.workspace = true
+license.workspace = true
+name = "ntz-cmd-base"
+repository = "https://github.com/takebox/ntzshell/tree/main/crates/ntz-cmd-base"
+rust-version.workspace = true
+version.workspace = true
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lints]
+workspace = true
+
+[dependencies]
+ntz-engine.workspace = true
+ntz-parser.workspace = true
+ntz-protocol.workspace = true
+
+indexmap = { workspace = true }
+log = { workspace = true }
+miette = { workspace = true }

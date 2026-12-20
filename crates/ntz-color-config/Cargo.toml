@@ -1,0 +1,32 @@
+[package]
+authors.workspace = true
+description = "Color configuration code used by Ntzshell"
+repository = "https://github.com/takebox/ntzshell/tree/main/crates/ntz-color-config"
+edition.workspace = true
+license.workspace = true
+name = "ntz-color-config"
+rust-version.workspace = true
+version.workspace = true
+
+[lib]
+bench = false
+harness = false
+
+[[test]]
+name = "tests"
+path = "tests/main.rs"
+harness = false
+
+[lints]
+workspace = true
+
+[dependencies]
+ntz-protocol.workspace = true
+ntz-engine.workspace = true
+ntz-json.workspace = true
+nu-ansi-term.workspace = true
+
+serde = { workspace = true, features = ["derive"] }
+
+[dev-dependencies]
+ntz-test-support = { path = "../ntz-test-support", features = ["os"] }

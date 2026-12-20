@@ -1,0 +1,42 @@
+[package]
+authors.workspace = true
+description = "Ntzshell's evaluation engine"
+repository = "https://github.com/takebox/ntzshell/tree/main/crates/ntz-engine"
+edition.workspace = true
+license.workspace = true
+name = "ntz-engine"
+rust-version.workspace = true
+autotests = false
+version.workspace = true
+
+[lib]
+bench = false
+harness = false
+
+[lints]
+workspace = true
+
+[dependencies]
+ntz-protocol.workspace = true
+ntz-experimental.workspace = true
+ntz-path.workspace = true
+ntz-glob.workspace = true
+ntz-utils.workspace = true
+fancy-regex = { workspace = true }
+log = { workspace = true }
+
+[features]
+default = ["os"]
+os = [
+  "ntz-protocol/os",
+  "ntz-test-support/os",
+  "ntz-utils/os",
+]
+plugin = [
+  "ntz-protocol/plugin",
+  "os",
+]
+
+[dev-dependencies]
+ntz-test-support = { path = "../ntz-test-support" }
+rstest.workspace = true

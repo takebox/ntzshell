@@ -1,10 +1,10 @@
 use lexopt::prelude::*;
-use nu_experimental as experimental_options;
-use nu_parser::escape_for_script_arg;
-use nu_protocol::{
+use ntz_experimental as experimental_options;
+use ntz_parser::escape_for_script_arg;
+use ntz_protocol::{
     LabeledError, ShellError, Span, Spanned, Value, config::TableMode, did_you_mean,
 };
-use nu_utils::{stdout_write_all_and_flush, strip_ansi_string_likely};
+use ntz_utils::{stdout_write_all_and_flush, strip_ansi_string_likely};
 #[cfg(feature = "plugin")]
 use std::path::Path;
 use std::{
@@ -48,10 +48,10 @@ const LOG_TARGET_VALUES: &[&str] = &["stdout", "stderr", "mixed", "file"];
 #[cfg(feature = "mcp")]
 const MCP_TRANSPORT_VALUES: &[&str] = &["stdio", "http"];
 
-// Parsed CLI output with nushell flags and script information.
+// Parsed CLI output with ntzshell flags and script information.
 #[derive(Clone, Debug)]
 pub(crate) struct ParsedCli {
-    pub(crate) nu: NushellCliArgs,
+    pub(crate) ntz: NtzshellCliArgs,
     pub(crate) script_name: String,
     pub(crate) args_to_script: Vec<String>,
 }
@@ -80,19 +80,19 @@ impl ParsedCli {
     /// return to a prompt. Server modes take precedence over commands and scripts.
     pub(crate) fn run_mode(&self) -> RunMode {
         #[cfg(feature = "mcp")]
-        if self.nu.is_mcp() {
+        if self.ntz.is_mcp() {
             return RunMode::Mcp;
         }
         #[cfg(feature = "lsp")]
-        if self.nu.is_lsp() {
+        if self.ntz.is_lsp() {
             return RunMode::Lsp;
         }
         #[cfg(feature = "dap")]
-        if self.nu.is_dap() {
+        if self.ntz.is_dap() {
             return RunMode::Dap;
         }
 
-        if let Some(commands) = &self.nu.commands {
+        if let Some(commands) = &self.ntz.commands {
             RunMode::Commands(commands.clone())
         } else if self.script_name.is_empty() {
             RunMode::Repl
@@ -181,28 +181,28 @@ const CLI_FLAGS: &[CliFlag] = &[
         Some('h'),
         "show this help message",
         CliCategory::General,
-        "nu --help",
+        "ntz --help",
     ),
     CliFlag::switch(
         "version",
         Some('v'),
         "print the version",
         CliCategory::General,
-        "nu --version",
+        "ntz --version",
     ),
     CliFlag::switch(
         "interactive",
         Some('i'),
         "start as an interactive shell",
         CliCategory::Startup,
-        "nu -i",
+        "ntz -i",
     ),
     CliFlag::switch(
         "login",
         Some('l'),
         "start as a login shell",
         CliCategory::Startup,
-        "nu -l",
+        "ntz -l",
     ),
     CliFlag::value(
         "commands",
@@ -210,7 +210,7 @@ const CLI_FLAGS: &[CliFlag] = &[
         ValueHint::String,
         "run the given commands and then exit",
         CliCategory::Startup,
-        "nu -c \"print 1\"",
+        "ntz -c \"print 1\"",
     ),
     CliFlag::value(
         "execute",
@@ -218,7 +218,7 @@ const CLI_FLAGS: &[CliFlag] = &[
         ValueHint::String,
         "run the given commands and then enter an interactive shell",
         CliCategory::Startup,
-        "nu -e \"print 1\"",
+        "ntz -e \"print 1\"",
     ),
     CliFlag::value(
         "include-path",
@@ -226,7 +226,7 @@ const CLI_FLAGS: &[CliFlag] = &[
         ValueHint::String,
         "set the NU_LIB_DIRS for the given script (delimited by char record_sep ('\x1e'))",
         CliCategory::Config,
-        "nu -I scripts",
+        "ntz -I scripts",
     ),
     CliFlag::value(
         "table-mode",
@@ -234,7 +234,7 @@ const CLI_FLAGS: &[CliFlag] = &[
         ValueHint::String,
         "the table mode to use. rounded is default.",
         CliCategory::Startup,
-        "nu -m rounded",
+        "ntz -m rounded",
     ),
     CliFlag::value(
         "error-style",
@@ -242,35 +242,35 @@ const CLI_FLAGS: &[CliFlag] = &[
         ValueHint::String,
         "the error style to use (fancy or plain). default: fancy",
         CliCategory::Startup,
-        "nu --error-style plain",
+        "ntz --error-style plain",
     ),
     CliFlag::switch(
         "no-newline",
         None,
         "print the result for --commands(-c) without a newline",
         CliCategory::Startup,
-        "nu --no-newline -c \"print 1\"",
+        "ntz --no-newline -c \"print 1\"",
     ),
     CliFlag::switch(
         "no-config-file",
         Some('n'),
         "start with no config file and no env file",
         CliCategory::Config,
-        "nu --no-config-file",
+        "ntz --no-config-file",
     ),
     CliFlag::switch(
         "no-history",
         None,
         "disable reading and writing to command history",
         CliCategory::Config,
-        "nu --no-history",
+        "ntz --no-history",
     ),
     CliFlag::switch(
         "no-std-lib",
         None,
         "start with no standard library",
         CliCategory::Config,
-        "nu --no-std-lib",
+        "ntz --no-std-lib",
     ),
     CliFlag::value(
         "config",
@@ -278,7 +278,7 @@ const CLI_FLAGS: &[CliFlag] = &[
         ValueHint::Path,
         "start with an alternate config file",
         CliCategory::Config,
-        "nu --config config.nu",
+        "ntz --config config.ntz",
     ),
     CliFlag::value(
         "env-config",
@@ -286,15 +286,15 @@ const CLI_FLAGS: &[CliFlag] = &[
         ValueHint::Path,
         "start with an alternate environment config file",
         CliCategory::Config,
-        "nu --env-config env.nu",
+        "ntz --env-config env.ntz",
     ),
     CliFlag::value(
         "config-home",
         None,
         ValueHint::Path,
-        "start with an alternate config directory (e.g. ~/.config/nushell)",
+        "start with an alternate config directory (e.g. ~/.config/ntzshell)",
         CliCategory::Config,
-        "nu --config-home /path/to/config",
+        "ntz --config-home /path/to/config",
     ),
     CliFlag::value(
         "log-level",
@@ -302,7 +302,7 @@ const CLI_FLAGS: &[CliFlag] = &[
         ValueHint::String,
         "log level for diagnostic logs (error, warn, perf, info, debug, trace). Off by default",
         CliCategory::Logging,
-        "nu --log-level info",
+        "ntz --log-level info",
     ),
     CliFlag::value(
         "log-target",
@@ -310,7 +310,7 @@ const CLI_FLAGS: &[CliFlag] = &[
         ValueHint::String,
         "set the target for the log to output. stdout, stderr(default), mixed or file (requires --log-file)",
         CliCategory::Logging,
-        "nu --log-target stdout",
+        "ntz --log-target stdout",
     ),
     CliFlag::value(
         "log-file",
@@ -318,7 +318,7 @@ const CLI_FLAGS: &[CliFlag] = &[
         ValueHint::Path,
         "specify a custom log file path (requires --log-target file and --log-level <level>)",
         CliCategory::Logging,
-        "nu --log-target file --log-file ~/.local/share/nushell/nu.log --log-level info",
+        "ntz --log-target file --log-file ~/.local/share/ntzshell/ntz.log --log-level info",
     ),
     CliFlag::value(
         "log-include",
@@ -326,7 +326,7 @@ const CLI_FLAGS: &[CliFlag] = &[
         ValueHint::ListString,
         "set the Rust module prefixes to include from the log output",
         CliCategory::Logging,
-        "nu --log-include nu_cli",
+        "ntz --log-include ntz_cli",
     ),
     CliFlag::value(
         "log-exclude",
@@ -334,14 +334,14 @@ const CLI_FLAGS: &[CliFlag] = &[
         ValueHint::ListString,
         "set the Rust module prefixes to exclude from the log output",
         CliCategory::Logging,
-        "nu --log-exclude nu_cli",
+        "ntz --log-exclude ntz_cli",
     ),
     CliFlag::switch(
         "stdin",
         None,
         "redirect standard input to a command (with `-c`) or a script file",
         CliCategory::Startup,
-        "nu --stdin -c \"print $in\"",
+        "ntz --stdin -c \"print $in\"",
     ),
     CliFlag::value(
         "experimental-options",
@@ -349,23 +349,23 @@ const CLI_FLAGS: &[CliFlag] = &[
         ValueHint::ListString,
         r#"enable or disable experimental options, use "all" to set all active options"#,
         CliCategory::Experimental,
-        "nu --experimental-options [example=false]",
+        "ntz --experimental-options [example=false]",
     ),
     #[cfg(feature = "lsp")]
     CliFlag::switch(
         "lsp",
         None,
-        "start nu's language server protocol",
+        "start ntz's language server protocol",
         CliCategory::Ide,
-        "nu --lsp",
+        "ntz --lsp",
     ),
     #[cfg(feature = "dap")]
     CliFlag::switch(
         "dap",
         None,
-        "start nu's debug adapter protocol server (over stdio)",
+        "start ntz's debug adapter protocol server (over stdio)",
         CliCategory::Ide,
-        "nu --dap",
+        "ntz --dap",
     ),
     CliFlag::value(
         "ide-goto-def",
@@ -373,7 +373,7 @@ const CLI_FLAGS: &[CliFlag] = &[
         ValueHint::Int,
         "go to the definition of the item at the given cursor position and file",
         CliCategory::Ide,
-        "nu --ide-goto-def 0 script.nu",
+        "ntz --ide-goto-def 0 script.ntz",
     ),
     CliFlag::value(
         "ide-hover",
@@ -381,7 +381,7 @@ const CLI_FLAGS: &[CliFlag] = &[
         ValueHint::Int,
         "give information about the item at the given cursor position and file",
         CliCategory::Ide,
-        "nu --ide-hover 0 script.nu",
+        "ntz --ide-hover 0 script.ntz",
     ),
     CliFlag::value(
         "ide-complete",
@@ -389,7 +389,7 @@ const CLI_FLAGS: &[CliFlag] = &[
         ValueHint::Int,
         "list completions for the item at the given cursor position and file",
         CliCategory::Ide,
-        "nu --ide-complete 4 script.nu",
+        "ntz --ide-complete 4 script.ntz",
     ),
     CliFlag::value(
         "ide-check",
@@ -397,14 +397,14 @@ const CLI_FLAGS: &[CliFlag] = &[
         ValueHint::Int,
         "run a diagnostic check on the given source and limit number of errors returned to provided number",
         CliCategory::Ide,
-        "nu --ide-check 100 script.nu",
+        "ntz --ide-check 100 script.ntz",
     ),
     CliFlag::switch(
         "ide-ast",
         None,
         "generate the ast on the given source",
         CliCategory::Ide,
-        "nu --ide-ast script.nu",
+        "ntz --ide-ast script.ntz",
     ),
     #[cfg(feature = "plugin")]
     CliFlag::value(
@@ -413,7 +413,7 @@ const CLI_FLAGS: &[CliFlag] = &[
         ValueHint::Path,
         "start with an alternate plugin registry file",
         CliCategory::Plugins,
-        "nu --plugin-config plugins.msgpackz",
+        "ntz --plugin-config plugins.msgpackz",
     ),
     #[cfg(feature = "plugin")]
     CliFlag::value(
@@ -422,15 +422,15 @@ const CLI_FLAGS: &[CliFlag] = &[
         ValueHint::Path,
         "list of plugin executable files to load (full paths), separately from the registry file (use multiple `--plugins` flags or a bracketed list: `--plugins '[/path/a /path/b]'`)",
         CliCategory::Plugins,
-        "nu --plugins /path/nu_plugin_one --plugins /path/nu_plugin_two",
+        "ntz --plugins /path/ntz_plugin_one --plugins /path/ntz_plugin_two",
     ),
     #[cfg(feature = "mcp")]
     CliFlag::switch(
         "mcp",
         None,
-        "start nu's model context protocol server",
+        "start ntz's model context protocol server",
         CliCategory::Startup,
-        "nu --mcp",
+        "ntz --mcp",
     ),
     #[cfg(feature = "mcp")]
     CliFlag::value(
@@ -439,7 +439,7 @@ const CLI_FLAGS: &[CliFlag] = &[
         ValueHint::String,
         "transport to use for MCP server (stdio or http)",
         CliCategory::Startup,
-        "nu --mcp --mcp-transport http",
+        "ntz --mcp --mcp-transport http",
     ),
     #[cfg(feature = "mcp")]
     CliFlag::value(
@@ -448,7 +448,7 @@ const CLI_FLAGS: &[CliFlag] = &[
         ValueHint::Int,
         "port for MCP HTTP transport (default 8080)",
         CliCategory::Startup,
-        "nu --mcp --mcp-transport http --mcp-port 3000",
+        "ntz --mcp --mcp-transport http --mcp-port 3000",
     ),
     #[cfg(feature = "mcp")]
     CliFlag::value(
@@ -457,7 +457,7 @@ const CLI_FLAGS: &[CliFlag] = &[
         ValueHint::String,
         "address the MCP HTTP transport binds to (default 127.0.0.1)",
         CliCategory::Startup,
-        "nu --mcp --mcp-transport http --mcp-host 0.0.0.0",
+        "ntz --mcp --mcp-transport http --mcp-host 0.0.0.0",
     ),
     #[cfg(feature = "mcp")]
     CliFlag::value(
@@ -466,7 +466,7 @@ const CLI_FLAGS: &[CliFlag] = &[
         ValueHint::ListString,
         "list of allowed `Host` header values, guarding against DNS-rebinding attacks (default: loopback-only)",
         CliCategory::Startup,
-        r#"nu --mcp --mcp-transport http --mcp-allowed-hosts="example.com,localhost""#,
+        r#"ntz --mcp --mcp-transport http --mcp-allowed-hosts="example.com,localhost""#,
     ),
     #[cfg(feature = "mcp")]
     CliFlag::value(
@@ -475,11 +475,11 @@ const CLI_FLAGS: &[CliFlag] = &[
         ValueHint::ListString,
         "list of allowed CORS origins (default: none, which disables Origin validation for backward compatibility)",
         CliCategory::Startup,
-        r#"nu --mcp --mcp-transport http --mcp-allowed-origins="https://example.com,https://localhost""#,
+        r#"ntz --mcp --mcp-transport http --mcp-allowed-origins="https://example.com,https://localhost""#,
     ),
 ];
 
-// Container for parsed CLI values before conversion to NushellCliArgs.
+// Container for parsed CLI values before conversion to NtzshellCliArgs.
 #[derive(Clone, Debug, Default)]
 struct CliValues {
     redirect_stdin: Option<Spanned<String>>,
@@ -610,7 +610,7 @@ fn note_end_of_options_delimiter(parser: &mut lexopt::Parser, seen_end_of_option
     }
 }
 
-// Parse CLI args into nushell options and script details.
+// Parse CLI args into ntzshell options and script details.
 //
 // On Windows, `parse_cli_args_from_env` calls `parse_cli_args_with_command_line`
 // directly so it can pass the raw command line; this entry point is kept for
@@ -620,7 +620,7 @@ pub(crate) fn parse_cli_args(args: Vec<OsString>) -> Result<ParsedCli, CliError>
     parse_cli_args_with_command_line(args, None)
 }
 
-// Parse CLI args into nushell options and script details.
+// Parse CLI args into ntzshell options and script details.
 //
 // `raw_command_line` is the unparsed Windows command line (from `GetCommandLineW`)
 // when available. It lets the `/c` alias forward the trailing text verbatim; it is
@@ -656,7 +656,7 @@ fn parse_cli_args_with_command_line(
     // consumes `--` silently and returns the arguments after it as `Value`, with
     // no public way to report the delimiter, so we detect it ourselves. This is
     // only needed on Windows to stop `/c` after `--` from being taken as the
-    // command alias (e.g. `nu -- /c '42 + 1'` runs the script `/c`).
+    // command alias (e.g. `ntz -- /c '42 + 1'` runs the script `/c`).
     #[cfg(windows)]
     let mut seen_end_of_options = false;
 
@@ -849,7 +849,7 @@ fn parse_cli_args_with_command_line(
                             "expected full path",
                         )
                         .with_help(
-                            "Use an absolute path to the plugin executable, e.g. `nu --plugins /path/nu_plugin_one`."
+                            "Use an absolute path to the plugin executable, e.g. `ntz --plugins /path/ntz_plugin_one`."
                         ));
                     }
                 }
@@ -898,7 +898,7 @@ fn parse_cli_args_with_command_line(
             Value(value) => {
                 let value = value.string().map_err(|_| {
                     CliError::new("Invalid argument", "argument is not valid unicode")
-                        .with_help("Use UTF-8 arguments when calling nushell.")
+                        .with_help("Use UTF-8 arguments when calling ntzshell.")
                 })?;
 
                 #[cfg(windows)]
@@ -926,7 +926,7 @@ fn parse_cli_args_with_command_line(
     }
 
     Ok(ParsedCli {
-        nu: NushellCliArgs {
+        ntz: NtzshellCliArgs {
             redirect_stdin: cli.redirect_stdin,
             login_shell: cli.login_shell,
             interactive_shell: cli.interactive_shell,
@@ -1000,7 +1000,7 @@ fn spanned_value(value: String) -> Spanned<String> {
 // Parse the Windows `/c` alias into the command text that follows it.
 //
 // `cmd`'s `/c` runs the rest of the command line, so the whole remainder is
-// forwarded as nushell code. When the raw command line is available it is used
+// forwarded as ntzshell code. When the raw command line is available it is used
 // verbatim to keep the original quoting (e.g. `/c echo "a b"`); otherwise the
 // remaining argv entries are joined with spaces as a best effort.
 #[cfg(windows)]
@@ -1113,7 +1113,7 @@ fn parse_string_value(parser: &mut lexopt::Parser, name: &str) -> Result<String,
                 format!("Invalid value for `--{name}`"),
                 "value is not valid unicode",
             )
-            .with_help("Use UTF-8 values when calling nushell.")
+            .with_help("Use UTF-8 values when calling ntzshell.")
         })
 }
 
@@ -1210,7 +1210,7 @@ fn parse_list_values(parser: &mut lexopt::Parser, name: &str) -> Result<Vec<Stri
                 format!("Invalid value for `--{name}`"),
                 "value is not valid unicode",
             )
-            .with_help("Use UTF-8 values when calling nushell.")
+            .with_help("Use UTF-8 values when calling ntzshell.")
         })?;
         parsed.push(value);
     }
@@ -1232,15 +1232,15 @@ fn value_to_string(value: OsString, name: &str) -> Result<String, CliError> {
             format!("Invalid value for `--{name}`"),
             "value is not valid unicode",
         )
-        .with_help("Use UTF-8 values when calling nushell.")
+        .with_help("Use UTF-8 values when calling ntzshell.")
     })
 }
 
 /// Parse a single `--plugins` value into a list of plugin paths.
 ///
 /// Supports two formats:
-/// - A single path: `/path/to/nu_plugin_foo`
-/// - A bracketed list (nushell-style): `[/path/foo /path/bar]` or `[/path/foo, /path/bar]`
+/// - A single path: `/path/to/ntz_plugin_foo`
+/// - A bracketed list (ntzshell-style): `[/path/foo /path/bar]` or `[/path/foo, /path/bar]`
 ///
 /// Paths in the bracketed form may be double-quoted to handle spaces:
 /// `["/path/with spaces/foo" /path/bar]`
@@ -1491,13 +1491,13 @@ fn map_lexopt_error(error: lexopt::Error) -> CliError {
         .with_help(format!("Remove the value or use `{option}` without it.")),
         lexopt::Error::UnexpectedOption(option) => {
             CliError::new(format!("Unknown option '{option}'"), "unknown option")
-                .with_help("Use `nu --help` to see available flags.")
+                .with_help("Use `ntz --help` to see available flags.")
         }
         lexopt::Error::UnexpectedArgument(value) => CliError::new(
             format!("Unexpected argument '{:?}'", value),
             "unexpected argument",
         )
-        .with_help("Use `nu --help` to see usage."),
+        .with_help("Use `ntz --help` to see usage."),
         lexopt::Error::ParsingFailed { value, error } => {
             CliError::new(format!("Invalid value '{value}'"), error.to_string())
                 .with_help("Check the value format and try again.")
@@ -1506,7 +1506,7 @@ fn map_lexopt_error(error: lexopt::Error) -> CliError {
             format!("Invalid argument '{:?}'", value),
             "argument is not valid unicode",
         )
-        .with_help("Use UTF-8 arguments when calling nushell."),
+        .with_help("Use UTF-8 arguments when calling ntzshell."),
         lexopt::Error::Custom(error) => CliError::new(error.to_string(), "invalid argument"),
     }
 }
@@ -1520,7 +1520,7 @@ fn unknown_long_flag(name: &str) -> CliError {
     let suggestion = did_you_mean(&candidates, &format!("--{name}"));
     let help = suggestion
         .map(|s| format!("Did you mean '{s}'?"))
-        .unwrap_or_else(|| "Use `nu --help` to see available flags.".to_string());
+        .unwrap_or_else(|| "Use `ntz --help` to see available flags.".to_string());
     CliError::new(format!("Unknown flag '--{name}'"), "unknown flag").with_help(help)
 }
 
@@ -1534,7 +1534,7 @@ fn unknown_short_flag(short: char) -> CliError {
     let suggestion = did_you_mean(&candidates, &format!("-{short}"));
     let help = suggestion
         .map(|s| format!("Did you mean '{s}'?"))
-        .unwrap_or_else(|| "Use `nu --help` to see available flags.".to_string());
+        .unwrap_or_else(|| "Use `ntz --help` to see available flags.".to_string());
     CliError::new(format!("Unknown flag '-{short}'"), "unknown flag").with_help(help)
 }
 
@@ -1555,7 +1555,7 @@ fn prevalidate_short_groups_before_lexopt(args: &[OsString]) -> Result<(), CliEr
 
         // Flags that take command/script strings - stop all validation after these
         if arg == "-c" || arg == "--commands" {
-            // Everything after -c/--commands is nushell code, not CLI args
+            // Everything after -c/--commands is ntzshell code, not CLI args
             break;
         }
 
@@ -1687,8 +1687,8 @@ fn prevalidate_short_groups_before_lexopt(args: &[OsString]) -> Result<(), CliEr
 // Generate help text with the legacy layout and default help colors.
 fn cli_help_text() -> String {
     let mut output = String::new();
-    output.push_str("The nushell language and shell.\n\n");
-    output.push_str("Usage:\n  nu [options] [script file] [script args]\n\n");
+    output.push_str("The ntzshell language and shell.\n\n");
+    output.push_str("Usage:\n  ntz [options] [script file] [script args]\n\n");
     output.push_str("Options:\n");
 
     for category in [
@@ -1770,9 +1770,9 @@ fn value_hint(value: ValueHint) -> &'static str {
     }
 }
 
-// Parsed Nushell CLI arguments used by main and run paths.
+// Parsed Ntzshell CLI arguments used by main and run paths.
 #[derive(Clone, Debug)]
-pub(crate) struct NushellCliArgs {
+pub(crate) struct NtzshellCliArgs {
     pub(crate) redirect_stdin: Option<Spanned<String>>,
     pub(crate) login_shell: Option<Spanned<String>>,
     pub(crate) interactive_shell: Option<Spanned<String>>,
@@ -1821,7 +1821,7 @@ pub(crate) struct NushellCliArgs {
     pub(crate) mcp_allowed_origins: Option<Vec<Spanned<String>>>,
 }
 
-impl NushellCliArgs {
+impl NtzshellCliArgs {
     pub(crate) fn is_lsp(&self) -> bool {
         #[cfg(feature = "lsp")]
         {
@@ -1861,8 +1861,8 @@ mod tests {
     use super::*;
     use std::ffi::OsString;
 
-    fn parse_nu_args(args: &[&str]) -> ParsedCli {
-        let args = std::iter::once("nu")
+    fn parse_ntz_args(args: &[&str]) -> ParsedCli {
+        let args = std::iter::once("ntz")
             .chain(args.iter().copied())
             .map(OsString::from)
             .collect();
@@ -1875,13 +1875,13 @@ mod tests {
     #[case::interactive(&["-i"], true)]
     #[case::commands(&["-c", "ls"], false)]
     #[case::interactive_commands(&["-i", "-c", "ls"], false)]
-    #[case::script(&["script.nu"], false)]
-    #[case::interactive_script(&["-i", "script.nu"], false)]
+    #[case::script(&["script.ntz"], false)]
+    #[case::interactive_script(&["-i", "script.ntz"], false)]
     fn is_repl(#[case] args: &[&str], #[case] expected: bool) {
-        assert_eq!(parse_nu_args(args).run_mode().is_repl(), expected);
+        assert_eq!(parse_ntz_args(args).run_mode().is_repl(), expected);
     }
 
-    // The examples are printed by `nu --help`, so a flag they mention must exist.
+    // The examples are printed by `ntz --help`, so a flag they mention must exist.
     #[test]
     fn flag_examples_only_use_known_flags() {
         for flag in CLI_FLAGS {
@@ -1905,17 +1905,17 @@ mod tests {
     #[test]
     fn servers_are_not_repl() {
         #[cfg(feature = "lsp")]
-        assert!(matches!(parse_nu_args(&["--lsp"]).run_mode(), RunMode::Lsp));
+        assert!(matches!(parse_ntz_args(&["--lsp"]).run_mode(), RunMode::Lsp));
         #[cfg(feature = "dap")]
-        assert!(matches!(parse_nu_args(&["--dap"]).run_mode(), RunMode::Dap));
+        assert!(matches!(parse_ntz_args(&["--dap"]).run_mode(), RunMode::Dap));
         #[cfg(feature = "mcp")]
-        assert!(matches!(parse_nu_args(&["--mcp"]).run_mode(), RunMode::Mcp));
+        assert!(matches!(parse_ntz_args(&["--mcp"]).run_mode(), RunMode::Mcp));
     }
 
     #[test]
     fn test_log_file_parsing() {
         let args = vec![
-            OsString::from("nu"),
+            OsString::from("ntz"),
             OsString::from("--log-target"),
             OsString::from("file"),
             OsString::from("--log-file"),
@@ -1928,9 +1928,9 @@ mod tests {
         assert!(result.is_ok());
 
         let parsed = result.unwrap();
-        assert_eq!(parsed.nu.log_target.as_ref().unwrap().item, "file");
-        assert_eq!(parsed.nu.log_file.as_ref().unwrap().item, "/tmp/test.log");
-        assert_eq!(parsed.nu.log_level.as_ref().unwrap().item, "info");
+        assert_eq!(parsed.ntz.log_target.as_ref().unwrap().item, "file");
+        assert_eq!(parsed.ntz.log_file.as_ref().unwrap().item, "/tmp/test.log");
+        assert_eq!(parsed.ntz.log_level.as_ref().unwrap().item, "info");
     }
 
     #[cfg(feature = "mcp")]
@@ -1946,7 +1946,7 @@ mod tests {
     #[test]
     fn mcp_allowed_hosts_accepts_comma_bracketed_and_repeated_forms() {
         let args = vec![
-            OsString::from("nu"),
+            OsString::from("ntz"),
             OsString::from("--mcp-allowed-hosts"),
             OsString::from("localhost,example.com"),
             OsString::from("--mcp-allowed-hosts=[a.test, b.test:8080]"),
@@ -1956,7 +1956,7 @@ mod tests {
 
         let parsed = parse_cli_args(args).expect("should parse args");
         assert_eq!(
-            items(parsed.nu.mcp_allowed_hosts),
+            items(parsed.ntz.mcp_allowed_hosts),
             vec![
                 "localhost",
                 "example.com",
@@ -1971,14 +1971,14 @@ mod tests {
     #[test]
     fn mcp_allowed_hosts_preserves_ipv6_authorities() {
         let args = vec![
-            OsString::from("nu"),
+            OsString::from("ntz"),
             OsString::from("--mcp-allowed-hosts=[::1]:8080"),
             OsString::from("--mcp-allowed-hosts=[[::1]:9090, localhost]"),
         ];
 
         let parsed = parse_cli_args(args).expect("should parse args");
         assert_eq!(
-            items(parsed.nu.mcp_allowed_hosts),
+            items(parsed.ntz.mcp_allowed_hosts),
             vec!["[::1]:8080", "[::1]:9090", "localhost"]
         );
     }
@@ -1987,27 +1987,27 @@ mod tests {
     #[test]
     fn mcp_allowed_lists_accept_empty_input() {
         let args = vec![
-            OsString::from("nu"),
+            OsString::from("ntz"),
             OsString::from("--mcp-allowed-hosts=[]"),
             OsString::from("--mcp-allowed-origins="),
         ];
 
         let parsed = parse_cli_args(args).expect("should parse args");
-        assert!(items(parsed.nu.mcp_allowed_hosts).is_empty());
-        assert!(items(parsed.nu.mcp_allowed_origins).is_empty());
+        assert!(items(parsed.ntz.mcp_allowed_hosts).is_empty());
+        assert!(items(parsed.ntz.mcp_allowed_origins).is_empty());
     }
 
     #[cfg(feature = "mcp")]
     #[test]
     fn mcp_allowed_origins_parses_list() {
         let args = vec![
-            OsString::from("nu"),
+            OsString::from("ntz"),
             OsString::from("--mcp-allowed-origins=[http://localhost:3000, https://example.com]"),
         ];
 
         let parsed = parse_cli_args(args).expect("should parse args");
         assert_eq!(
-            items(parsed.nu.mcp_allowed_origins),
+            items(parsed.ntz.mcp_allowed_origins),
             vec!["http://localhost:3000", "https://example.com"]
         );
     }
@@ -2017,7 +2017,7 @@ mod tests {
     fn mcp_allowed_hosts_accepts_unquoted_shell_split_list() {
         // `--mcp-allowed-hosts [[::1]:8080, localhost]` without quotes
         let args = vec![
-            OsString::from("nu"),
+            OsString::from("ntz"),
             OsString::from("--mcp-allowed-hosts"),
             OsString::from("[[::1]:8080,"),
             OsString::from("localhost]"),
@@ -2025,7 +2025,7 @@ mod tests {
 
         let parsed = parse_cli_args(args).expect("should parse args");
         assert_eq!(
-            items(parsed.nu.mcp_allowed_hosts),
+            items(parsed.ntz.mcp_allowed_hosts),
             vec!["[::1]:8080", "localhost"]
         );
     }
@@ -2034,7 +2034,7 @@ mod tests {
     fn log_include_accepts_unquoted_shell_split_list() {
         // `--log-include [error, warn]` without quotes
         let args = vec![
-            OsString::from("nu"),
+            OsString::from("ntz"),
             OsString::from("--log-include"),
             OsString::from("[error,"),
             OsString::from("warn]"),
@@ -2043,7 +2043,7 @@ mod tests {
         let parsed = parse_cli_args(args).expect("should parse args");
         assert_eq!(
             parsed
-                .nu
+                .ntz
                 .log_include
                 .expect("log include")
                 .into_iter()
@@ -2056,7 +2056,7 @@ mod tests {
     #[test]
     fn test_log_target_validation() {
         let args = vec![
-            OsString::from("nu"),
+            OsString::from("ntz"),
             OsString::from("--log-target"),
             OsString::from("invalid"),
         ];
@@ -2069,7 +2069,7 @@ mod tests {
     #[test]
     fn slash_c_parses_as_commands() {
         let args = vec![
-            OsString::from("nu"),
+            OsString::from("ntz"),
             OsString::from("/c"),
             OsString::from("git"),
             OsString::from("status"),
@@ -2077,7 +2077,7 @@ mod tests {
 
         let parsed = parse_cli_args(args).expect("should parse /c as commands");
 
-        assert_eq!(parsed.nu.commands.expect("commands").item, "git status");
+        assert_eq!(parsed.ntz.commands.expect("commands").item, "git status");
         assert!(parsed.script_name.is_empty());
         assert!(parsed.args_to_script.is_empty());
     }
@@ -2089,7 +2089,7 @@ mod tests {
         // best-effort argv join. Quoting fidelity from the real command line is
         // covered by the `command_line_after_slash_c_*` tests.
         let args = vec![
-            OsString::from("nu"),
+            OsString::from("ntz"),
             OsString::from("/c"),
             OsString::from("echo"),
             OsString::from("hello"),
@@ -2097,7 +2097,7 @@ mod tests {
 
         let parsed = parse_cli_args(args).expect("should parse /c as commands");
 
-        assert_eq!(parsed.nu.commands.expect("commands").item, "echo hello");
+        assert_eq!(parsed.ntz.commands.expect("commands").item, "echo hello");
         assert!(parsed.args_to_script.is_empty());
     }
 
@@ -2105,14 +2105,14 @@ mod tests {
     #[test]
     fn slash_c_is_script_name_on_non_windows() {
         let args = vec![
-            OsString::from("nu"),
+            OsString::from("ntz"),
             OsString::from("/c"),
             OsString::from("42 + 1"),
         ];
 
         let parsed = parse_cli_args(args).expect("should parse /c as script name");
 
-        assert!(parsed.nu.commands.is_none());
+        assert!(parsed.ntz.commands.is_none());
         assert_eq!(parsed.script_name, "/c");
         assert_eq!(parsed.args_to_script, vec![r#""42 + 1""#.to_string()]);
     }
@@ -2121,10 +2121,10 @@ mod tests {
     #[test]
     fn slash_c_after_end_of_options_is_script_name_on_windows() {
         // After `--`, `/c` must be treated as the script name, not the command
-        // alias, so `nu -- /c '42 + 1'` runs the script at `/c`.
+        // alias, so `ntz -- /c '42 + 1'` runs the script at `/c`.
         for slash_alias in ["/c", "/C"] {
             let args = vec![
-                OsString::from("nu"),
+                OsString::from("ntz"),
                 OsString::from("--"),
                 OsString::from(slash_alias),
                 OsString::from("42 + 1"),
@@ -2132,7 +2132,7 @@ mod tests {
 
             let parsed = parse_cli_args(args).expect("should parse args after --");
 
-            assert!(parsed.nu.commands.is_none());
+            assert!(parsed.ntz.commands.is_none());
             assert_eq!(parsed.script_name, slash_alias);
             assert_eq!(parsed.args_to_script, vec![r#""42 + 1""#.to_string()]);
         }
@@ -2143,7 +2143,7 @@ mod tests {
     fn slash_c_after_end_of_options_is_script_name() {
         for slash_alias in ["/c", "/C"] {
             let args = vec![
-                OsString::from("nu"),
+                OsString::from("ntz"),
                 OsString::from("--"),
                 OsString::from(slash_alias),
                 OsString::from("42 + 1"),
@@ -2151,7 +2151,7 @@ mod tests {
 
             let parsed = parse_cli_args(args).expect("should parse args after --");
 
-            assert!(parsed.nu.commands.is_none());
+            assert!(parsed.ntz.commands.is_none());
             assert_eq!(parsed.script_name, slash_alias);
             assert_eq!(parsed.args_to_script, vec![r#""42 + 1""#.to_string()]);
         }
@@ -2167,16 +2167,16 @@ mod tests {
             ("--log-exclude", "/C"),
         ] {
             let args = vec![
-                OsString::from("nu"),
+                OsString::from("ntz"),
                 OsString::from(log_option),
-                OsString::from("nu_cli"),
+                OsString::from("ntz_cli"),
                 OsString::from(slash_alias),
                 OsString::from("42 + 1"),
             ];
 
             let parsed = parse_cli_args(args).expect("should parse slash command alias");
 
-            assert_eq!(parsed.nu.commands.expect("commands").item, "42 + 1");
+            assert_eq!(parsed.ntz.commands.expect("commands").item, "42 + 1");
             assert!(parsed.script_name.is_empty());
         }
     }
@@ -2186,20 +2186,20 @@ mod tests {
     fn slash_c_after_experimental_options_parses_as_commands() {
         let cases = [
             vec![
-                OsString::from("nu"),
+                OsString::from("ntz"),
                 OsString::from("--experimental-options"),
                 OsString::from("all"),
                 OsString::from("/c"),
                 OsString::from("42 + 1"),
             ],
             vec![
-                OsString::from("nu"),
+                OsString::from("ntz"),
                 OsString::from("--experimental-options=[example=true, pipefail=false]"),
                 OsString::from("/C"),
                 OsString::from("42 + 1"),
             ],
             vec![
-                OsString::from("nu"),
+                OsString::from("ntz"),
                 OsString::from("--experimental-options"),
                 OsString::from("[example=true"),
                 OsString::from("pipefail=false]"),
@@ -2211,7 +2211,7 @@ mod tests {
         for args in cases {
             let parsed = parse_cli_args(args).expect("should parse slash command alias");
 
-            assert_eq!(parsed.nu.commands.expect("commands").item, "42 + 1");
+            assert_eq!(parsed.ntz.commands.expect("commands").item, "42 + 1");
             assert!(parsed.script_name.is_empty());
         }
     }
@@ -2221,25 +2221,25 @@ mod tests {
     fn slash_c_after_commands_flag_remains_command_argument() {
         for args in [
             vec![
-                OsString::from("nu"),
+                OsString::from("ntz"),
                 OsString::from("-c"),
                 OsString::from("42"),
                 OsString::from("/c"),
             ],
             vec![
-                OsString::from("nu"),
+                OsString::from("ntz"),
                 OsString::from("--commands=42"),
                 OsString::from("/C"),
             ],
             vec![
-                OsString::from("nu"),
+                OsString::from("ntz"),
                 OsString::from("-nc=42"),
                 OsString::from("/c"),
             ],
         ] {
             let parsed = parse_cli_args(args).expect("should parse commands");
 
-            assert_eq!(parsed.nu.commands.expect("commands").item, "42");
+            assert_eq!(parsed.ntz.commands.expect("commands").item, "42");
             assert!(parsed.args_to_script[0].starts_with('/'));
         }
     }
@@ -2248,7 +2248,7 @@ mod tests {
     #[test]
     fn slash_c_after_attached_short_option_value_parses_as_commands() {
         let args = vec![
-            OsString::from("nu"),
+            OsString::from("ntz"),
             OsString::from("-I=."),
             OsString::from("/c"),
             OsString::from("42 + 1"),
@@ -2256,7 +2256,7 @@ mod tests {
 
         let parsed = parse_cli_args(args).expect("should parse slash command alias");
 
-        assert_eq!(parsed.nu.commands.expect("commands").item, "42 + 1");
+        assert_eq!(parsed.ntz.commands.expect("commands").item, "42 + 1");
         assert!(parsed.script_name.is_empty());
     }
 
@@ -2264,7 +2264,7 @@ mod tests {
     #[test]
     fn slash_c_after_grouped_short_option_value_uses_value_boundaries() {
         let args = vec![
-            OsString::from("nu"),
+            OsString::from("ntz"),
             OsString::from("-nI"),
             OsString::from("."),
             OsString::from("/c"),
@@ -2273,32 +2273,32 @@ mod tests {
 
         let parsed = parse_cli_args(args).expect("should parse slash command alias");
 
-        assert_eq!(parsed.nu.commands.expect("commands").item, "42 + 1");
-        assert_eq!(parsed.nu.include_path.expect("include path").item, ".");
+        assert_eq!(parsed.ntz.commands.expect("commands").item, "42 + 1");
+        assert_eq!(parsed.ntz.include_path.expect("include path").item, ".");
         assert!(parsed.script_name.is_empty());
 
         let args = vec![
-            OsString::from("nu"),
+            OsString::from("ntz"),
             OsString::from("-nI"),
             OsString::from("/c"),
-            OsString::from("script.nu"),
+            OsString::from("script.ntz"),
         ];
 
         let parsed = parse_cli_args(args).expect("should preserve include path value");
 
-        assert!(parsed.nu.commands.is_none());
-        assert_eq!(parsed.nu.include_path.expect("include path").item, "/c");
-        assert_eq!(parsed.script_name, "script.nu");
+        assert!(parsed.ntz.commands.is_none());
+        assert_eq!(parsed.ntz.include_path.expect("include path").item, "/c");
+        assert_eq!(parsed.script_name, "script.ntz");
     }
 
     #[test]
     fn command_line_after_slash_c_preserves_quoting() {
         assert_eq!(
-            command_line_after_slash_c(r#"nu.exe /c echo "a b""#),
+            command_line_after_slash_c(r#"ntz.exe /c echo "a b""#),
             Some(r#"echo "a b""#)
         );
         assert_eq!(
-            command_line_after_slash_c(r#""C:\path\nu.exe" /c git status"#),
+            command_line_after_slash_c(r#""C:\path\ntz.exe" /c git status"#),
             Some("git status")
         );
     }
@@ -2306,7 +2306,7 @@ mod tests {
     #[test]
     fn command_line_after_slash_c_skips_flags_and_accepts_uppercase() {
         assert_eq!(
-            command_line_after_slash_c("nu.exe --no-config-file /C git status"),
+            command_line_after_slash_c("ntz.exe --no-config-file /C git status"),
             Some("git status")
         );
     }
@@ -2314,31 +2314,31 @@ mod tests {
     #[test]
     fn command_line_after_slash_c_handles_missing_or_trailing_alias() {
         // No alias present.
-        assert_eq!(command_line_after_slash_c("nu.exe script.nu"), None);
+        assert_eq!(command_line_after_slash_c("ntz.exe script.ntz"), None);
         // Trailing alias with nothing after it yields an empty command.
-        assert_eq!(command_line_after_slash_c("nu.exe /c"), Some(""));
+        assert_eq!(command_line_after_slash_c("ntz.exe /c"), Some(""));
     }
 
     #[test]
     fn command_line_after_slash_c_ignores_alias_inside_quotes() {
         // A quoted `/c` is not a standalone alias token.
-        assert_eq!(command_line_after_slash_c(r#"nu.exe "/c" rest"#), None);
+        assert_eq!(command_line_after_slash_c(r#"ntz.exe "/c" rest"#), None);
     }
 
     #[test]
     fn experimental_options_with_script_file_does_not_consume_script_name() {
         let args = vec![
-            OsString::from("nu"),
+            OsString::from("ntz"),
             OsString::from("--experimental-options"),
             OsString::from("[example=true]"),
-            OsString::from("script.nu"),
+            OsString::from("script.ntz"),
         ];
 
         let parsed = parse_cli_args(args).expect("should parse args");
-        assert_eq!(parsed.script_name, "script.nu");
+        assert_eq!(parsed.script_name, "script.ntz");
         assert_eq!(
             parsed
-                .nu
+                .ntz
                 .experimental_options
                 .expect("experimental options")
                 .iter()
@@ -2351,33 +2351,33 @@ mod tests {
     #[test]
     fn experimental_options_with_separator_and_script_file_still_works() {
         let args = vec![
-            OsString::from("nu"),
+            OsString::from("ntz"),
             OsString::from("--experimental-options"),
             OsString::from("[example=true]"),
             OsString::from("--"),
-            OsString::from("script.nu"),
+            OsString::from("script.ntz"),
         ];
 
         let parsed = parse_cli_args(args).expect("should parse args");
-        assert_eq!(parsed.script_name, "script.nu");
+        assert_eq!(parsed.script_name, "script.ntz");
     }
 
     #[test]
     fn experimental_options_repeated_flags_accumulate_values() {
         let args = vec![
-            OsString::from("nu"),
+            OsString::from("ntz"),
             OsString::from("--experimental-options"),
             OsString::from("example=true"),
             OsString::from("--experimental-options"),
             OsString::from("pipefail=false"),
-            OsString::from("script.nu"),
+            OsString::from("script.ntz"),
         ];
 
         let parsed = parse_cli_args(args).expect("should parse args");
-        assert_eq!(parsed.script_name, "script.nu");
+        assert_eq!(parsed.script_name, "script.ntz");
         assert_eq!(
             parsed
-                .nu
+                .ntz
                 .experimental_options
                 .expect("experimental options")
                 .iter()
@@ -2390,21 +2390,21 @@ mod tests {
     #[test]
     fn experimental_options_accept_multiple_formats_and_boolean_variants() {
         let args = vec![
-            OsString::from("nu"),
+            OsString::from("ntz"),
             OsString::from("--experimental-options"),
             OsString::from("[example, pipefail=true, native-clip=false]"),
             OsString::from("--experimental-options"),
             OsString::from("reorder-cell-paths"),
             OsString::from("--experimental-options"),
             OsString::from("[enforce-runtime-annotations=false, cell-path-types=true]"),
-            OsString::from("script.nu"),
+            OsString::from("script.ntz"),
         ];
 
         let parsed = parse_cli_args(args).expect("should parse args");
-        assert_eq!(parsed.script_name, "script.nu");
+        assert_eq!(parsed.script_name, "script.ntz");
         assert_eq!(
             parsed
-                .nu
+                .ntz
                 .experimental_options
                 .expect("experimental options")
                 .iter()
@@ -2486,8 +2486,8 @@ mod tests {
     #[test]
     fn parse_plugin_paths_single_absolute_path() {
         assert_eq!(
-            parse_plugin_paths("/path/to/nu_plugin_foo"),
-            vec!["/path/to/nu_plugin_foo"]
+            parse_plugin_paths("/path/to/ntz_plugin_foo"),
+            vec!["/path/to/ntz_plugin_foo"]
         );
     }
 
@@ -2545,8 +2545,8 @@ mod tests {
     #[test]
     fn parse_plugin_paths_trims_whitespace() {
         assert_eq!(
-            parse_plugin_paths("  /path/to/nu_plugin_foo  "),
-            vec!["/path/to/nu_plugin_foo"]
+            parse_plugin_paths("  /path/to/ntz_plugin_foo  "),
+            vec!["/path/to/ntz_plugin_foo"]
         );
     }
 
@@ -2556,34 +2556,34 @@ mod tests {
     #[test]
     fn plugins_single_path_does_not_consume_script_name() {
         let args = vec![
-            OsString::from("nu"),
+            OsString::from("ntz"),
             OsString::from("--plugins"),
-            OsString::from("/path/to/nu_plugin_foo"),
-            OsString::from("script.nu"),
+            OsString::from("/path/to/ntz_plugin_foo"),
+            OsString::from("script.ntz"),
         ];
 
         let parsed = parse_cli_args(args).expect("should parse args");
-        assert_eq!(parsed.script_name, "script.nu");
+        assert_eq!(parsed.script_name, "script.ntz");
 
-        let plugins = parsed.nu.plugins.expect("should have plugins");
+        let plugins = parsed.ntz.plugins.expect("should have plugins");
         assert_eq!(plugins.len(), 1);
-        assert!(plugins[0].item.contains("nu_plugin_foo"));
+        assert!(plugins[0].item.contains("ntz_plugin_foo"));
     }
 
     #[cfg(feature = "plugin")]
     #[test]
     fn plugins_bracketed_list_does_not_consume_script_name() {
         let args = vec![
-            OsString::from("nu"),
+            OsString::from("ntz"),
             OsString::from("--plugins"),
-            OsString::from("[/path/nu_plugin_foo /path/nu_plugin_bar]"),
-            OsString::from("script.nu"),
+            OsString::from("[/path/ntz_plugin_foo /path/ntz_plugin_bar]"),
+            OsString::from("script.ntz"),
         ];
 
         let parsed = parse_cli_args(args).expect("should parse args");
-        assert_eq!(parsed.script_name, "script.nu");
+        assert_eq!(parsed.script_name, "script.ntz");
 
-        let plugins = parsed.nu.plugins.expect("should have plugins");
+        let plugins = parsed.ntz.plugins.expect("should have plugins");
         assert_eq!(plugins.len(), 2);
     }
 
@@ -2591,18 +2591,18 @@ mod tests {
     #[test]
     fn plugins_multiple_flags_accumulate() {
         let args = vec![
-            OsString::from("nu"),
+            OsString::from("ntz"),
             OsString::from("--plugins"),
-            OsString::from("/path/nu_plugin_foo"),
+            OsString::from("/path/ntz_plugin_foo"),
             OsString::from("--plugins"),
-            OsString::from("/path/nu_plugin_bar"),
-            OsString::from("script.nu"),
+            OsString::from("/path/ntz_plugin_bar"),
+            OsString::from("script.ntz"),
         ];
 
         let parsed = parse_cli_args(args).expect("should parse args");
-        assert_eq!(parsed.script_name, "script.nu");
+        assert_eq!(parsed.script_name, "script.ntz");
 
-        let plugins = parsed.nu.plugins.expect("should have plugins");
+        let plugins = parsed.ntz.plugins.expect("should have plugins");
         assert_eq!(plugins.len(), 2);
     }
 
@@ -2610,14 +2610,14 @@ mod tests {
     #[test]
     fn plugins_empty_list_is_skipped() {
         let args = vec![
-            OsString::from("nu"),
+            OsString::from("ntz"),
             OsString::from("--plugins"),
             OsString::from("[]"),
-            OsString::from("script.nu"),
+            OsString::from("script.ntz"),
         ];
 
         let parsed = parse_cli_args(args).expect("should parse args");
-        assert_eq!(parsed.script_name, "script.nu");
-        assert!(parsed.nu.plugins.is_none());
+        assert_eq!(parsed.script_name, "script.ntz");
+        assert!(parsed.ntz.plugins.is_none());
     }
 }

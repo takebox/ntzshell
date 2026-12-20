@@ -1,0 +1,24 @@
+[package]
+authors.workspace = true
+description = "Ntzshell table printing"
+repository = "https://github.com/takebox/ntzshell/tree/main/crates/ntz-table"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+name = "ntz-table"
+version.workspace = true
+
+[lib]
+bench = false
+
+[lints]
+workspace = true
+
+[dependencies]
+ntz-protocol.workspace = true
+ntz-utils.workspace = true
+ntz-engine.workspace = true
+ntz-color-config.workspace = true
+nu-ansi-term = { workspace = true }
+fancy-regex = { workspace = true }
+tabled = { workspace = true, features = ["ansi"], default-features = false }

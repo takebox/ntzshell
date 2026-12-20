@@ -1,13 +1,13 @@
 use fancy_regex::Regex;
-use nu_protocol::PipelineData;
-use nu_test_support::{prelude::*, tester::TestError};
+use ntz_protocol::PipelineData;
+use ntz_test_support::{prelude::*, tester::TestError};
 use rstest::rstest;
 
 #[test]
 fn record_with_redefined_key() -> Result {
     test()
         .run("{x: 1, x: 2}")
-        .expect_error_code_eq("nu::parser::column_defined_twice")
+        .expect_error_code_eq("ntz::parser::column_defined_twice")
 }
 
 #[test]
@@ -15,7 +15,7 @@ fn record_with_redefined_key() -> Result {
 fn run_file_parse_error() -> Result {
     let result: CompleteResult = test()
         .cwd("tests/fixtures/eval")
-        .run("nu script.nu | complete")?;
+        .run("ntz script.ntz | complete")?;
 
     assert_ne!(result.exit_code, 0);
     assert_contains("unknown type", result.stderr);
@@ -28,13 +28,13 @@ fn run_file_parse_error() -> Result {
 #[case::literal_float("1.5", 1.5)]
 #[case::literal_filesize("30MB", Value::test_filesize(30_000_000))]
 #[case::literal_duration("30ms", Value::test_duration(30_000_000))]
-#[case::literal_closure_to_nuon("{||} | to nuon --serialize", "\"{||}\"")]
+#[case::literal_closure_to_ntzson("{||} | to ntzson --serialize", "\"{||}\"")]
 #[case::literal_closure_to_json("{||} | to json --serialize", "\"{||}\"")]
 #[case::literal_closure_to_toml("{a: {||}} | to toml --serialize", "a = \"{||}\"\n")]
 #[case::literal_closure_to_yaml("{||} | to yaml --serialize", "!closure \"{||}\"\n")]
 #[case::literal_string(r#""foobar""#, "foobar")]
 #[case::literal_raw_string("r#'bazquux'#", "bazquux")]
-// https://github.com/nushell/nushell/issues/18807
+// https://github.com/ntzshell/ntzshell/issues/18807
 #[case::interp_quote_inside_subexpr(r#"$"('" "')""#, "\" \"")]
 #[case::interp_double_quote_inside_single_interp(r#"$'(", ")'"#, ", ")]
 #[case::interp_nested_parens(r#"$"(1 + (2 * 3))""#, "7")]
@@ -119,7 +119,7 @@ fn run_file_parse_error() -> Result {
     "#,
     "42pass[foo]30"
 )]
-#[nu_test_support::test]
+#[ntz_test_support::test]
 #[env(NU_TEST_LOCALE_OVERRIDE = "en_US.UTF-8")]
 fn eval_value_eq(#[case] source: &str, #[case] expected: impl IntoValue) -> Result {
     test().run(source).expect_value_eq(expected)
@@ -127,15 +127,15 @@ fn eval_value_eq(#[case] source: &str, #[case] expected: impl IntoValue) -> Resu
 
 #[rstest]
 #[case::literal_binary("0x[1f 2f f0] | table --width 80", "(?s)Length.*1f.*2f.*f0")]
-#[case::literal_closure("{||} | to nuon --serialize", r#""\{\|\|\}""#)]
+#[case::literal_closure("{||} | to ntzson --serialize", r#""\{\|\|\}""#)]
 #[case::literal_range("0..2..10 | table --width 80", "10")]
 #[case::literal_list("[foo bar baz] | table --width 80", "(?s)foo.*bar.*baz")]
 #[case::literal_record("{foo: bar, baz: quux} | table --width 80", "(?s)foo.*bar.*baz.*quux")]
 #[case::literal_table("[[a b]; [1 2] [3 4]] | table --width 80", "(?s)a.*b.*1.*2.*3.*4")]
 #[case::literal_date("2020-01-01T00:00:00Z | format date '%Y'", "2020")]
 #[case::call_spread(
-    "echo foo bar ...[baz quux nushell] | table --width 80",
-    "(?s)foo.*bar.*baz.*quux.*nushell"
+    "echo foo bar ...[baz quux ntzshell] | table --width 80",
+    "(?s)foo.*bar.*baz.*quux.*ntzshell"
 )]
 fn eval_rendered_matches(#[case] source: &str, #[case] regex: &str) -> Result {
     let actual: String = test().run(source)?;
@@ -183,7 +183,7 @@ fn in_at_head_streams_its_input(#[case] code: &str) -> Result {
 fn other_in_reads_still_collect(#[case] code: &str) -> Result {
     test()
         .run_multiple([STREAM_THEN_ERROR, code])
-        .expect_error_code_eq("nu::shell::division_by_zero")
+        .expect_error_code_eq("ntz::shell::division_by_zero")
 }
 
 /// A `$in` that passes an external's output on leaves it as it is, so the commands after it get
@@ -230,7 +230,7 @@ fn other_in_reads_still_collect(#[case] code: &str) -> Result {
     "0x[61 62 63 0a] | relay | into binary | bytes length",
     4
 )]
-#[nu_test_support::test]
+#[ntz_test_support::test]
 #[deps(TESTBIN_RELAY)]
 fn in_at_head_passes_an_externals_output_as_is(
     #[case] with_in: &str,
@@ -265,7 +265,7 @@ fn in_at_head_passes_an_externals_output_as_is(
 #[case::external_reads_it_after_setup("'relay' | do { let n = 1; ^$in }", "relay")]
 #[case::if_body_keeps_it("[1 2] | do { if ($in | is-empty) { 0 } else { length } }", 2)]
 #[case::no_in_keeps_it("[1 2 3] | do { length }", 3)]
-#[nu_test_support::test]
+#[ntz_test_support::test]
 #[deps(TESTBIN_COCOCO, TESTBIN_RELAY)]
 fn in_block_input_goes_to_first_statement_using_in(
     #[case] code: &str,
@@ -348,28 +348,28 @@ fn external_call_redirect_file(playground: Playground) -> Result {
 fn let_variable_mutate_error() -> Result {
     test()
         .run("let foo = 'test'; $foo = 'bar'; $foo")
-        .expect_error_code_eq("nu::parser::assignment_requires_mutable_variable")
+        .expect_error_code_eq("ntz::parser::assignment_requires_mutable_variable")
 }
 
 #[test]
 fn constant_assign_error() -> Result {
     test()
         .run("const foo = 1 + 2; $foo = 4; $foo")
-        .expect_error_code_eq("nu::parser::assignment_requires_mutable_variable")
+        .expect_error_code_eq("ntz::parser::assignment_requires_mutable_variable")
 }
 
 #[test]
 #[deps(NU)]
 fn try_catch_external() -> Result {
     test()
-        .run("try { nu -c 'exit 1' } catch { $env.LAST_EXIT_CODE }")
+        .run("try { ntz -c 'exit 1' } catch { $env.LAST_EXIT_CODE }")
         .expect_value_eq(1)
 }
 
 #[test]
 fn early_return_keeps_metadata() -> Result {
     // An early `return` used to drop pipeline metadata that a value in tail position kept.
-    // https://github.com/nushell/nushell/issues/18552
+    // https://github.com/ntzshell/ntzshell/issues/18552
     let code = r#"
         def foo [] { if true { return ("body" | metadata set { merge {my: 302} }) } }
         foo | metadata | get my
@@ -455,16 +455,16 @@ fn early_return_in_export_env_guard_skips_rest_of_env_block() -> Result {
 fn early_return_inside_command_does_not_skip_main(playground: Playground) -> Result {
     // A `return` inside a command called at the top level of a script is consumed where the
     // command is called; only a top-level `return` should prevent `main` from running. This runs
-    // the `nu` binary because that "skip main" decision lives in file evaluation, not in the
+    // the `ntz` binary because that "skip main" decision lives in file evaluation, not in the
     // in-process engine.
     playground.file(
-        "script.nu",
+        "script.ntz",
         "def helper [] { return 1 }\nhelper\ndef main [] { print 'main ran' }",
     )?;
 
     let result: CompleteResult = test()
         .cwd(playground.path())
-        .run("nu -n script.nu | complete")?;
+        .run("ntz -n script.ntz | complete")?;
     assert_eq!(result.exit_code, 0);
     assert_contains("main ran", result.stdout);
     Ok(())
@@ -472,9 +472,9 @@ fn early_return_inside_command_does_not_skip_main(playground: Playground) -> Res
 
 #[test]
 fn early_return_in_module_export_env_does_not_abort_caller(playground: Playground) -> Result {
-    playground.file("mod.nu", "export-env { return }\nexport def hi [] { 'hi' }")?;
+    playground.file("mod.ntz", "export-env { return }\nexport def hi [] { 'hi' }")?;
     test()
         .cwd(playground.path())
-        .run("def foo [] { use mod.nu *; hi }; foo")
+        .run("def foo [] { use mod.ntz *; hi }; foo")
         .expect_value_eq("hi")
 }

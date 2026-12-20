@@ -1,4 +1,4 @@
-use nu_test_support::prelude::*;
+use ntz_test_support::prelude::*;
 
 #[test]
 #[deps(NU_PLUGIN_EXAMPLE)]
@@ -33,6 +33,6 @@ fn get_current_dir(playground: Playground) -> Result {
 #[deps(NU_PLUGIN_EXAMPLE)]
 fn set_env() -> Result {
     test()
-        .run("example env NUSHELL_OPINION --set=rocks; $env.NUSHELL_OPINION")
+        .run("example env NTZSHELL_OPINION --set=rocks; $env.NTZSHELL_OPINION")
         .expect_value_eq("rocks")
 }

@@ -3,8 +3,8 @@
 // These tests verify that prompt_update::update_prompt correctly renders prompts
 // with ANSI escape sequences and semantic markers in the proper left-to-right order.
 
-use nu_cli::{NushellPrompt, update_prompt};
-use nu_test_support::prelude::*;
+use ntz_cli::{NtzshellPrompt, update_prompt};
+use ntz_test_support::prelude::*;
 use reedline::{Prompt, PromptEditMode};
 
 // ────────────────────────────────────────────────────────────────────────────────
@@ -27,7 +27,7 @@ fn test_update_prompt_with_osc133() {
     // Call the actual update_prompt function
     update_prompt(&config, &tester.engine_state, &tester.stack);
 
-    let prompt = NushellPrompt::shared(tester.engine_state.prompt_state.clone());
+    let prompt = NtzshellPrompt::shared(tester.engine_state.prompt_state.clone());
 
     // Verify prompts were updated correctly
     let left = prompt.render_prompt_left();
@@ -50,7 +50,7 @@ fn test_update_prompt_with_osc633() {
     // Call the actual update_prompt function
     update_prompt(&config, &tester.engine_state, &tester.stack);
 
-    let prompt = NushellPrompt::shared(tester.engine_state.prompt_state.clone());
+    let prompt = NtzshellPrompt::shared(tester.engine_state.prompt_state.clone());
     let left = prompt.render_prompt_left();
 
     assert_eq!(left.as_ref(), "❯ ");
@@ -67,7 +67,7 @@ fn test_update_prompt_left_and_right() {
 
     update_prompt(&config, &tester.engine_state, &tester.stack);
 
-    let prompt = NushellPrompt::shared(tester.engine_state.prompt_state.clone());
+    let prompt = NtzshellPrompt::shared(tester.engine_state.prompt_state.clone());
     let left = prompt.render_prompt_left();
     let right = prompt.render_prompt_right();
 
@@ -85,7 +85,7 @@ fn test_update_prompt_multiline() {
 
     update_prompt(&config, &tester.engine_state, &tester.stack);
 
-    let prompt = NushellPrompt::shared(tester.engine_state.prompt_state.clone());
+    let prompt = NtzshellPrompt::shared(tester.engine_state.prompt_state.clone());
     let multiline = prompt.render_prompt_multiline_indicator();
 
     assert_eq!(multiline.as_ref(), "... ");
@@ -101,7 +101,7 @@ fn test_update_prompt_with_missing_vars() {
     update_prompt(&config, &tester.engine_state, &tester.stack);
 
     // Should still work, just with default/empty prompts
-    let prompt = NushellPrompt::shared(tester.engine_state.prompt_state.clone());
+    let prompt = NtzshellPrompt::shared(tester.engine_state.prompt_state.clone());
     let left = prompt.render_prompt_left();
     // Default behavior when PROMPT_COMMAND is not set - will have some content
     assert!(!left.as_ref().is_empty());

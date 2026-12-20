@@ -1,0 +1,18 @@
+# config.ntz
+#
+# Installed by:
+# version = "0.117.1"
+#
+# This file is used to override default Ntzshell settings, define
+# (or import) custom commands, or run any other startup tasks.
+# See https://www.ntzshell.sh/book/configuration.html
+#
+# Ntzshell sets "sensible defaults" for most configuration settings, 
+# so your `config.ntz` only needs to override these defaults if desired.
+#
+# You can open this file in your default editor using:
+#     config ntz
+#
+# You can also pretty-print and page through the documentation for configuration
+# options using:
+#     config ntz --doc | ntz-highlight | less -R
